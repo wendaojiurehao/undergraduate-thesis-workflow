@@ -1,0 +1,12 @@
+/work/
+.env
+.env.*
+*.pem
+*.key
+*.doc*
+*.pdf
+*.xlsx
+*.zip
+__pycache__/
+.DS_Store
+~$*
