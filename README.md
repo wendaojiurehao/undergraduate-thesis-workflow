@@ -1,48 +1,80 @@
-# 大学生毕业论文指南｜从选题到答辩
+<h1 align="center">
+  <img src="assets/cover.svg" width="100%" alt="大学生毕业论文指南｜从选题、开题到答辩与归档">
+</h1>
 
-第一次写本科毕业论文，可以先做三件事。找到学院今年的通知，记下最近一次要交的材料，再带着两个具体选题去见导师。
+<p align="center">
+  <a href="docs/workflow.md"><strong>十步操作手册</strong></a>　 ·　
+  <a href="templates/"><strong>11 份可填模板</strong></a>　 ·　
+  <a href="examples/"><strong>3 个教学案例</strong></a>　 ·　
+  <a href="https://github.com/wendaojiurehao/undergraduate-thesis-workflow/archive/refs/heads/main.zip"><strong>下载完整指南 ↓</strong></a>
+</p>
 
-这份指南按本科毕业论文的常见节点整理。各校对任务书、开题、中期检查、查重、送审和答辩的安排不同，具体顺序、表格和截止时间以本届院系通知为准。
+> [!TIP]
+> **第一次见导师前**，先把学院通知里的截止日期填进[毕业论文时间表](templates/进度.md)，再用[选题对比表](templates/导师沟通.md)准备两个题目。点开模板就能复制到 Word 或 WPS，无需安装软件。
 
-**第一次写论文**，先看[十步操作手册](docs/workflow.md)，再填[毕业论文时间表](templates/进度.md)。**已经有初稿**，直接看[三轮修改方法](docs/writing.md)。**临近提交**，从[送审指南](docs/submission.md)和[交付清单](templates/交付清单.md)开始。
+## 🧭 你写到哪一步了？
 
-## 按毕业进度找材料
+按当前进度选一行，左边看做法，右边拿模板。学校的时间安排、表格和提交要求以本届院系通知为准。
 
-| 现在遇到的问题 | 可以直接用的材料 |
-| --- | --- |
-| 还没定题，第一次见导师说什么？ | [选题对比和导师沟通单](templates/导师沟通.md) |
-| 要交开题报告，研究内容怎么写？ | [开题提纲](templates/开题提纲.md) · [校园选题示例](examples/campus.md) |
-| 中期检查快到了，进度落后怎么办？ | [中期检查表](templates/中期检查.md) |
-| 初稿被退回，怎么逐条修改？ | [章节写作单](templates/章节写作.md) · [导师意见与修改记录](templates/导师沟通.md) |
-| 目录、页码、图表出错，送审前怎么查？ | [Word 与 WPS 排版、查重和匿名送审](docs/submission.md) |
-| 第一次答辩，怎么准备陈述和问答？ | [答辩提纲](templates/答辩提纲.md) |
-| 答辩结束还要交什么？ | [终稿修改与归档清单](templates/交付清单.md) |
+| 阶段 | 先解决一个问题 | 可以直接填 |
+| :--- | :--- | :--- |
+| **01　选题** | [怎么把大方向缩成一个能完成的题目？](examples/campus.md) | [导师沟通单](templates/导师沟通.md) |
+| **02　开题** | [手头的材料适合回答什么问题？](docs/methods.md) | [开题提纲](templates/开题提纲.md) |
+| **03　文献** | [怎样把逐篇摘录写成综述？](docs/literature.md) | [文献矩阵](templates/文献矩阵.md) · [证据台账](templates/证据台账.md) |
+| **04　研究** | [问卷、访谈、文本分析怎么选？](docs/methods.md) | [研究协议](templates/研究协议.md) |
+| **05　中期** | [进度落后了，怎么调整计划？](templates/中期检查.md) | [中期检查表](templates/中期检查.md) |
+| **06　初稿** | [怎样从一张表写到结果、讨论和摘要？](docs/writing.md) | [章节写作单](templates/章节写作.md) |
+| **07　修改** | [怎样分三轮检查结构、证据和表达？](docs/writing.md) | [导师意见记录](templates/导师沟通.md) |
+| **08　送审** | [目录、页码、查重和匿名要求怎么查？](docs/submission.md) | [交付清单](templates/交付清单.md) |
+| **09　答辩** | [五分钟陈述怎么分配时间？](templates/答辩提纲.md) | [答辩提纲](templates/答辩提纲.md) |
+| **10　归档** | [答辩后如何整理终稿和提交回执？](docs/submission.md) | [归档清单](templates/交付清单.md) |
 
-## 按写作难题找方法
+## 📚 跟着案例做一次
 
-| 我卡在这里 | 从这里开始 | 做完后手里有什么 |
-| --- | --- | --- |
-| 找了很多论文，写出来还是逐篇介绍 | [检索、精读和综述示范](docs/literature.md) | 一份按问题比较的[文献矩阵](templates/文献矩阵.md) |
-| 问卷、访谈、文本分析该怎么选 | [六种研究方法与适用范围](docs/methods.md) | 一份写明样本、方法和限制的[研究协议](templates/研究协议.md) |
-| 有了数据和材料，却写不成章节 | [从一张表写到摘要](docs/writing.md) | 一节能区分结果和解释的初稿 |
-| 不确定 AI 能帮到哪一步 | [辅助任务和提示词](docs/collaboration.md) · [可选工具](docs/tools.md) | 可核对的[AI 使用记录](templates/AI使用记录.md) |
+**校园管理 · 从两则图书馆预约说明写出一段分析**
 
-## 跟着案例练习
+两所学校的预约规则写得不一样，能说明哪所学校的学生更满意吗？跟着同一份材料，练习区分文本里写了什么、自己能推断什么。
 
-- **校园管理**　[图书馆预约说明](examples/campus.md) → [比较两份材料](docs/literature.md) → [写结果、讨论和摘要](docs/writing.md)。适合第一次接触论文写作的同学。
-- **计算机毕业设计**　[自习室预约系统](examples/system.md)展示如何把需求拆成测试用例，准备演示和答辩追问。
-- **金融与数据科学**　[股票方向预测](examples/quant.md)讲解时间切分、测试集封存与交易成本。
+[缩小选题](examples/campus.md)　→　[比较材料](docs/literature.md)　→　[写出结果与摘要](docs/writing.md)
 
-案例中的模拟材料和演算数字仅供练习，不可作为真实研究结果提交。
+**计算机毕业设计 · [自习室预约系统](examples/system.md)**
 
-## 怎样使用模板
+两个人同时预约同一个座位，怎样证明只有一个人成功？从一条需求出发，设计测试用例和答辩演示。
 
-1. 点开表格里的链接，把内容复制到 Word 或 WPS 即可。也可以下载整个项目，在根目录运行 `python init.py`，将全部模板复制到本地 `work/` 文件夹。
-2. 打开 [进度](templates/进度.md)，写下截止时间、学校要求和本周要完成的一件事。
-3. 每读一篇准备引用的文献，就在[证据台账](templates/证据台账.md)记下它能支持哪句话、原文在哪一页。做实证研究的同学还可以用[研究协议](templates/研究协议.md)提前写好分析计划。
+**金融与数据科学 · [股票方向预测](examples/quant.md)**
 
-## 公开仓库与私人研究
+预测更准就一定能赚钱吗？从手算平衡准确率开始，检查数据时间、测试集和交易成本。
 
-此仓库收录工作方法和空白模板。个人研究请单独保存。Git 忽略规则只对未跟踪文件生效，无法保护已提交的资料。不要上传未授权全文、原始访谈、个人身份信息、付费数据或访问凭据。
+> 案例中的模拟材料和演算数字仅供练习，不能作为真实研究结果提交。
 
-研究者负责核对原文、解释结果并遵守所在机构的学术诚信和 AI 披露要求。欢迎用虚构或可公开的材料提交改进示例。
+## 🧰 写作工具箱
+
+- **用 AI 练习答辩**　从[分阶段提示词](docs/collaboration.md)挑一个问题，试着脱稿回答。先确认学院允许的用途，按要求保留[AI 使用记录](templates/AI使用记录.md)。
+- **整理参考文献与排版**　查看[工具与技能清单](docs/tools.md)，按需选择 Zotero、中文写作和 Word 格式检查工具。
+
+<details>
+<summary><strong>想一次性复制全部模板？展开查看本地用法</strong></summary>
+
+下载并解压项目，在包含 `init.py` 的目录打开终端，使用 Python 3 运行以下命令。
+
+```bash
+python init.py
+```
+
+脚本会将全部模板复制到 `work/`。已有同名目录时会停止，保留之前的文件。打开 `work/进度.md` 就可以开始填写。
+
+</details>
+
+<details>
+<summary><strong>哪些内容应该留在自己的电脑里？</strong></summary>
+
+请单独保存论文原稿、原始访谈、个人信息、未授权全文、付费数据和访问凭据。仓库默认忽略 `work/`，但 Git 忽略规则无法保护已经提交的文件。公开讨论时请使用虚构或已获授权的示例。
+
+</details>
+
+---
+
+<p align="center">
+  <a href="https://github.com/wendaojiurehao/undergraduate-thesis-workflow/issues">反馈问题或建议</a>　 ·　
+  <a href="LICENSE">MIT 开源许可</a>
+</p>

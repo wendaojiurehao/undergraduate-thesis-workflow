@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 308" width="1200" height="308" role="img" aria-labelledby="title desc">
+  <title id="title">大学生毕业论文指南</title>
+  <desc id="desc">从选题、开题到答辩与归档。翻开的书上方悬着一顶学士帽。</desc>
+  <defs>
+    <linearGradient id="sky" x2="1" y2="0.3">
+      <stop stop-color="#10223d"/><stop offset="1" stop-color="#153f50"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#9be2d0" opacity=".22"/>
+    </pattern>
+    <path id="spark" d="M0-14Q1-1 12 0Q1 1 0 14Q-1 1-12 0Q-1-1 0-14" fill="#ffcc79"/>
+  </defs>
+  <rect width="1200" height="308" rx="22" fill="url(#sky)"/>
+  <path fill="url(#dots)" d="M687 14h483v280H687z"/>
+  <g transform="translate(64 63)">
+    <path d="M0-12h17v26L8.5 8 0 14Z" fill="#ffcb79"/>
+    <text x="34" y="7" font-family="Arial, sans-serif" font-size="17" font-weight="bold" letter-spacing="3.5" fill="#92e5d0">UNDERGRADUATE THESIS GUIDE</text>
+  </g>
+  <g font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+    <text x="60" y="165" font-size="68" font-weight="bold" letter-spacing="2" fill="#fffaf0">大学生毕业论文指南</text>
+    <text x="65" y="240" font-size="29" letter-spacing="3" fill="#bce8e5">从选题、开题到答辩与归档</text>
+  </g>
+  <g transform="translate(938 149)">
+    <circle r="128" fill="#1b5961"/>
+    <ellipse rx="210" ry="75" transform="rotate(-23)" fill="none" stroke="#87d8c6" stroke-width="1.5" stroke-dasharray="5 8"/>
+    <g fill="#ffcc79"><circle cx="-180" cy="82" r="5"/><circle cx="179" cy="-84" r="5"/></g>
+    <path d="M-144 23Q-70 13 0 46Q70 13 144 23L163 97Q75 86 0 120Q-75 86-163 97Z" fill="#0a293e" stroke="#72d6be" stroke-width="5"/>
+    <path d="M-132 9Q-54-1 0 41L0 110Q-62 73-152 85Z" fill="#fff5db"/>
+    <path d="M132 9Q54-1 0 41V110Q62 73 152 85Z" fill="#bdebdc"/>
+    <path d="M-132 9Q-54-1 0 41Q54-1 132 9" fill="none" stroke="white" stroke-width="4"/>
+    <g fill="none" stroke="#438d88" stroke-width="3" stroke-linecap="round" opacity=".65">
+      <path d="M-111 30Q-63 29-23 52M-115 44Q-63 43-23 66M-119 58Q-93 56-63 63M111 30Q63 29 23 52M115 44Q63 43 23 66M119 58Q93 56 63 63"/>
+    </g>
+    <path d="M83 67l22-3 8 49-13-8-10 12z" fill="#ffb957"/>
+    <g transform="translate(0 -63) rotate(-9)" stroke-linejoin="round">
+      <path d="M-65 1V39Q0 80 65 39V1Z" fill="#12283f" stroke="#83e1c7" stroke-width="4"/>
+      <path d="M-112-5L0-48 112-5 0 38Z" fill="#244863" stroke="#9df2d9" stroke-width="5"/>
+      <path d="M0-5L87 10V51" stroke="#ffca71" stroke-width="4" fill="none"/>
+      <circle cy="-5" r="6" fill="#ffcf7e"/><circle cx="87" cy="51" r="6" fill="#ffce79"/>
+      <path d="M84 54h6l5 23H79z" fill="#ffcc79"/>
+    </g>
+    <g xmlns:xlink="http://www.w3.org/1999/xlink">
+      <use xlink:href="#spark" x="-148" y="-63"/><use xlink:href="#spark" x="148" y="-20"/>
+      <use xlink:href="#spark" transform="translate(-114 -107) scale(.6)"/>
+    </g>
+  </g>
+</svg>
