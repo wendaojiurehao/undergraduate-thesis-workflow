@@ -1,46 +1,57 @@
-<h1 align="center">
-  <img src="assets/cover.svg" width="100%" alt="大学生毕业论文指南｜从选题、开题到答辩与归档">
-</h1>
-
 <p align="center">
-  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/"><strong>打开毕业论文工作台 ↗</strong></a> ·
-  <a href="docs/workflow.md"><strong>十步操作手册</strong></a>　 ·　
-  <a href="templates/"><strong>11 份可填模板</strong></a>　 ·　
-  <a href="examples/"><strong>3 个教学案例</strong></a>　 ·　
-  <a href="https://github.com/wendaojiurehao/undergraduate-thesis-workflow/archive/refs/heads/main.zip"><strong>下载完整指南 ↓</strong></a>
+  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/"><img src="assets/cover.svg" width="100%" alt="Thesis Desk · 本科毕业论文工作台｜从选题到答辩，点击进入在线工作台"></a>
 </p>
 
-> [!TIP]
-> **第一次见导师前**，先把学院通知里的截止日期填进[毕业论文时间表](templates/进度.md)，再用[选题对比表](templates/导师沟通.md)准备两个题目。点开模板就能复制到 Word 或 WPS，无需安装软件。
+<p align="center">
+  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#skills"><img src="assets/skills.svg" width="234" alt="技能库 · 筛选 62 个技能"></a>
+  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#team"><img src="assets/team.svg" width="234" alt="团队生成器 · 搭配 19 个角色"></a>
+  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project"><img src="assets/project.svg" width="234" alt="项目生成器 · 打包 11 份模板"></a>
+</p>
 
-## 🧭 你写到哪一步了？
+<p align="center">
+  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/"><strong>打开工作台 ↗</strong></a>　·　<a href="docs/workflow.md">十步指南</a>　·　<a href="templates/">模板下载</a>　·　<a href="examples/">教学案例</a>　·　<a href="https://github.com/wendaojiurehao/undergraduate-thesis-workflow/archive/refs/heads/main.zip">下载项目 ZIP ↓</a>
+</p>
 
-按当前进度选一行，左边看做法，右边拿模板。学校的时间安排、表格和提交要求以本届院系通知为准。
+## 我的论文路线
+
+**第一次写本科毕业论文？** 在[工作台](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#recommend)选好专业、论文类型和当前阶段，就能看到适合你的技能、推荐理由和下一步任务。第一次见导师前，先把学院的截止日期填进[毕业论文时间表](templates/进度.md)，再准备两个备选题目。
+
+[记录进度](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#plan)　·　[查找学术资源](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#resources)　·　[查看常见误区](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#cases)　·　[计时练习答辩](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#defense)
 
 | 阶段 | 先解决一个问题 | 可以直接填 |
 | :--- | :--- | :--- |
-| **01　选题** | [怎么把大方向缩成一个能完成的题目？](examples/campus.md) | [导师沟通单](templates/导师沟通.md) |
-| **02　开题** | [手头的材料适合回答什么问题？](docs/methods.md) | [开题提纲](templates/开题提纲.md) |
-| **03　文献** | [怎样把逐篇摘录写成综述？](docs/literature.md) | [文献矩阵](templates/文献矩阵.md) · [证据台账](templates/证据台账.md) |
-| **04　研究** | [问卷、访谈、文本分析怎么选？](docs/methods.md) | [研究协议](templates/研究协议.md) |
-| **05　中期** | [进度落后了，怎么调整计划？](templates/中期检查.md) | [中期检查表](templates/中期检查.md) |
-| **06　初稿** | [怎样从一张表写到结果、讨论和摘要？](docs/writing.md) | [章节写作单](templates/章节写作.md) |
-| **07　修改** | [怎样分三轮检查结构、证据和表达？](docs/writing.md) | [导师意见记录](templates/导师沟通.md) |
-| **08　送审** | [目录、页码、查重和匿名要求怎么查？](docs/submission.md) | [交付清单](templates/交付清单.md) |
-| **09　答辩** | [五分钟陈述怎么分配时间？](templates/答辩提纲.md) | [答辩提纲](templates/答辩提纲.md) |
-| **10　归档** | [答辩后如何整理终稿和提交回执？](docs/submission.md) | [归档清单](templates/交付清单.md) |
+| **01 选题** | [怎么把大方向缩成一个能完成的题目？](examples/campus.md) | [导师沟通单](templates/导师沟通.md) |
+| **02 开题** | [手头的材料适合回答什么问题？](docs/methods.md) | [开题提纲](templates/开题提纲.md) |
+| **03 文献** | [怎样把逐篇摘录写成综述？](docs/literature.md) | [文献矩阵](templates/文献矩阵.md) · [证据台账](templates/证据台账.md) |
+| **04 研究** | [问卷、访谈、文本分析怎么选？](docs/methods.md) | [研究协议](templates/研究协议.md) |
+| **05 中期** | [进度落后了，怎么调整计划？](templates/中期检查.md) | [中期检查表](templates/中期检查.md) |
+| **06 初稿** | [怎样从一张表写到结果、讨论和摘要？](docs/writing.md) | [章节写作单](templates/章节写作.md) |
+| **07 修改** | [怎样分三轮检查结构、证据和表达？](docs/writing.md) | [导师意见记录](templates/导师沟通.md) |
+| **08 送审** | [目录、页码、查重和匿名要求怎么查？](docs/submission.md) | [交付清单](templates/交付清单.md) |
+| **09 答辩** | [五分钟陈述怎么分配时间？](templates/答辩提纲.md) | [答辩提纲](templates/答辩提纲.md) |
+| **10 归档** | [答辩后如何整理终稿和提交回执？](docs/submission.md) | [归档清单](templates/交付清单.md) |
 
-## 🎓 论文写作 Skills 与 Agent
+模板可以直接复制到 Word 或 WPS。学校的时间安排、表格和提交要求以本届院系通知为准。
 
-[**19 张中文角色卡**](docs/agents.md)　·　[**62 个 GitHub 技能**](docs/github-resources.md)　·　[**本科论文 Skill**](skills/undergrad-thesis/SKILL.md)
+## 写作工具箱
 
-**按任务选技能**　[选题开题](docs/github-resources.md#选题与开题) · [检索引用](docs/github-resources.md#检索与引用) · [专业方法](docs/github-resources.md#专业与方法) · [数据统计](docs/github-resources.md#数据与统计) · [量化预测](docs/github-resources.md#量化与预测) · [章节修订](docs/github-resources.md#章节与修订) · [图表插图](docs/github-resources.md#图表与插图) · [审阅核查](docs/github-resources.md#审阅与核查) · [排版交付](docs/github-resources.md#排版与交付) · [答辩展示](docs/github-resources.md#答辩与展示)
+| 想完成的任务 | 在线使用 | 在仓库里阅读 |
+| :--- | :--- | :--- |
+| 找到合适的论文技能 | [筛选、收藏和对比](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#skills) | [62 个技能与原始出处](docs/github-resources.md) |
+| 给助手分配具体任务 | [角色中心](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#roles) · [组建团队](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#team) | [19 张角色卡与配置说明](docs/agents.md) |
+| 练习提问与修改 | [20 个分阶段提示词](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#prompts) | [协作指南](docs/collaboration.md) · [AI 使用记录](templates/AI使用记录.md) |
+| 生成私人论文目录 | [打包模板、计划和角色](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project) | [本科论文 Skill](skills/undergrad-thesis/SKILL.md) · [可选工具](docs/tools.md) |
 
-[**打开在线技能选择器 ↗**](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#skills)，搜索并收藏技能，比较用途或导出清单。点击「安装命令」生成命令，在自己的设备核对后运行。网站不运行 AI。
+**试试引文核查员**　将下面的问题和[角色提示词](skills/undergrad-thesis/references/thesis-citation.md)一起发给你使用的 AI 助手。
 
-需要离线使用时，[下载项目 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/archive/refs/heads/main.zip)，解压后双击 `skills.html`。离线版与在线版的收藏分开保存。
+> 原文只写了“逾期释放座位”。这能支持“逾期后禁止重新预约”吗？请指出还缺哪些证据，以及需要核对的条款。
 
-点开角色卡即可复制到对话里。想在项目中直接调用，可以按[配置说明](docs/agents.md)使用 Codex、Claude Code 或 OpenCode。
+<details>
+<summary><strong>按任务查找技能和角色</strong></summary>
+
+[选题开题](docs/github-resources.md#选题与开题) · [检索引用](docs/github-resources.md#检索与引用) · [专业方法](docs/github-resources.md#专业与方法) · [数据统计](docs/github-resources.md#数据与统计) · [量化预测](docs/github-resources.md#量化与预测)
+
+[章节修订](docs/github-resources.md#章节与修订) · [图表插图](docs/github-resources.md#图表与插图) · [审阅核查](docs/github-resources.md#审阅与核查) · [排版交付](docs/github-resources.md#排版与交付) · [答辩展示](docs/github-resources.md#答辩与展示)
 
 | 现在要做什么 | 选择一个角色 |
 | --- | --- |
@@ -48,63 +59,42 @@
 | 从材料写到初稿 | [引文核查员](skills/undergrad-thesis/references/thesis-citation.md) · [数据与图表复核员](skills/undergrad-thesis/references/thesis-data.md) · [章节编辑](skills/undergrad-thesis/references/thesis-editor.md) |
 | 修改、送审和答辩 | [模拟评阅人](skills/undergrad-thesis/references/thesis-review.md) · [格式检查员](skills/undergrad-thesis/references/thesis-format.md) · [答辩陪练](skills/undergrad-thesis/references/thesis-defense.md) |
 
-> **试一试引文核查员**　原文说“逾期释放座位”。这能支持“逾期后禁止重新预约”吗？请指出缺少的证据和需要核对的条款。
+可以复制角色卡到对话里，也可以为 Codex、Claude Code 或 OpenCode [生成项目配置](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#team)。安装第三方技能前，请检查原始项目的许可、依赖和文件访问范围。
 
-## 在线工作台
+</details>
 
-- [填写专业、论文类型和当前阶段](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#recommend)，查看匹配理由，再[选择团队](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#team)。
-- [下载私人项目 ZIP](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project)，包含 11 份中文模板、推荐清单、阶段计划和所选角色。解压到空目录，保留隐藏文件。默认忽略所有私人文件，若需版本管理，请按资料权限自行调整。
-- [打勾记录进度](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#plan)，[练习答辩](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#defense)。数据保存在当前浏览器，没有账号同步，请定期导出。
-- [上游更新与贡献](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#community) · [收录标准](CONTRIBUTING.md) · [版本记录](CHANGELOG.md)
+## 跟着案例练习
 
-支持中英文界面。原始模板和部分资料保留中文。运行 `python build_site.py` 后，可离线打开 `site/index.html`。传入 `--refresh` 可查询上游定义的版本变化，不执行外部技能。GitHub Actions 在网站文件更新时及每周一自动检查并发布。
+| 案例 | 从一个问题开始 |
+| :--- | :--- |
+| **校园管理** · [图书馆预约说明](examples/campus.md) | 预约规则写得更详细，就能说明学生更满意吗？练习[比较材料](docs/literature.md)，再[写结果与摘要](docs/writing.md)。 |
+| **计算机毕业设计** · [自习室预约系统](examples/system.md) | 两个人同时预约同一个座位，怎样证明只有一人成功？从需求出发，设计测试用例和答辩演示。 |
+| **金融与数据科学** · [股票方向预测](examples/quant.md) | 预测更准就一定能赚钱吗？从手算平衡准确率开始，检查数据时间、测试集和交易成本。 |
 
-## 📚 跟着案例做一次
+案例中的模拟材料和演算数字仅供练习，不能作为真实研究结果提交。
 
-**校园管理 · 从两则图书馆预约说明写出一段分析**
-
-两所学校的预约规则写得不一样，能说明哪所学校的学生更满意吗？跟着同一份材料，练习区分文本里写了什么、自己能推断什么。
-
-[缩小选题](examples/campus.md)　→　[比较材料](docs/literature.md)　→　[写出结果与摘要](docs/writing.md)
-
-**计算机毕业设计 · [自习室预约系统](examples/system.md)**
-
-两个人同时预约同一个座位，怎样证明只有一个人成功？从一条需求出发，设计测试用例和答辩演示。
-
-**金融与数据科学 · [股票方向预测](examples/quant.md)**
-
-预测更准就一定能赚钱吗？从手算平衡准确率开始，检查数据时间、测试集和交易成本。
-
-> 案例中的模拟材料和演算数字仅供练习，不能作为真实研究结果提交。
-
-## 🧰 写作工具箱
-
-- **用 AI 练习答辩**　从[分阶段提示词](docs/collaboration.md)挑一个问题，试着脱稿回答。先确认学院允许的用途，按要求保留[AI 使用记录](templates/AI使用记录.md)。
-- **整理参考文献与排版**　查看[工具与技能清单](docs/tools.md)，按需选择 Zotero、中文写作和 Word 格式检查工具。
+## 本地使用与隐私
 
 <details>
-<summary><strong>想一次性复制全部模板？展开查看本地用法</strong></summary>
+<summary><strong>下载离线工具和论文模板</strong></summary>
 
-下载并解压项目，在包含 `init.py` 的目录打开终端，使用 Python 3 运行以下命令。
-
-```bash
-python init.py
-```
-
-脚本会将全部模板复制到 `work/`。已有同名目录时会停止，保留之前的文件。打开 `work/进度.md` 就可以开始填写。
+- **只用模板**　[下载项目 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/archive/refs/heads/main.zip) 并解压，在项目根目录运行 `python init.py`。脚本把 11 份模板复制到 `work/`，已有同名目录时会停止。可以先填写 `work/进度.md`。
+- **离线选技能**　双击 `skills.html`。它与在线版的收藏分开保存，打开上游链接时需要联网。
+- **使用完整工作台**　运行 `python build_site.py`，打开 `site/index.html`。界面支持中英文，原始模板和部分资料保留中文。加上 `--refresh` 可查询上游技能定义的版本变化。
 
 </details>
 
 <details>
-<summary><strong>哪些内容应该留在自己的电脑里？</strong></summary>
+<summary><strong>收藏、论文和 AI 使用记录保存在哪里？</strong></summary>
 
-请单独保存论文原稿、原始访谈、个人信息、未授权全文、付费数据和访问凭据。仓库默认忽略 `work/`，但 Git 忽略规则无法保护已经提交的文件。公开讨论时请使用虚构或已获授权的示例。
+工作台在当前浏览器保存设置、进度和收藏，无法跨设备自动同步，请定期导出。网站只生成配置和安装命令，不直接运行 AI。按学院规定使用辅助工具并保留记录。
+
+[私人项目 ZIP](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project) 请解压到空目录并保留隐藏文件。生成的项目默认忽略私人文件，本仓库默认忽略 `work/`。Git 忽略规则无法保护已提交的内容。请勿公开论文原稿、原始访谈、个人信息、未授权全文、付费数据或凭据。
 
 </details>
 
 ---
 
 <p align="center">
-  <a href="https://github.com/wendaojiurehao/undergraduate-thesis-workflow/issues">反馈问题或建议</a>　 ·　
-  <a href="LICENSE">MIT 开源许可</a>
+  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#community">上游更新</a>　·　<a href="CONTRIBUTING.md">贡献指南</a>　·　<a href="https://github.com/wendaojiurehao/undergraduate-thesis-workflow/issues">问题反馈</a>　·　<a href="CHANGELOG.md">版本记录</a>　·　<a href="LICENSE">MIT 许可</a>
 </p>

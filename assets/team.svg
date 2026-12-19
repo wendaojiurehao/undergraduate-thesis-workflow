@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="246" height="94" viewBox="-5 -5 246 94" role="img" aria-labelledby="label">
+ <title id="label">团队生成器 · 搭配 19 个角色</title>
+ <style>
+  .panel {fill:#fbfcf9;stroke:#dce5dd}
+  .title {fill:#1e302b}
+  .caption {fill:#53645c}
+  @media (prefers-color-scheme:dark) {
+   .panel {fill:#19382f;stroke:#325249}
+   .title {fill:#fffdf6}
+   .caption {fill:#ceded5}
+  }
+ </style>
+ <rect class="panel" x=".5" y=".5" width="235" height="83" rx="14"/>
+ <rect x="15" y="20" width="44" height="44" rx="13" fill="#eef0fb"/>
+ <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 7A4 4 0 1 1 4 7A4 4 0 1 1 12 7M1 21Q1 14 8 14Q15 14 15 21M16 4Q23 7 16 11M17 14Q23 15 22 21" transform="translate(25 30)" stroke="#585d93" stroke-width="1.75"/>
+  <path d="M204 47L215 36M205 36H215V46" stroke="#81998c" stroke-width="1.6"/>
+ </g>
+ <g font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+  <text x="73" y="38" font-size="17" font-weight="bold" class="title">团队生成器</text>
+  <text x="73" y="60" font-size="13.5" class="caption">搭配 19 个角色</text>
+ </g>
+</svg>
