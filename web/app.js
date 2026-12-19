@@ -1,6 +1,7 @@
 
 'use strict';
 const repo='https://github.com/wendaojiurehao/undergraduate-thesis-workflow';
+const releaseVersion='v1.1.1';
 const routes={
  home:['工作台','Overview'],flow:['论文流程','Roadmap'],recommend:['技能推荐','Recommendations'],
  skills:['技能库','Skills'],favorites:['我的收藏','Favorites'],roles:['角色中心','Agents'],team:['团队生成器','Team builder'],
@@ -72,6 +73,7 @@ const pict=(name)=>{
   resources:'M2 5Q7 3 12 6Q17 3 22 5V20Q17 18 12 21Q7 18 2 20ZM12 6V21',
   prompts:'M4 4H20A2 2 0 0 1 22 6V15A2 2 0 0 1 20 17H10L4 21V17A2 2 0 0 1 2 15V6A2 2 0 0 1 4 4ZM7 9H17M7 12H13',
   arrow:'M4 12H20M14 6L20 12L14 18',north:'M5 19L19 5M7 5H19V17',
+  download:'M12 3V15M7 10L12 15L17 10M4 15V20H20V15',
   filter:'M3 6H7M11 6H21M3 18H13M17 18H21M3 12H21M9 4A2 2 0 1 1 8.99 4M15 16A2 2 0 1 1 14.99 16',
   menu:'M3 6H21M3 12H21M3 18H21',close:'M5 5L19 19M19 5L5 19',
   search:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21',
@@ -87,6 +89,17 @@ const quickNames=[
  ['浏览 62 个论文技能','Browse 62 skills'],['搭配 19 个辅助角色','Combine 19 roles'],['复制分阶段提示词','Copy a writing prompt'],
  ['避开常见研究误区','Avoid common pitfalls'],['计时演练与答辩提纲','Rehearse your talk'],['查看上游版本变化','Check source updates']
 ];
+function offlineDownloads(){
+ if(location.protocol==='file:')return '';
+ const base=repo+'/releases/download/'+releaseVersion+'/Thesis-Desk-'+releaseVersion;
+ const option=(ext,title,hint)=>`<a href="${base}.${ext}" download>
+  <span><strong>${title}</strong><small>${hint}</small></span>${pict('download')}</a>`;
+ return `<section class="offline-downloads" aria-labelledby="offlineTitle">
+  <h2 id="offlineTitle">${t('离线版下载','Offline downloads')} <small>${releaseVersion}</small></h2>
+  ${option('html',t('单文件 HTML','Single HTML'),t('用浏览器直接打开','Open in a browser'))}
+  ${option('zip',t('完整 ZIP','ZIP package'),t('解压后打开 index.html','Extract and open index.html'))}
+ </section>`
+}
 function home(){
  const count=milestones().length,done=state.done.length,pct=Math.round(100*done/count);
  const next=milestones().find((_,i)=>!state.done.includes(i));
@@ -96,6 +109,7 @@ function home(){
  <p>${t('按专业和写作阶段，规划你的毕业论文。','Plan your next step by discipline and milestone.')}</p>
  <div class="hero-links"><a class="btn bright" href="#recommend">${t('查看我的推荐','My recommendations')}${pict('arrow')}</a>
  <a href="#flow">${pict('resources')}${t('十步指南','Roadmap')}</a></div></div></section>
+ ${offlineDownloads()}
  <div class="split overview">
  <section class="panel path"><div class="spread"><h2>${pict('flow')}${t('我的论文路线','My thesis path')}</h2>
  <a href="#project">${t('生成项目','Project kit')}${pict('north')}</a></div>
@@ -313,7 +327,7 @@ function shell(k){
  by('rail').innerHTML=`<a class="brand" href="#home">${logo}<span>Thesis Desk</span></a>
  <nav>${Object.keys(routes).map((x,i)=>(i%5===0?`<small>${label(sections[i/5])}</small>`:'')+
  `<a href="#${x}" ${k===x?'aria-current="page"':''}>${pict(x)}${heading(x)}${x==='favorites'?`<span class="badge">${favorites().length}</span>`:''}</a>`).join('')}</nav>
- <a class="rail-foot" href="${repo}/releases" target="_blank" rel="noopener noreferrer"><i></i>Thesis Desk <b>v1.1.1</b>${pict('north')}</a>`;
+ <a class="rail-foot" href="${repo}/releases" target="_blank" rel="noopener noreferrer"><i></i>Thesis Desk <b>${releaseVersion}</b>${pict('north')}</a>`;
  by('top').innerHTML=`<div class="bread"><button type="button" data-act="menu" aria-controls="rail" aria-label="${t('打开导航','Navigation')}" aria-expanded="false" class="menu">${pict('menu')}</button>
  <button id="backTop" type="button" hidden></button><a class="phone-brand" href="#home" aria-label="${heading('home')}">${logo}</a><strong>${heading(k)}</strong>${k==='home'?'<span class="phone-title">Thesis Desk</span>':''}<a class="current-project" href="#project" title="${esc(projectName(state))}" aria-label="${t('管理论文','Manage projects')}">${pict('project')}<span>${esc(projectName(state))}</span></a></div>
  <div class="toplinks">

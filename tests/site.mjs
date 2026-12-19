@@ -8,7 +8,7 @@ const src = ['data','content','zip','workspace','guidance','app'].map(f=>fs.read
 function browser(store=new Map()){
  const ctx=vm.createContext({
   Blob, TextEncoder, crypto, structuredClone, setInterval:()=>{}, document:{addEventListener(){}},
-  window:{addEventListener(){}}, localStorage:{
+  window:{addEventListener(){}}, location:{protocol:'https:'}, localStorage:{
    get length(){return store.size},key:i=>[...store.keys()][i],
    getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)
   }
@@ -19,6 +19,15 @@ function browser(store=new Map()){
  return run
 }
 const get=browser();
+const release=get('releaseVersion');
+for(const en of [false,true]){
+ const html=get('english='+en+';home()');
+ for(const ext of ['html','zip']){
+  assert.ok(html.includes(`href="${get('repo')}/releases/download/${release}/Thesis-Desk-${release}.${ext}" download`));
+ }
+}
+assert.ok(!get('location.protocol="file:";home()').includes('offline-downloads'));
+get('english=false;location.protocol="https:"');
 const standalone=fs.readFileSync('skills.html','utf8').split('<script>').at(-1).split('</script>')[0];
 new vm.Script(standalone,{filename:'skills.html'});
 for(let major=0;major<9;major++){

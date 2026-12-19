@@ -69,7 +69,7 @@ snapshots = {}
 
 def package_offline(site, files):
     """Package only public assets. Compute CSP hashes for the standalone HTML."""
-    version = re.search(r"Thesis Desk <b>(v\d+\.\d+\.\d+)</b>", (site / "app.js").read_text("utf8"))[1]
+    version = re.search(r"const releaseVersion='(v\d+\.\d+\.\d+)'", (site / "app.js").read_text("utf8"))[1]
     dist = ROOT / "dist"
     dist.mkdir(exist_ok=True)
     name = f"Thesis-Desk-{version}"
