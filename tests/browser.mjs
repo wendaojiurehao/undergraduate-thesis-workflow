@@ -13,7 +13,9 @@ const url=process.argv[2]||pathToFileURL(path.resolve('site/index.html')).href;
 const browser=process.env.CHROME_PATH||(process.platform==='win32'?
  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe':'google-chrome');
 const proc=spawn(browser,['--headless=new','--no-first-run','--disable-extensions','--disable-background-networking',
- '--user-data-dir='+profile,'--remote-debugging-port=0','about:blank'],{stdio:'ignore',windowsHide:true});
+ '--user-data-dir='+profile,'--remote-debugging-port=0','about:blank'],{stdio:['ignore','ignore','pipe'],windowsHide:true});
+let diagnostics='';
+proc.stderr.on('data',chunk=>{diagnostics=(diagnostics+chunk).slice(-1200)});
 const exited=once(proc,'exit');
 const sockets=[];
 async function until(check,description){
@@ -53,7 +55,10 @@ async function open(route){
 }
 try{
  const marker=path.join(profile,'DevToolsActivePort');
- await until(()=>fs.existsSync(marker),'browser');
+ await until(()=>{
+  if(proc.exitCode!==null)throw Error('Browser exited with code '+proc.exitCode+' '+diagnostics);
+  return fs.existsSync(marker)&&fs.readFileSync(marker,'utf8').includes('\n')
+ },'browser');
  origin='http://127.0.0.1:'+Number(fs.readFileSync(marker,'utf8').split('\n')[0]);
  const a=await open('plan'),b=await open('skills');
  await Promise.all([a('document.querySelector("[data-task]").click()'),b('document.querySelector(".star").click()')]);

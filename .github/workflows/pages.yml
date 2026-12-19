@@ -16,6 +16,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  browser:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test offline Edge with two tabs and a temporary profile
+        run: |
+          python build_site.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node tests/browser.mjs
+
   package:
     runs-on: ubuntu-latest
     steps:
@@ -30,11 +43,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 build_site.py --refresh
-      - name: Check roadmap, local links, exports and browser behavior
+      - name: Check roadmap, local links, exports and project data
         run: |
           python3 tests/links.py
           node tests/site.mjs
-          node tests/browser.mjs
           python3 -m zipfile -t /tmp/thesis-desk-test.zip
       - uses: actions/upload-pages-artifact@v5.0.1
         if: github.event_name != 'pull_request'
@@ -43,7 +55,7 @@ jobs:
 
   deploy:
     if: github.event_name != 'pull_request'
-    needs: package
+    needs: [package, browser]
     runs-on: ubuntu-latest
     permissions:
       pages: write
