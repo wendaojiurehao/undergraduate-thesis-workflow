@@ -313,7 +313,7 @@ function shell(k){
  by('rail').innerHTML=`<a class="brand" href="#home">${logo}<span>Thesis Desk</span></a>
  <nav>${Object.keys(routes).map((x,i)=>(i%5===0?`<small>${label(sections[i/5])}</small>`:'')+
  `<a href="#${x}" ${k===x?'aria-current="page"':''}>${pict(x)}${heading(x)}${x==='favorites'?`<span class="badge">${favorites().length}</span>`:''}</a>`).join('')}</nav>
- <a class="rail-foot" href="${repo}/releases" target="_blank" rel="noopener noreferrer"><i></i>Thesis Desk <b>v1.1.0</b>${pict('north')}</a>`;
+ <a class="rail-foot" href="${repo}/releases" target="_blank" rel="noopener noreferrer"><i></i>Thesis Desk <b>v1.1.1</b>${pict('north')}</a>`;
  by('top').innerHTML=`<div class="bread"><button type="button" data-act="menu" aria-controls="rail" aria-label="${t('打开导航','Navigation')}" aria-expanded="false" class="menu">${pict('menu')}</button>
  <button id="backTop" type="button" hidden></button><a class="phone-brand" href="#home" aria-label="${heading('home')}">${logo}</a><strong>${heading(k)}</strong>${k==='home'?'<span class="phone-title">Thesis Desk</span>':''}<a class="current-project" href="#project" title="${esc(projectName(state))}" aria-label="${t('管理论文','Manage projects')}">${pict('project')}<span>${esc(projectName(state))}</span></a></div>
  <div class="toplinks">

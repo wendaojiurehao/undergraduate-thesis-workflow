@@ -18,7 +18,9 @@
 
 ![工作台全景。左侧为功能导航，右侧依次为论文路线、进度与常用工具](assets/screenshots/overview.png)
 
-**v1.1.0 · 管理多篇论文**　进入[项目生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project)，在「我的论文」中切换、新建、重命名或删除论文。编辑题目会保留原有进度。新建论文默认不复制旧记录，可以分别勾选任务与进度、团队配置和技能收藏。
+**管理多篇论文**　进入[项目生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project)，在「我的论文」中切换、新建、重命名或删除论文。编辑题目会保留原有进度。新建论文默认不复制旧记录，可以分别勾选任务与进度、团队配置和技能收藏。
+
+**v1.1.1 离线工作台**　[下载单文件 HTML](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/download/v1.1.1/Thesis-Desk-v1.1.1.html) 后用支持本地 JavaScript 的浏览器打开，或[下载 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/download/v1.1.1/Thesis-Desk-v1.1.1.zip) 完整解压后打开 `index.html`。两种版本都包含新版手机界面。部分手机的文件预览器不运行脚本，请改用浏览器。浏览上游资料、安装第三方技能仍需联网。
 
 **换设备或离线使用**　每篇论文分别「导出 JSON 备份」，在另一台设备点「从 JSON 恢复」并确认。恢复会新增副本。备份含题目、任务、日期、设置、团队和收藏，请私下保管。实际论文文件需另行备份。[下载完整离线工作台 ↓](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/latest)
 

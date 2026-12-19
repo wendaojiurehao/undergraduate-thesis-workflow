@@ -10,6 +10,7 @@ import {setTimeout as wait} from 'node:timers/promises';
 
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'thesis-test-'));
 const url=process.argv[2]||pathToFileURL(path.resolve('site/index.html')).href;
+const offline=url.startsWith('file:');
 const browser=process.env.CHROME_PATH||(process.platform==='win32'?
  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe':'google-chrome');
 const proc=spawn(browser,['--headless=new','--no-first-run','--disable-extensions','--disable-background-networking',
@@ -24,7 +25,7 @@ async function until(check,description){
 }
 let origin;
 async function open(route){
- const target=await (await fetch(origin+'/json/new?'+encodeURIComponent(url+'#'+route),{method:'PUT'})).json();
+ const target=await (await fetch(origin+'/json/new?about:blank',{method:'PUT'})).json();
  const ws=new WebSocket(target.webSocketDebuggerUrl);
  sockets.push(ws);
  await once(ws,'open');
@@ -50,7 +51,20 @@ async function open(route){
  }
  run.send=send;
  run.ready=expr=>until(()=>run(expr),expr);
+ if(offline){
+  await send('Network.enable');
+  await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+ }
+ const navigation=await send('Page.navigate',{url:url+'#'+route});
+ assert.ok(!navigation.errorText,navigation.errorText);
+ await until(async()=>await run('document.readyState==="complete" && location.href!=="about:blank"'),'load');
  await run.ready('!!document.querySelector(".current-project")');
+ if(offline){
+  assert.equal(await run('navigator.onLine'),false);
+  assert.ok(await run(`getComputedStyle(document.body).getPropertyValue('--sea').trim()!==''`));
+  assert.ok(await run('DB.skills.length===62&&Object.keys(DB.roles).length===19&&Object.keys(DB.templates).length===11'));
+  assert.ok(await run('archive(projectFiles()).size>0'));
+ }
  return run
 }
 try{

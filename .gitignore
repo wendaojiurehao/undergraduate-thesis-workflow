@@ -1,5 +1,6 @@
 /work/
 /site/
+/dist/
 .env
 .env.*
 *.pem

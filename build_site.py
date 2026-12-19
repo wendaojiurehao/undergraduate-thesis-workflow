@@ -3,10 +3,12 @@ import argparse
 import base64
 import concurrent.futures
 import datetime
+import hashlib
 import json
 import os
 import re
 import shutil
+import zipfile
 from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.parse import quote
@@ -65,9 +67,45 @@ def check(skill):
 snapshots = {}
 
 
+def package_offline(site, files):
+    """Package only public assets. Compute CSP hashes for the standalone HTML."""
+    version = re.search(r"Thesis Desk <b>(v\d+\.\d+\.\d+)</b>", (site / "app.js").read_text("utf8"))[1]
+    dist = ROOT / "dist"
+    dist.mkdir(exist_ok=True)
+    name = f"Thesis-Desk-{version}"
+    with zipfile.ZipFile(dist / f"{name}.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+        for file in files:
+            archive.write(site / file, file)
+        for file in ("LICENSE", "CHANGELOG.md"):
+            archive.write(ROOT / file, file)
+
+    html = (site / "index.html").read_text("utf8")
+    art = base64.b64encode((site / "campus.svg").read_bytes()).decode("ascii")
+    css = (site / "style.css").read_text("utf8").replace("url(campus.svg)", f"url(data:image/svg+xml;base64,{art})")
+    html = html.replace('<link rel="stylesheet" href="style.css">', f"<style>{css}</style>")
+    tag = r'<script defer src="([\w.-]+\.js)"></script>'
+    scripts = [(site / file).read_text("utf8") for file in re.findall(tag, html)]
+    if not scripts or any("</script" in script.lower() for script in scripts):
+        raise ValueError("Check inline script boundaries before packaging")
+
+    def source_hash(content):
+        digest = hashlib.sha256(content.encode("utf8")).digest()
+        return "'sha256-" + base64.b64encode(digest).decode("ascii") + "'"
+
+    # Inline scripts run immediately. Place them after the DOM in their original order.
+    html = re.sub(tag, "", html)
+    html = html.replace("style-src 'self'", "style-src " + source_hash(css))
+    html = html.replace("script-src 'self'", "script-src " + " ".join(map(source_hash, scripts)))
+    inline = "\n".join(f"<script>{script}</script>" for script in scripts)
+    license_text = (ROOT / "LICENSE").read_text("utf8")
+    html = html.replace("</body>", f"<!--\n{license_text}\n-->\n{inline}\n</body>")
+    (dist / f"{name}.html").write_bytes(html.encode("utf8"))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--refresh", action="store_true")
+    parser.add_argument("--offline", action="store_true", help="Also create ZIP and standalone HTML in dist/")
     args = parser.parse_args()
     text = (ROOT / "skills.html").read_text(encoding="utf8")
     skills = json.loads(text.split('id="catalog" type="application/json">')[1].split("</script>")[0])
@@ -89,10 +127,13 @@ def main():
         date = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     output = ROOT / "site"
     output.mkdir(exist_ok=True)
-    for file in ("index.html", "style.css", "app.js", "content.js", "workspace.js", "guidance.js", "zip.js", "campus.svg"):
+    files = ("index.html", "style.css", "app.js", "content.js", "workspace.js", "guidance.js", "zip.js", "campus.svg")
+    for file in files:
         shutil.copyfile(ROOT / "web" / file, output / file)
     payload = dict(skills=skills, roles=roles, templates=templates, checked=date)
     (output / "data.js").write_text("const DB = " + json.dumps(payload, ensure_ascii=False) + ";\n", encoding="utf8")
+    if args.offline:
+        package_offline(output, (*files, "data.js"))
 
 
 if __name__ == "__main__":

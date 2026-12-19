@@ -23,11 +23,19 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - name: Test offline Edge with two tabs and a temporary profile
+      - name: Test the offline ZIP and standalone HTML in isolated Edge profiles
         run: |
-          python build_site.py
+          python build_site.py --offline
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          node tests/browser.mjs
+          $html = Get-Item dist/Thesis-Desk-*.html
+          $zip = Get-Item dist/Thesis-Desk-*.zip
+          $folder = Join-Path $env:RUNNER_TEMP 'offline-workspace'
+          Expand-Archive -LiteralPath $zip.FullName -DestinationPath $folder
+          $index = Get-Item (Join-Path $folder 'index.html')
+          foreach ($page in @($html, $index)) {
+            node tests/browser.mjs ([Uri]$page.FullName).AbsoluteUri
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
 
   package:
     runs-on: ubuntu-latest
