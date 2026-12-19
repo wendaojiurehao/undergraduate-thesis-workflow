@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#skills"><img src="assets/skills.svg" width="234" alt="技能库 · 筛选 62 个技能"></a>
-  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#team"><img src="assets/team.svg" width="234" alt="团队生成器 · 搭配 19 个角色"></a>
-  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project"><img src="assets/project.svg" width="234" alt="项目生成器 · 打包 11 份模板"></a>
+  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#skills"><img src="assets/cards/skills.svg" width="234" alt="技能库 · 筛选 62 个技能"></a>
+  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#team"><img src="assets/cards/team.svg" width="234" alt="团队生成器 · 搭配 19 个角色"></a>
+  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project"><img src="assets/cards/project.svg" width="234" alt="项目生成器 · 打包 11 份模板"></a>
 </p>
 
 <p align="center">
@@ -16,7 +16,7 @@
 
 [打开 Thesis Desk](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/)，不用注册。下面用「高校自习室预约系统的设计与实现」演示一次操作。**只想拿模板**，可以直接去[项目生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project)单独下载，不用配置 AI 工具。
 
-![工作台全景。左侧为功能导航，右侧依次为论文路线、进度与常用工具](assets/screenshots/overview.png)
+![工作台全景。左侧为功能导航，右侧依次为论文路线、进度与常用工具](assets/screenshots/desktop/home.png)
 
 **管理多篇论文**　进入[项目生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project)，在「我的论文」中切换、新建、重命名或删除论文。编辑题目会保留原有进度。新建论文默认不复制旧记录，可以分别勾选任务与进度、团队配置和技能收藏。
 
@@ -30,9 +30,9 @@
 <summary><strong>手机网页版 · 查看底部导航、技能筛选与任务清单</strong></summary>
 
 <p align="center">
-  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/"><img src="assets/screenshots/mobile-home.png" width="31%" alt="手机工作台和论文路线"></a>
-  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#skills"><img src="assets/screenshots/mobile-skills.png" width="31%" alt="手机技能库搜索和筛选入口"></a>
-  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#plan"><img src="assets/screenshots/mobile-plan.png" width="31%" alt="手机答辩日期和任务清单"></a>
+  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/"><img src="assets/screenshots/mobile/home.png" width="31%" alt="手机工作台和论文路线"></a>
+  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#skills"><img src="assets/screenshots/mobile/skills.png" width="31%" alt="手机技能库搜索和筛选入口"></a>
+  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#plan"><img src="assets/screenshots/mobile/plan.png" width="31%" alt="手机答辩日期和任务清单"></a>
 </p>
 
 在技能卡右上角点书签，再点「对比收藏」，即可导出清单或查看安装命令。点底部「更多」可进入团队生成器、提示词库和答辩准备。
@@ -46,7 +46,7 @@
 
 卡片上方的标签说明推荐理由。示例中，当前阶段是「文献」，可以先从检索和筛选开始，再精读论文、撰写综述。研究阶段按方法推荐技能。选择「金融经济 → 量化实证」后，可按需勾选「包含量化策略回测」。
 
-![技能推荐页按专业、论文类型和阶段匹配，展示检索、精读和综述三项技能](assets/screenshots/recommend.png)
+![技能推荐页按专业、论文类型和阶段匹配，展示检索、精读和综述三项技能](assets/screenshots/desktop/recommend.png)
 
 </details>
 
@@ -58,7 +58,7 @@
 - **还没开始检索**，选 K-Dense-AI 的「检索和筛选文献」，先确定检索式和纳入标准。
 - **已经读完文章**，选 Norman-bury 的「撰写综述段落」，按主题比较发现和分歧。
 
-![同名技能的搜索结果。两张卡片均已收藏，可对比用途、来源和许可](assets/screenshots/skills.png)
+![同名技能的搜索结果。两张卡片均已收藏，可对比用途、来源和许可](assets/screenshots/desktop/skills.png)
 
 点击「原文」查看技能定义。想保留链接，可以到[我的收藏](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#favorites)点「导出清单」。如需安装，先核对上游项目的许可和依赖，再点「安装命令」。批量生成命令遇到同名技能时，请先选择一个来源。若出现许可变动提醒，请先核对上游原文和依赖的使用条件。两张卡片都能保留，命令由你在自己的设备上执行。
 
@@ -69,11 +69,11 @@
 
 **直接复制提示词**　打开[提示词库](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#prompts)，当前阶段的任务会排在前面。点击「复制提示词」，把「【请粘贴脱敏节选】」替换成获准使用的材料，再发给自己的 AI 助手。只有题录时，先做检索计划，别把没读过的全文写进综述。
 
-![文献阶段优先显示检索式设计和文献比较提示词，每张卡片下方都可复制](assets/screenshots/prompts.png)
+![文献阶段优先显示检索式设计和文献比较提示词，每张卡片下方都可复制](assets/screenshots/desktop/prompts.png)
 
 **配置项目角色**　回到[技能推荐](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#recommend)，点击「用推荐角色组队」。在[团队生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#team)选择 Codex、Claude Code 或 OpenCode，选择独立的角色指令语言，点击角色增减成员。切换界面语言不会改写角色指令。绿色勾选表示已加入。更换专业、类型或阶段后，若推荐成员不同，导出前可对照差异，选择「保留当前团队」或「更新为推荐团队」。页面下方用上下箭头调整交接顺序。
 
-![OpenCode 团队配置示例，已选择文献整理员、文献真实性核验员、引文核查员等角色](assets/screenshots/team.png)
+![OpenCode 团队配置示例，已选择文献整理员、文献真实性核验员、引文核查员等角色](assets/screenshots/desktop/team.png)
 
 只要配置就点「下载团队配置 ZIP」。想连同模板一起下载，直接进入下一步。网站不调用模型，也不会自动运行这些角色。
 
@@ -84,7 +84,7 @@
 
 打开[项目生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project)，按需填写暂定题目，确认专业、阶段、客户端和成员，点击「生成并下载 ZIP」。把 `thesis-project.zip` 解压到空目录，并保留隐藏文件夹。
 
-![项目生成器中已填入自习室预约系统示例题目，下方可打包下载或单独下载模板](assets/screenshots/project.png)
+![项目生成器中已填入自习室预约系统示例题目，下方可打包下载或单独下载模板](assets/screenshots/desktop/project.png)
 
 | 解压后打开 | 用途 |
 | --- | --- |
@@ -102,11 +102,11 @@
 
 在[进度管理](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#plan)勾选已经完成的任务，可以设置答辩日期、添加自定义任务，再点「导出计划」。示例里已完成选题和开题，工作台因此显示 20%。手机和电脑都能查看当前题目，导出的计划也包含题目。未添加的草稿按论文暂存在当前标签页，刷新后可继续输入，关闭标签页前请点「添加」或按回车。**切换写作阶段不会自动勾选任务。**
 
-![进度管理示例，已完成前两项任务，底部可以添加自定义任务](assets/screenshots/progress.png)
+![进度管理示例，已完成前两项任务，底部可以添加自定义任务](assets/screenshots/desktop/plan.png)
 
 在[答辩准备](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#defense)选择陈述时长，先看各页建议用时，再点「开始」计时。点击「下一题」练习追问。点「下载提纲」可保存 `slides.md`，用于制作自己的幻灯片。
 
-![答辩页面的五分钟计时器、模拟答辩问题和六部分 PPT 时间分配](assets/screenshots/defense.png)
+![答辩页面的五分钟计时器、模拟答辩问题和六部分 PPT 时间分配](assets/screenshots/desktop/defense.png)
 
 收藏和进度保存在当前浏览器。换设备或清除浏览器数据前，请先为每篇论文分别导出 JSON 备份。计划和收藏清单是可读的 Markdown 文件，恢复时请使用 JSON。
 
@@ -196,5 +196,5 @@
 ---
 
 <p align="center">
-  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#community">上游更新</a>　·　<a href="CONTRIBUTING.md">贡献指南</a>　·　<a href="https://github.com/wendaojiurehao/undergraduate-thesis-workflow/issues">问题反馈</a>　·　<a href="CHANGELOG.md">版本记录</a>　·　<a href="LICENSE">MIT 许可</a>
+  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#community">上游更新</a>　·　<a href="docs/README.md">项目文件导航</a>　·　<a href="CONTRIBUTING.md">贡献指南</a>　·　<a href="https://github.com/wendaojiurehao/undergraduate-thesis-workflow/issues">问题反馈</a>　·　<a href="CHANGELOG.md">版本记录</a>　·　<a href="LICENSE">MIT 许可</a>
 </p>
