@@ -88,7 +88,7 @@ def main():
         date = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     output = ROOT / "site"
     output.mkdir(exist_ok=True)
-    for file in ("index.html", "style.css", "app.js", "content.js", "zip.js"):
+    for file in ("index.html", "style.css", "app.js", "content.js", "zip.js", "campus.svg"):
         shutil.copyfile(ROOT / "web" / file, output / file)
     payload = dict(skills=skills, roles=roles, templates=templates, checked=date)
     (output / "data.js").write_text("const DB = " + json.dumps(payload, ensure_ascii=False) + ";\n", encoding="utf8")
