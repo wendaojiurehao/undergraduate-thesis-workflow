@@ -3,6 +3,7 @@
 </h1>
 
 <p align="center">
+  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/"><strong>在线选技能 ↗</strong></a> ·
   <a href="docs/workflow.md"><strong>十步操作手册</strong></a>　 ·　
   <a href="templates/"><strong>11 份可填模板</strong></a>　 ·　
   <a href="examples/"><strong>3 个教学案例</strong></a>　 ·　
@@ -35,7 +36,9 @@
 
 **按任务选技能**　[选题开题](docs/github-resources.md#选题与开题) · [检索引用](docs/github-resources.md#检索与引用) · [专业方法](docs/github-resources.md#专业与方法) · [数据统计](docs/github-resources.md#数据与统计) · [量化预测](docs/github-resources.md#量化与预测) · [章节修订](docs/github-resources.md#章节与修订) · [图表插图](docs/github-resources.md#图表与插图) · [审阅核查](docs/github-resources.md#审阅与核查) · [排版交付](docs/github-resources.md#排版与交付) · [答辩展示](docs/github-resources.md#答辩与展示)
 
-想对比几个技能？[下载项目 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/archive/refs/heads/main.zip)，解压后双击 `skills.html`，即可离线搜索、收藏和比较。第三方技能按需前往原仓库安装。
+[**打开在线技能选择器 ↗**](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/)，按任务搜索，收藏几个候选项，再比较用途或导出清单。无需登录或安装。收藏保存在当前浏览器，页面不会运行 AI。点击「查看原文」可前往 GitHub 按上游说明使用技能。
+
+需要离线使用时，[下载项目 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/archive/refs/heads/main.zip)，解压后双击 `skills.html`。离线版与在线版的收藏分开保存。
 
 点开角色卡即可复制到对话里。想在项目中直接调用，可以按[配置说明](docs/agents.md)使用 Codex、Claude Code 或 OpenCode。
 

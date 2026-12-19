@@ -2,7 +2,7 @@
 
 [返回首页](../README.md) · [使用中文角色](agents.md) · [查看本地技能](../skills/undergrad-thesis/SKILL.md) · [下载项目 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/archive/refs/heads/main.zip)
 
-**62 个技能，按 10 类任务选择。** 在 GitHub 直接点分类，或下载项目并解压，双击根目录的 `skills.html`，按关键词、分类和来源筛选、收藏与比较。离线筛选无需安装，打开上游链接需要联网。
+**62 个技能，按 10 类任务选择。** [打开在线选择器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/)，按关键词、分类和来源筛选，收藏后可以比较并导出清单。无需登录。也可以解压项目 ZIP，双击根目录的 `skills.html` 离线筛选。打开上游链接需要联网。
 
 [选题与开题 6](#选题与开题) · [检索与引用 7](#检索与引用) · [专业与方法 7](#专业与方法) · [数据与统计 7](#数据与统计) · [量化与预测 5](#量化与预测)
 

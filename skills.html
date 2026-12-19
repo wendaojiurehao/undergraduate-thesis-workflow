@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="面向本科毕业论文的技能选择器。按任务筛选 GitHub 技能，收藏、对比并导出个人清单。">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>论文技能选用指南 · 本科毕业论文</title>
 <style>
 *{box-sizing:border-box}
@@ -11,6 +14,9 @@ main,header>div{max-width:1170px;margin:auto;padding:24px}
 header{background:linear-gradient(115deg,#10223d,#175059);color:white}
 header>div{padding-block:32px}
 header p{margin:5px 0;color:#d7edea}
+header a,header a:hover{color:#ffdc99}
+details{margin:0 0 18px;padding:10px 16px;background:#e3efec;border-radius:10px;font-size:15px}
+summary{cursor:pointer;color:#105954;font-weight:650}
 h1{font-size:clamp(26px,4vw,38px);margin:8px 0;letter-spacing:1px}
 small{font-weight:700;color:#ffcc79;letter-spacing:2px}
 button,input,select{font:inherit;padding:9px 13px;border:1px solid #c6d5d7;background:white;color:#153549;border-radius:9px;min-width:0}
@@ -43,9 +49,19 @@ footer{margin-top:22px}
 <body>
 <header><div><small>本科毕业论文　 /　 SKILLS</small>
 <h1>这一步，用哪个技能？</h1>
-<p>先选任务，或输入你已有的材料。收藏感兴趣的技能，再打开「对比收藏」。</p>
+<p>选一个任务，或搜「访谈」「Word」等关键词。收藏后可对比和导出。　<a href="https://github.com/wendaojiurehao/undergraduate-thesis-workflow" target="_blank" rel="noopener noreferrer">返回论文指南 ↗</a></p>
 </div></header>
 <main>
+<details>
+<summary>选好技能后，怎么用？</summary>
+<ol>
+<li>点「查看原文」阅读技能说明。点仓库名查看对应版本的安装步骤、依赖和许可。</li>
+<li>按原项目说明在自己的 AI 客户端中使用。这里提供检索和比较，不会安装技能、运行模型或收取费用。第三方服务可能单独收费。</li>
+<li>不想安装？可直接复制<a href="https://github.com/wendaojiurehao/undergraduate-thesis-workflow/blob/main/docs/agents.md" target="_blank" rel="noopener noreferrer">中文角色卡</a>中的提示词，先用虚构材料试一轮。</li>
+</ol>
+<p>搜索和收藏在当前浏览器处理，不需要上传论文。收藏不会跨设备同步，清理站点数据前请导出清单。</p>
+</details>
+<noscript>筛选需要启用 JavaScript，也可以直接阅读<a href="https://github.com/wendaojiurehao/undergraduate-thesis-workflow/blob/main/docs/github-resources.md">文字版技能目录</a>。</noscript>
 <div class="search">
 <input id="q" type="search" aria-label="搜索技能" placeholder="搜索关键词，如访谈、Zotero、答辩、Word">
 <select id="source" aria-label="按来源筛选"><option value="">全部 GitHub 来源</option></select>
