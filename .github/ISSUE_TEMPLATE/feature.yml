@@ -1,0 +1,21 @@
+name: 功能建议
+description: 描述论文阶段与具体需求
+title: "[建议] "
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: 你处在哪个论文阶段，遇到了什么困难？
+      description: 请勿上传原稿、私人数据或院校内部文件。
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 希望怎样操作，怎样判断功能有效？
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 当前的解决方法和限制

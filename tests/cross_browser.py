@@ -1,0 +1,76 @@
+"""Check Firefox and native Safari on a disposable localhost origin."""
+import sys
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+
+from selenium import webdriver
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.select import Select
+
+
+def check(driver, url):
+    wait = WebDriverWait(driver, 15)
+    driver.get(url + "#project")
+
+    def element(css):
+        return wait.until(lambda d: d.find_element(By.CSS_SELECTOR, css))
+
+    def click(action):
+        element(f'[data-act="{action}"]').click()
+
+    element("#topic").send_keys("First")
+    click("create")
+    element("#newTitle").send_keys("Second")
+    click("confirmNew")
+    assert element("#topic").get_attribute("value") == "Second"
+    for title in ["First", "Second"]:
+        menu = Select(element("#projectId"))
+        text = next(o.text for o in menu.options if o.text.endswith(title))
+        menu.select_by_visible_text(text)
+        assert element("#topic").get_attribute("value") == title
+        assert driver.execute_script("return JSON.parse(backup()).project.topic") == title
+    driver.refresh()
+    assert element("#topic").get_attribute("value") == "Second"
+    driver.get(url + "#study")
+    element('.phase[open] input').click()
+    assert driver.execute_script("return JSON.parse(backup()).project.gates.length") == 1
+    click("feedback")
+    element('[name="note"]').send_keys("Review figures")
+    element('#recordForm [type="submit"]').click()
+    assert "Review figures" in element(".record").text
+    driver.get(url + "#plan")
+    element("#newTask").send_keys("Check notes")
+    click("add")
+    assert "Check notes" in element("#view").text
+    driver.get(url + "#skills")
+    element("#query").send_keys("sample size scenarios")
+    element('.star[data-val="24"]').click()
+    assert driver.execute_script("return JSON.parse(backup(true)).projects.length") == 2
+    print(driver.capabilities["browserName"], driver.capabilities["browserVersion"], "passed")
+
+
+def main(browser):
+    site = Path(__file__).resolve().parents[1] / "site"
+    assert (site / "index.html").is_file()
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(site))) as http:
+        Thread(target=http.serve_forever, daemon=True).start()
+        try:
+            if browser == "firefox":
+                options = webdriver.FirefoxOptions()
+                options.add_argument("-headless")
+                driver = webdriver.Firefox(options=options)
+            elif browser == "safari":
+                driver = webdriver.Safari()
+            else:
+                raise ValueError(browser)
+            with driver:
+                check(driver, f"http://127.0.0.1:{http.server_port}/")
+        finally:
+            http.shutdown()
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

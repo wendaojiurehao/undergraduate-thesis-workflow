@@ -3,13 +3,13 @@
 // two tabs never need to overwrite unrelated fields, tasks or bookmarks.
 const skillById=new Map(DB.skills.map(s=>[Number(s.id),s]));
 const prefix='thesis-desk.v2.', lastKey='thesis-desk.last', languageKey='thesis.lang';
-const defaults=()=>({major:0,kind:3,backtest:false,stage:0,team:['lead','scope','method'],client:'codex',
+const defaults=()=>({...studyDefaults(),major:0,kind:3,backtest:false,stage:0,team:['lead','scope','method'],client:'codex',
  teamBasis:'',topic:'',date:'',minutes:5,roleLang:'zh',tasks:[],taskIds:[],done:[],favorites:[]});
 const uid=()=>Date.now().toString(36)+'-'+crypto.randomUUID();
 const itemId=/^[a-z0-9-]{1,80}$/;
 const unique=items=>[...new Set(items)];
 const list=x=>Array.isArray(x)?x:[];
-const scalar=['backtest','major','kind','stage','team','teamBasis','client','topic','date','minutes','roleLang'];
+const scalar=[...Object.keys(studyDefaults()),'backtest','major','kind','stage','team','teamBasis','client','topic','date','minutes','roleLang'];
 const validDate=s=>typeof s==='string'&&(!s||(/^\d{4}-\d\d-\d\d$/.test(s)&&
  Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s));
 const skillPath=s=>s.replace(/\/blob\/[0-9a-f]{40}\//,'/blob/');
@@ -19,6 +19,7 @@ function normalize(raw){
  if(!raw||typeof raw!=='object')return p;
  for(const [k,options] of Object.entries({major:majors,kind:kinds,stage:steps}))
   if(Number.isInteger(raw[k])&&options[raw[k]])p[k]=raw[k];
+ Object.assign(p,cleanStudy(raw));
  if(['codex','claude-code','opencode'].includes(raw.client))p.client=raw.client;
  if([3,5,8,10,12,15,20].includes(raw.minutes))p.minutes=raw.minutes;
  p.backtest=raw.backtest===true;
@@ -153,13 +154,14 @@ function save(){
  if(volatile)notice(t('无法持久保存，请立即导出 JSON。','Storage unavailable. Export JSON now.'))
 }
 function changeProject(id){
+ if(!projectIds().includes(id))return syncProject();
  adopt(id);tabWrite(tabKey,id);write(lastKey,id);
  deadline=0;remaining=state.minutes*60;question=0;render()
 }
 function newProject(topic,inherit={}){
  const p=defaults();
  p.topic=topic.trim().slice(0,100);
- if(inherit.tasks)Object.assign(p,{tasks:state.tasks,taskIds:state.taskIds,done:state.done});
+ if(inherit.tasks)Object.assign(p,{tasks:state.tasks,taskIds:state.taskIds,done:state.done,date:state.date,stage:state.stage,gates:state.gates});
  if(inherit.team)Object.assign(p,{team:state.team,teamBasis:state.teamBasis,roleLang:state.roleLang,client:state.client});
  if(inherit.stars)p.favorites=[...fav];
  createProject(p)
@@ -169,10 +171,12 @@ function createProject(p){
  write(prefix+id,normalize(p));changeProject(id)
 }
 function deleteCurrent(){
+ if(!projectIds().includes(active))return syncProject();
  const removed=active,key=prefix+active;
  const rest=projectIds().filter(id=>id!==active);
  if(rest.length)changeProject(rest[0]);else newProject('');
  if(volatile)return notice(t('存储异常，已取消删除。','Storage unavailable. Deletion cancelled.'));
+ removedTask.delete(removed);
  tabWrite(draftKey(removed),null);
  for(const k of keys())if(k===key||k.startsWith(key+'.'))write(k,null);
  if(key===prefix+'first'){
@@ -180,13 +184,31 @@ function deleteCurrent(){
  }
  render()
 }
-function backup(){
- return JSON.stringify({format:'thesis-desk',version:2,project:readProject(active)})
+function backup(all=false){
+ const ids=all?projectIds():[active];
+ if(!ids.length||!ids.every(id=>projectIds().includes(id)&&read(prefix+id)))throw Error('missing');
+ const rows=ids.map(readProject);
+ return JSON.stringify({format:'thesis-desk',version:3,...(all?{projects:rows}:{project:rows[0]})})
+}
+function exportBackup(all){
+ try{
+  const content=backup(all);
+  const name=all?'all':projectName(state).replace(/[^\p{L}\p{N}_-]/gu,'_').slice(0,32);
+  const stamp=new Date().toISOString().replace(/[-:.]/g,'');
+  download('thesis-backup-'+name+'-'+(all?'':active.slice(-6)+'-')+stamp+'.json',content)
+ }catch{notice(t('无法读取论文，请刷新后核对。','Cannot read project. Reload and check.'))}
+}
+function parseBatch(text){
+ const data=JSON.parse(text);
+ if(!Object.hasOwn(data,'projects'))return [parseBackup(text)];
+ if(data.format!=='thesis-desk'||data.version!==3)throw Error('version');
+ if(!Array.isArray(data.projects)||!data.projects.length||'project' in data)throw Error('format');
+ return data.projects.map(project=>parseBackup(JSON.stringify({format:data.format,version:3,project})))
 }
 function parseBackup(text){
  const data=JSON.parse(text);
  if(data?.format!=='thesis-desk')throw Error('format');
- if(data.version!==2)throw Error('version');
+ if(![2,3].includes(data.version))throw Error('version');
  const p=data.project;
  if(!p||typeof p!=='object'||Array.isArray(p))throw Error('invalid project');
  const validList=arr=>Array.isArray(arr)&&arr.every(x=>typeof x==='string'&&x.length>0&&x.length<=512);
@@ -194,7 +216,8 @@ function parseBackup(text){
  const safe=normalize(p);
  // v1.1.0 and v1.1.1 produced version 2 backups without teamBasis.
  for(const key of Object.keys(safe)){
-  if(key==='team'||key==='favorites'||(key==='teamBasis'&&!Object.hasOwn(p,key)))continue;
+  if(key==='team'||key==='favorites')continue;
+  if(data.version===2&&!Object.hasOwn(p,key)&&(key==='teamBasis'||Object.hasOwn(studyDefaults(),key)))continue;
   if(!same(safe[key],p[key]))throw Error('invalid project')
  }
  const skippedRoles=unique(p.team.filter(id=>!safe.team.includes(id)));
@@ -222,16 +245,16 @@ function projectManager(){
  ${select('projectId',t('切换论文','Switch project'),options,active)}
  ${button('create',t('新建论文','New thesis'),'','primary')}${button('rename',t('重命名','Rename'))}
  ${button('delete',t('删除','Delete'),'','danger')}</div>
- <div class="row">${button('backup',t('导出 JSON 备份','Export JSON'))}${button('restore',t('从 JSON 恢复','Import JSON'))}
+ <div class="row">${button('backup',t('导出 JSON 备份','Export JSON'))}${button('backupAll',t('备份全部论文','Back up all'))}${button('restore',t('从 JSON 恢复','Import JSON'))}
  <input type="file" hidden accept=".json,application/json" id="backupFile"></div>
- <p>${t('备份只包含当前论文的设置、进度、团队和收藏。恢复时另存为副本。请妥善保管备份。','Back up this project’s settings, tasks, team and favorites. Import creates a copy. Keep backups private.')}</p>`)
+ <p>${t('可备份当前论文或全部论文，含进度、团队、收藏和复盘记录。文件名可能包含题目，请私下保管。恢复前可预览，确认后另存副本。','Back up one or all projects, including progress, roles, favorites and reviews. Filenames may contain the title. Keep files private. Preview before importing copies.')}</p>`)
 }
 function projectAction(act){
  if(act==='create'){
   by('modal').innerHTML=`<dialog id="createProject" aria-labelledby="createHeading">
    <h2 id="createHeading">${t('新建论文','New thesis')}</h2><label>${t('题目（可稍后填写）','Title (optional)')}<input id="newTitle" maxlength="100" autofocus></label>
    <p>${t('从当前论文复制哪些内容？默认不复制。','Optional items to copy from this project')}</p>
-   <div class="row">${[['tasks','任务与进度','Tasks and progress'],['team','团队配置','Team'],['stars','技能收藏','Favorites']].map(([k,zh,en])=>`<label><input type="checkbox" id="inherit-${k}"> ${t(zh,en)}</label>`).join('')}</div>
+   <div class="row">${[['tasks','任务、阶段验收与答辩日期','Tasks, stage, checks & defense date'],['team','团队配置','Team'],['stars','技能收藏','Favorites']].map(([k,zh,en])=>`<label><input type="checkbox" id="inherit-${k}"> ${t(zh,en)}</label>`).join('')}</div>
    <div class="row">${button('cancel',t('取消','Cancel'))}${button('confirmNew',t('创建并切换','Create and switch'),'','primary')}</div></dialog>`;
   by('createProject').showModal()
  }else if(act==='cancel')by('createProject').close();
@@ -241,7 +264,7 @@ function projectAction(act){
   if(name!==null){state.topic=name.trim().slice(0,100);save();render()}
  }else if(act==='delete'){
   if(window.confirm(t('删除「'+projectName(state)+'」的全部本地记录？无法撤销，请先导出备份。','Delete all records for “'+projectName(state)+'”? This cannot be undone.')))deleteCurrent()
- }else if(act==='backup')download('thesis-backup.json',backup());
+ }else if(act==='backup'||act==='backupAll')exportBackup(act==='backupAll');
  else if(act==='restore')by('backupFile').click();
  else return false;
  return true
@@ -250,9 +273,21 @@ async function importBackup(file){
  if(!file)return;
  try{
   if(file.size>10*1024*1024)throw Error('size');
-  const result=parseBackup(await file.text());
-  if(!window.confirm(restorePreview(result)))return;
-  createProject(result.project);
+  const rows=parseBatch(await file.text());
+  const intro=t('将导入 '+rows.length+' 篇论文。','Import '+rows.length+' projects.');
+  if(!window.confirm([intro,...rows.slice(0,6).map(restorePreview),rows.length>6?t('另有 '+(rows.length-6)+' 篇，继续查看。','More projects to review.'):''].join('\n\n')))return;
+  for(let i=6;i<rows.length;i+=6)if(!window.confirm(rows.slice(i,i+6).map(restorePreview).join('\n\n')))return;
+  const names=new Set(projectIds().map(id=>projectName(readProject(id))));
+  let last;
+  for(const {project:p} of rows){
+   const base=projectName(p);
+   for(let i=1;names.has(projectName(p));i++){
+    const suffix=t('（副本 '+i+'）',' (copy '+i+')');
+    p.topic=base.slice(0,100-suffix.length)+suffix
+   }
+   names.add(projectName(p));last=uid();write(prefix+last,p)
+  }
+  changeProject(last);
   notice(volatile?t('副本仅在当前会话可用，请保留备份。','Temporary copy only. Keep your backup.'):t('已恢复为独立副本','Restored as a separate copy'))
  }catch(err){
   if(err.message==='version')return notice(t('备份版本不受支持，原记录未变。','Unsupported backup version. No changes made.'));

@@ -20,9 +20,9 @@
 
 **管理多篇论文**　进入[项目生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project)，在「我的论文」中切换、新建、重命名或删除论文。编辑题目会保留原有进度。新建论文默认不复制旧记录，可以分别勾选任务与进度、团队配置和技能收藏。
 
-**v1.1.2 离线工作台**　[下载单文件 HTML](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/download/v1.1.2/Thesis-Desk-v1.1.2.html) 后用支持本地 JavaScript 的浏览器打开，或[下载 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/download/v1.1.2/Thesis-Desk-v1.1.2.zip) 完整解压后打开 `index.html`。两种版本都包含新版手机界面。部分手机的文件预览器不运行脚本，请改用浏览器。浏览上游资料、安装第三方技能仍需联网。
+**v1.2.0 离线工作台**　[下载单文件 HTML](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/download/v1.2.0/Thesis-Desk-v1.2.0.html) 后用支持本地 JavaScript 的浏览器打开，或[下载 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/download/v1.2.0/Thesis-Desk-v1.2.0.zip) 完整解压后打开 `index.html`。两种版本都包含新版手机界面。部分手机的文件预览器不运行脚本，请改用浏览器。浏览上游资料、安装第三方技能仍需联网。
 
-**换设备或离线使用**　每篇论文分别「导出 JSON 备份」，在另一台设备点「从 JSON 恢复」并确认。恢复会新增副本。若旧备份中有失效角色或收藏，先核对提示中的跳过清单，再确认恢复。备份含题目、任务、日期、设置、团队和收藏，请私下保管。实际论文文件需另行备份。[下载完整离线工作台 ↓](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/latest)
+**换设备或离线使用**　在项目生成器中点「备份全部论文」，或对当前论文点「导出 JSON 备份」，在另一台设备点「从 JSON 恢复」并确认。恢复会新增副本。若旧备份中有失效角色或收藏，先核对提示中的跳过清单，再确认恢复。备份含题目、任务、日期、设置、团队和收藏，请私下保管。实际论文文件需另行备份。旧版如在切换后显示空白，请勿覆盖原备份。在原浏览器、原站点打开新版并核对各篇论文。新版接受 v1.1.x 的 JSON，旧版无法导入新版备份。[下载完整离线工作台 ↓](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/latest)
 
 电脑上按 `Ctrl + K`（Mac 用 `⌘ + K`）搜索工具、技能或角色。手机竖屏时，点底部「工作台」「技能」「进度」「项目」快速切换，点「更多」查看全部工具。技能库可按「筛选」展开分类和来源。向下浏览长列表后，点左上角箭头返回顶部。较宽的屏幕仍使用侧栏或左上角菜单。**点击下方步骤展开操作说明和截图。**
 
@@ -60,7 +60,7 @@
 
 ![同名技能的搜索结果。两张卡片均已收藏，可对比用途、来源和许可](assets/screenshots/desktop/skills.png)
 
-点击「原文」查看技能定义。想保留链接，可以到[我的收藏](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#favorites)点「导出清单」。如需安装，先核对上游项目的许可和依赖，再点「安装命令」。批量生成命令遇到同名技能时，请先选择一个来源。若出现许可变动提醒，请先核对上游原文和依赖的使用条件。两张卡片都能保留，命令由你在自己的设备上执行。
+点击「原文」查看技能定义。想保留链接，可以到[我的收藏](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#favorites)点「导出清单」。如需安装，准备 Node.js 22.20.0 或更高版本、Git 和网络，先核对上游项目的许可和依赖，再点「安装命令」。批量生成命令遇到同名技能时，请先选择一个来源。若出现许可变动提醒，请先核对上游原文和依赖的使用条件。两张卡片都能保留，命令由你在自己的设备上执行。
 
 </details>
 
@@ -90,6 +90,7 @@
 | --- | --- |
 | `README.md` 与 `PLAN.md` | 核对题目、研究路线和任务清单 |
 | `01-Templates/文献矩阵.md` | 当前示例从这里开始，先记录一篇文章的方法、发现和原文页码 |
+| `STUDY.md` | 倒排计划、院校要求、导师意见、检查与答辩复盘，含私人信息 |
 | `SKILLS.md` | 查看推荐与收藏的技能链接 |
 | `TEAM.md` | 查看已选角色的交接顺序。没有选择角色时不生成此文件 |
 
@@ -108,7 +109,23 @@
 
 ![答辩页面的五分钟计时器、模拟答辩问题和六部分 PPT 时间分配](assets/screenshots/desktop/defense.png)
 
-收藏和进度保存在当前浏览器。换设备或清除浏览器数据前，请先为每篇论文分别导出 JSON 备份。计划和收藏清单是可读的 Markdown 文件，恢复时请使用 JSON。
+收藏和进度保存在当前浏览器。换设备或清除浏览器数据前，请先保存表单并导出全部论文 JSON 备份。计划和收藏清单是可读的 Markdown 文件，恢复时请使用 JSON。
+
+</details>
+
+<details>
+<summary><strong>06　倒排日期、检查材料、跟踪导师意见与复盘</strong></summary>
+
+1. 到[技能推荐](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#recommend)展开「研究方法助手」，按手头材料查看建议，确认后应用论文类型。首次导出前可保留默认角色或采用推荐团队。
+2. 打开[论文检查](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#study)，填写答辩日期。工作台从答辩前 16 周排到答辩后 1 周。学校另有截止日时，填写对应节点即可覆盖估算。
+3. 填写最低字数、参考文献数量、格式与提交要求。当前字数、已有文献和待核引文需要自己录入。展开各阶段，按材料与证据勾选验收项。量化研究另有样本、泄漏、验证与费用检查。
+4. 记录导师意见、位置、修改依据、期限和完成情况。答辩演练后，给自己打 1–5 分并记下改进方向。用「导出检查记录」保存 Markdown，完整项目 ZIP 中也有 `STUDY.md`。
+
+![倒排计划、验收、字数提醒和导师意见示例](assets/screenshots/desktop/study.png)
+
+<img src="assets/screenshots/mobile/study.png" width="300" alt="手机端论文检查与风险提醒">
+
+删除自定义任务前有确认提示。本次打开页面期间，可撤销该论文最近一次任务移除。新建时勾选「任务、阶段验收与答辩日期」会复制阶段、任务、完成状态、阶段验收和答辩日。院校要求、导师意见和复盘仍单独管理。
 
 </details>
 
@@ -196,5 +213,5 @@
 ---
 
 <p align="center">
-  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#community">上游更新</a>　·　<a href="docs/README.md">项目文件导航</a>　·　<a href="CONTRIBUTING.md">贡献指南</a>　·　<a href="https://github.com/wendaojiurehao/undergraduate-thesis-workflow/issues">问题反馈</a>　·　<a href="CHANGELOG.md">版本记录</a>　·　<a href="LICENSE">MIT 许可</a>
+  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#community">上游更新</a>　·　<a href="docs/README.md">项目文件导航</a>　·　<a href="CONTRIBUTING.md">贡献指南</a>　·　<a href="SECURITY.md">安全与隐私</a>　·　<a href="ROADMAP.md">路线图</a>　·　<a href="https://github.com/wendaojiurehao/undergraduate-thesis-workflow/issues">问题反馈</a>　·　<a href="CHANGELOG.md">版本记录</a>　·　<a href="LICENSE">MIT 许可</a>
 </p>

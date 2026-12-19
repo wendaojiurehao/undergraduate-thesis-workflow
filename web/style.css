@@ -455,3 +455,51 @@ button:disabled{cursor:not-allowed;opacity:.5}
  .plan-project{font-size:14px}
 }
 @media(max-width:370px){.page-identity strong{font-size:13px}}
+/* Timeline, department rules and review log */
+.study-link{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:15px 20px;margin:18px 0;border:1px solid #ceded3;border-radius:14px;background:linear-gradient(110deg,#e8f1e8,#fffdf5);font-size:14px}
+.study-link span{color:var(--muted)}
+.study-link b{margin-left:auto;font-weight:600}
+.study-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:20px;align-items:start}
+.study-grid>div{min-width:0}
+.study-grid .panel,.study-intro{margin-bottom:18px}
+.study-intro h2,.study-intro .row{margin:0}
+.study-intro .row{margin-top:14px}
+.phase,.record{border-top:1px solid var(--line);padding:12px 0}
+.phase summary{display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;flex-wrap:wrap;min-height:42px}
+.phase summary::before{content:'+';color:var(--sea);font-size:20px}
+.phase[open] summary::before{content:'−'}
+.phase summary span{font-size:13px;color:var(--sea);margin-left:auto;font-variant-numeric:tabular-nums}
+.phase[open] summary{margin-bottom:6px}
+.tick{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer;color:var(--ink);font-size:15px}
+.tick input{flex:none;margin:0}
+.alert,.alerts{background:#faf5e7;border-radius:12px;color:#715322;line-height:1.65;padding:12px 16px}
+.alerts{padding-left:30px;margin:0}
+.alerts li+li{margin-top:7px}
+.record{margin-top:12px}
+.method{margin:0 0 18px;padding:15px 20px}
+.method summary{cursor:pointer;color:var(--sea);font-weight:600}
+.method label,#entry label{display:block;margin-top:10px}
+.method p{margin:14px 0}
+#entry{width:min(600px,95vw);max-height:90dvh;overflow:hidden}
+#entry form{display:flex;flex-direction:column;max-height:calc(88vh - 52px);max-height:calc(88dvh - 52px - env(safe-area-inset-bottom))}
+.entry-fields{overflow:auto;overscroll-behavior:contain;padding:2px 4px 10px;scroll-padding:12px}
+#entry input:not([type=checkbox]){width:100%}
+#entry .fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+#entry input[type=date]{min-width:0;display:block}
+#entry .row{flex:none;border-top:1px solid var(--line);background:#fff;padding:12px 0 4px;justify-content:flex-end}
+#entry .tick{display:flex}
+@media(max-width:900px){
+ .study-grid{grid-template-columns:minmax(0,1fr);gap:0}
+ .study-grid>div{display:contents}
+ .study-grid>div:nth-child(2) .panel:first-child{order:-1}
+}
+@media(max-width:680px){
+ .study-link{padding:13px;gap:6px;font-size:14px}
+ .study-link span{order:2;width:100%;font-size:13px}
+ .study-link b{font-size:13px}
+ .phase summary span{font-size:12px}
+ #entry{width:100%}
+ #entry .row button{flex:1}
+ .method summary{display:block;line-height:1.6}
+}
+@media(max-width:400px){#entry .fields{grid-template-columns:1fr}}

@@ -4,7 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
-const src = ['data','content','zip','workspace','guidance','app'].map(f=>fs.readFileSync('site/'+f+'.js','utf8')).join('\n');
+const src = ['data','content','zip','study','workspace','guidance','app'].map(f=>fs.readFileSync('site/'+f+'.js','utf8')).join('\n');
 function browser(store=new Map()){
  const ctx=vm.createContext({
   Blob, TextEncoder, crypto, structuredClone, setInterval:()=>{}, document:{addEventListener(){}},
@@ -103,7 +103,7 @@ assert.ok(c('fav.size===2 && state.done.join()==="0,1,10" && state.tasks.join()=
 c('const snapshot=backup();newProject("Other")');
 assert.ok(c('!state.done.length&&!state.tasks.length&&!fav.size&&!projectFiles()["PLAN.md"].includes("- [x] B")'));
 assert.throws(()=>c('parseBackup("{}")'));
-c('const old=JSON.parse(snapshot);delete old.project.teamBasis;old.project.team.push("removed");old.project.favorites.push("999")');
+c('const old=JSON.parse(snapshot);old.version=2;delete old.project.teamBasis;old.project.team.push("removed");old.project.favorites.push("999")');
 assert.ok(c('const partial=parseBackup(JSON.stringify(old));partial.skippedRoles[0]==="removed" && partial.skippedStars[0]==="999"'));
 assert.ok(c('partial.project.team.includes("lead") && partial.project.tasks.join()==="B" && partial.project.favorites.length===2'));
 assert.throws(()=>c('parseBackup(JSON.stringify({...old,version:500}))'),/version/);
@@ -114,4 +114,11 @@ assert.ok(c('projectIds().length===3 && state.tasks[0]==="B" && fav.size===2'));
 c('deleteCurrent()');
 assert.equal(c('projectIds().length'),2);
 assert.ok(browser(new Map([['thesis-desk.v1','{bad'],['undergrad-thesis.favorites.v1','{}']]))('repaired && fav.size===0'));
+c('const legacy=JSON.parse(snapshot);legacy.version=2;for(const k of Object.keys(studyDefaults()))delete legacy.project[k]');
+assert.ok(c('parseBackup(JSON.stringify(legacy)).project.practice.length===0'));
+assert.throws(()=>c('parseBatch(JSON.stringify({format:"thesis-desk",version:3,projects:[JSON.parse(snapshot).project,{}]}))'));
+assert.ok(c('parseBatch(backup(true)).length===2'));
+assert.throws(()=>c('const broken=JSON.parse(snapshot);broken.project.practice=[{score:99}];parseBackup(JSON.stringify(broken))'));
+assert.ok(c('state.date="2028-03-07";schedule()[7]==="2028-02-29"'));
+assert.ok(c('state.school.pending=3;risks().some(x=>x.includes("引文"))'));
 console.log('Passed 540 routes, method checks, roadmap, roles, 3 clients, ZIP, conflicts, migration, multi-tab changes, backup and project isolation.');

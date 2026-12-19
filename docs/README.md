@@ -15,6 +15,8 @@
 
 三个练习案例分别覆盖[校园管理](../examples/campus.md)、[系统设计](../examples/system.md)和[量化研究](../examples/quant.md)。案例数据仅供练习。
 
+[论文检查](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#study)可以倒排进度、记录导师意见和复盘。导出记录便于阅读，迁移时请用项目生成器导出的 JSON。
+
 ## 本地文件放在哪里
 
 在项目根目录运行 `python init.py`，将 [11 份空白模板](../templates/)复制到 `work/`。在副本里填写内容，保留原始模板。已有 `work/` 时脚本会停止。
@@ -38,5 +40,7 @@
 | 工作台 | [web/](../web/) 中的页面、样式、插画和脚本。技能目录数据来自根目录的 [skills.html](../skills.html) |
 | 项目首页 | [封面](../assets/cover.svg) · [入口卡片](../assets/cards/) · [电脑截图](../assets/screenshots/desktop/) · [手机截图](../assets/screenshots/mobile/) |
 | 构建、检查与发布 | [构建脚本](../build_site.py) · [测试](../tests/) · [Pages 工作流](../.github/workflows/pages.yml) · [贡献指南](../CONTRIBUTING.md) |
+
+另见[安全说明](../SECURITY.md)、[路线图](../ROADMAP.md)及[真机测试清单](mobile-testing.md)。
 
 修改源文件后重新构建。`site/` 和 `dist/` 由本地构建生成，直接改动其中的文件会在下次构建时被覆盖。

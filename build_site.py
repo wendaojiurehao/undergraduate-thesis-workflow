@@ -109,13 +109,15 @@ def package_offline(site, files):
     dist.mkdir(exist_ok=True)
     name = f"Thesis-Desk-{version}"
     with zipfile.ZipFile(dist / f"{name}.zip", "w", zipfile.ZIP_DEFLATED) as archive:
-        for file in files:
-            archive.write(site / file, file)
-        for file in ("LICENSE", "CHANGELOG.md"):
-            archive.write(ROOT / file, file)
+        for file in (*files, "LICENSE", "CHANGELOG.md"):
+            source = (site if file in files else ROOT) / file
+            info = zipfile.ZipInfo(file)
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, source.read_text("utf8").encode("utf8"), zipfile.ZIP_DEFLATED)
 
     html = (site / "index.html").read_text("utf8")
-    art = base64.b64encode((site / "campus.svg").read_bytes()).decode("ascii")
+    art = base64.b64encode((site / "campus.svg").read_text("utf8").encode("utf8")).decode("ascii")
     css = (site / "style.css").read_text("utf8").replace("url(campus.svg)", f"url(data:image/svg+xml;base64,{art})")
     html = html.replace('<link rel="stylesheet" href="style.css">', f"<style>{css}</style>")
     tag = r'<script defer src="([\w.-]+\.js)"></script>'
@@ -135,6 +137,11 @@ def package_offline(site, files):
     license_text = (ROOT / "LICENSE").read_text("utf8")
     html = html.replace("</body>", f"<!--\n{license_text}\n-->\n{inline}\n</body>")
     (dist / f"{name}.html").write_bytes(html.encode("utf8"))
+    checksums = []
+    for suffix in ("html", "zip"):
+        file = dist / f"{name}.{suffix}"
+        checksums.append(f"{hashlib.sha256(file.read_bytes()).hexdigest()}  {file.name}\n")
+    (dist / "SHA256SUMS.txt").write_bytes("".join(checksums).encode("ascii"))
 
 
 def main():
@@ -162,9 +169,16 @@ def main():
                 if row["licenseStatus"] == "review":
                     print(f"::warning::Skill {row['id']} license review required ({','.join(row['licenseChanges'])})")
         date = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+        if os.getenv("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as report:
+                print(f"## 技能核查 · {date} UTC · {len(skills)} 项", file=report)
+                print("| 技能 | 定义 | 许可 |\n| --- | --- | --- |", file=report)
+                for row in skills:
+                    if row["status"] != "same" or row["licenseStatus"] != "same":
+                        print(f"| [{row['id']} {row['title']}]({row.get('latest', row['url'])}) | {row['status']} | {row['licenseStatus']} |", file=report)
     output = ROOT / "site"
     output.mkdir(exist_ok=True)
-    files = ("index.html", "style.css", "app.js", "content.js", "workspace.js", "guidance.js", "zip.js", "campus.svg")
+    files = ("index.html", "style.css", "app.js", "content.js", "study.js", "workspace.js", "guidance.js", "zip.js", "campus.svg")
     for file in files:
         shutil.copyfile(ROOT / "web" / file, output / file)
     payload = dict(skills=skills, roles=roles, templates=templates, checked=date)

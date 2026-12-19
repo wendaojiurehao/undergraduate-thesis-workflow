@@ -87,6 +87,17 @@ try{
  await c(`window.confirm=()=>true;window.prompt=()=>"First";document.querySelector('[data-act=rename]').click();window.snap=backup();
  document.querySelector('[data-act=create]').click();by('newTitle').value='Second';document.querySelector('[data-act=confirmNew]').click()`);
  assert.ok(await c('!state.done.length&&!fav.size&&state.topic==="Second"'));
+ // Exercise the actual selector and verify the serialized data, not just the menu.
+ await c(`window.switchThesis=name=>{
+  const sel=by('projectId');
+  sel.value=[...sel.options].find(o=>o.textContent.endsWith(name)).value;
+  sel.dispatchEvent(new Event('change',{bubbles:true}))
+ }`);
+ for(const topic of ['First','Second']){
+  await c('switchThesis("'+topic+'")');
+  assert.equal(await c('JSON.parse(backup()).project.topic'),topic);
+  assert.ok(await c('projectIds().includes(active)&&by("topic").value===state.topic'));
+ }
  // A has the first project. Creating a second one in C must not redirect A on reload.
  await a.ready('state.topic==="First"');
  await a.send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
@@ -102,14 +113,15 @@ try{
  await a('document.querySelector("[data-act=add]").click()');
  assert.ok(await a('by("newTask").value===""&&state.tasks[0]==="Pending example"'));
  assert.ok(await c('state.topic==="Second"&&!state.tasks.length&&!state.done.length'));
- await c(`const old=JSON.parse(snap);delete old.project.teamBasis;old.project.favorites.push("999");old.project.team.push("retired");
+ await c(`const old=JSON.parse(snap);old.version=2;delete old.project.teamBasis;old.project.favorites.push("999");old.project.team.push("retired");
   window.confirm=msg=>{window.preview=msg;return false}`);
  await c('importBackup(new File([JSON.stringify(old)],"legacy.json"))');
  assert.ok(await c('preview.includes("retired")&&preview.includes("999")&&projectIds().length===2'));
  await c('window.confirm=()=>true;importBackup(new File([JSON.stringify(old)],"legacy.json"))');
- assert.ok(await c('state.topic==="First"&&state.done.length===3&&fav.size===1&&projectIds().length===3'));
+ assert.ok(await c('state.topic.startsWith("First（副本")&&state.done.length===3&&fav.size===1&&projectIds().length===3'));
  await c('document.querySelector("[data-act=delete]").click()');
  assert.equal(await c('projectIds().length'),2);
+ await c('switchThesis("Second")');
  await c('showCommands([skillById.get(7),skillById.get(8)])');
  assert.ok(await c('document.querySelector("[data-act=copyCommands]").disabled'));
  await c(`const choice=document.querySelector('[data-resolve]');choice.selectedIndex=1;choice.dispatchEvent(new Event('change',{bubbles:true}))`);
@@ -136,6 +148,46 @@ try{
  assert.ok(await c(`openFinder();by('term').value='sample size scenarios';by('term').dispatchEvent(new Event('input'));
   document.querySelector('#hits [data-val="skills:24"]')!==null`));
  await c('by("find").close();filter.q=""');
+ // Use the real forms, controls and JSON, including a canceled batch.
+ await c(`openFinder();window.clickAct=act=>document.querySelector('[data-act="'+act+'"]').click()`);
+ assert.ok(await c(`Object.keys(roleEN).every(id=>{
+  by('term').value=roleName(id,false);by('term').dispatchEvent(new Event('input'));
+  return by('hits').querySelector('[data-val="roles:'+id+'"]')
+ })`));
+ await c('by("find").close();location.hash="recommend"');
+ await c.ready('!!by("materials")');
+ await c(`document.querySelector('.method').open=true;pickField('materials',1);clickAct('applyMethod');by('major').focus();pickField('major',1)`);
+ assert.ok(await c("state.kind===1&&document.activeElement===by('major')"));
+ await c('location.hash="study"');await c.ready('!!document.querySelector(".phase")');
+ await c(`window.entryData=(act,entries)=>{
+  clickAct(act);
+  const f=by('recordForm');
+  for(const [k,v] of Object.entries(entries))f.elements.namedItem(k).value=v;
+  f.requestSubmit()
+ };
+ entryData("school",{words:8000,actual:7100,refs:25,cited:20,pending:3,due8:"2030-06-10",due1:"2030-03-01",format:"Format A"});
+ entryData("feedback",{note:"Recheck sources",where:"p. 3",due:"2020-01-01"});
+ entryData("practice",{score:4,prompt:"Why?",next:"Figure 1"});
+ document.querySelector('[data-study="gates"][data-index="4"]').click();
+ document.querySelector('[data-study="audit"][data-index="2"]').click()`);
+ assert.ok(await c(`schedule()[9]==="2030-06-17"&&schedule()[1]==="2030-03-01"&&schedule()[7]==="2030-06-03"&&state.gates.includes(4)&&state.audit.includes(2)&&risks().some(x=>x.includes('900'))&&risks().some(x=>x.includes('Recheck sources'))&&projectFiles()['STUDY.md'].includes('Figure 1')`));
+ await c('location.hash="plan"');await c.ready('!!by("newTask")');
+ await c(`by("newTask").value="Keep me";clickAct("add");document.querySelector('[data-task="10"]').click();window.confirm=()=>false;clickAct("remove")`);
+ assert.equal(await c('state.tasks.length'),1);
+ await c('window.confirm=()=>true;clickAct("remove")');
+ assert.equal(await c('state.tasks.length'),0);
+ await c('clickAct("undoTask")');
+ assert.ok(await c('state.tasks[0]==="Keep me"&&state.done.includes(10)'));
+ await c('location.hash="project"');await c.ready('!!by("projectId")');
+ await c(`window.allText=backup(true);window.startCount=projectIds().length;window.confirm=()=>false;
+  window.doRestore=()=>importBackup(new File([allText],"bundle.json"));doRestore()`);
+ assert.equal(await c('projectIds().length'),2);
+ await c('window.confirm=()=>true;doRestore()');
+ assert.ok(await c('projectIds().length===startCount*2&&state.practice[0].score===4&&state.school.words===8000&&state.feedback[0].note==="Recheck sources"'));
+ await c(`clickAct('create');by('newTitle').value='Copy';by('inherit-tasks').checked=true;clickAct('confirmNew')`);
+ assert.ok(await c(`state.date==='2030-06-10'&&state.stage===2&&state.done.includes(10)&&state.gates.includes(4)&&!state.feedback.length&&teamNeedsReview()`));
+ await c(`pickField('kind',1);pickField('major',1);pickField('stage',3);clickAct('updateTeam')`);
+ assert.ok(await c("projectFiles()['TEAM.md'].includes('thesis-stats')&&projectFiles()['TEAM.md'].includes('thesis-data')"));
  // Avoid Chromium's history update rate limit. Each language uses a separate
  // page and the touch test keeps its own real navigation history.
  for(const lang of [true,false]){
@@ -186,7 +238,7 @@ try{
  await tap('[data-act="create"]');
  await c.ready('!!by("createProject")?.open');
  assert.ok(await c('by("createProject").scrollWidth<=by("createProject").clientWidth'));
- console.log('Passed tab-specific reload, drafts, partial backup, team changes, bilingual search, duplicate commands, both languages at 7 widths and mobile touch interactions.');
+ console.log('Passed project switch, batch restore, checks, schedule, feedback, defense, undo, focus, tab-specific reload, drafts, partial backup, team changes, bilingual search, duplicate commands, both languages at 7 widths and mobile touch interactions.');
 }finally{
  for(const ws of sockets)ws.close();
  proc.kill();

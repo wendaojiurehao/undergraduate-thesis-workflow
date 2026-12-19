@@ -12,3 +12,10 @@
 __pycache__/
 .DS_Store
 ~$*
+# Private exports saved beside the source files
+thesis-backup*.json
+/plan*.md
+/slides*.md
+/study-records*.md
+/skills*.md
+/论文技能清单*.md

@@ -37,6 +37,31 @@ jobs:
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
 
+  compatibility:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            browser: firefox
+          - os: macos-latest
+            browser: safari
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - if: matrix.browser == 'safari'
+        run: sudo safaridriver --enable
+      - name: Exercise project switching and forms in a real browser
+        run: |
+          python3 -m venv "$RUNNER_TEMP/webdriver"
+          source "$RUNNER_TEMP/webdriver/bin/activate"
+          python -m pip install --disable-pip-version-check selenium==4.35.0
+          python build_site.py
+          python tests/cross_browser.py ${{ matrix.browser }}
+
   package:
     runs-on: ubuntu-latest
     steps:
@@ -62,9 +87,43 @@ jobs:
         with:
           path: site
 
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release:')
+    needs: [package, browser, compatibility]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify and publish versioned offline downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(git log -1 --format=%s | cut -d' ' -f2)"
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          grep -Fq "const releaseVersion='$version'" web/app.js
+          python3 build_site.py --offline
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          python3 -m zipfile -t "Thesis-Desk-$version.zip"
+          node ../tests/browser.mjs "file://$PWD/Thesis-Desk-$version.html"
+          unzip -q "Thesis-Desk-$version.zip" -d extracted
+          node ../tests/browser.mjs "file://$PWD/extracted/index.html"
+          awk '/^## / {if (++num == 2) exit} num == 1 {print}' ../CHANGELOG.md > notes.md
+          grep -Fq "## $version " notes.md
+          gh release create "$version" "Thesis-Desk-$version.html" "Thesis-Desk-$version.zip" SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title "Thesis Desk $version" --notes-file notes.md --latest
+
   deploy:
-    if: github.event_name != 'pull_request'
-    needs: [package, browser]
+    if: >-
+      always() && !cancelled() && github.event_name != 'pull_request' &&
+      needs.package.result == 'success' && needs.browser.result == 'success' &&
+      needs.compatibility.result == 'success' &&
+      (needs.release.result == 'success' || needs.release.result == 'skipped')
+    needs: [package, browser, compatibility, release]
     runs-on: ubuntu-latest
     permissions:
       pages: write
