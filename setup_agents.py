@@ -1,0 +1,64 @@
+"""Copy the bundled thesis skill or selected read-only roles into one project."""
+
+import argparse
+from pathlib import Path
+
+SOURCE = Path(__file__).resolve().parent / "skills" / "undergrad-thesis"
+ROLES = {p.stem[7:]: p for p in sorted((SOURCE / "references").glob("thesis-*.md"))}
+
+
+def plan(client, roles):
+    if client == "codex":
+        for src in [SOURCE / "SKILL.md", *ROLES.values()]:
+            yield Path(".agents/skills/undergrad-thesis") / src.relative_to(SOURCE), src.read_bytes()
+        return
+    for role in roles or ROLES:
+        src = ROLES[role]
+        data = src.read_bytes()
+        if client == "opencode":
+            text = data.decode("utf-8").replace("\r\n", "\n")
+            _, header, body = text.split("---\n", 2)
+            description = next(line for line in header.splitlines() if line.startswith("description:"))
+            data = (
+                f"---\n{description}\nmode: subagent\npermission:\n"
+                '  "*": deny\n  read: allow\n---\n' + body
+            ).encode("utf-8")
+        yield Path(f".{client}/agents") / src.name, data
+
+
+def main():
+    parser = argparse.ArgumentParser(description="只在指定项目内复制本仓库的论文辅导配置，不下载依赖。")
+    parser.add_argument("client", choices=["codex", "claude", "opencode"])
+    parser.add_argument("--project", required=True, type=Path, help="已存在的目标项目目录")
+    parser.add_argument("--role", action="append", choices=sorted(ROLES), help="可重复指定，默认全部")
+    parser.add_argument("--apply", action="store_true", help="写入文件，省略则只预览")
+    args = parser.parse_args()
+    root = args.project.resolve()
+    if not root.is_dir() or not ROLES:
+        parser.error("请检查目标目录及本仓库的角色文件。")
+    if args.client == "codex" and args.role:
+        parser.error("Codex 使用完整技能包，请省略 --role。")
+    pending = {}
+    for relative, data in plan(args.client, args.role):
+        dest = root / relative
+        if dest.resolve() != dest or dest.is_symlink():
+            parser.error(f"跳过链接或重定向路径，未写入：{dest}")
+        if dest.exists():
+            if not dest.is_file() or dest.read_bytes() != data:
+                parser.error(f"目标已存在且不同，未写入：{dest}")
+            print("已有相同文件", dest)
+        else:
+            pending[dest] = data
+            print("准备新增", dest)
+    if not args.apply:
+        print("仅预览。确认后加 --apply 写入。")
+        return
+    for dest, data in pending.items():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with dest.open("xb") as stream:
+            stream.write(data)
+    print(f"新增 {len(pending)} 个文件。")
+
+
+if __name__ == "__main__":
+    main()

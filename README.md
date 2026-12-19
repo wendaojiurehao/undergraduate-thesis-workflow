@@ -29,6 +29,20 @@
 | **09　答辩** | [五分钟陈述怎么分配时间？](templates/答辩提纲.md) | [答辩提纲](templates/答辩提纲.md) |
 | **10　归档** | [答辩后如何整理终稿和提交回执？](docs/submission.md) | [归档清单](templates/交付清单.md) |
 
+## 🎓 论文写作 Skills 与 Agent
+
+[**9 张中文角色卡**](docs/agents.md)　·　[**15 个 GitHub 技能和上游角色**](docs/github-resources.md)　·　[**本科论文 Skill**](skills/undergrad-thesis/SKILL.md)
+
+点开角色卡即可复制到对话里。想在项目中直接调用，可以按[配置说明](docs/agents.md)使用 Codex、Claude Code 或 OpenCode。
+
+| 现在要做什么 | 选择一个角色 |
+| --- | --- |
+| 定题和准备开题 | [选题顾问](skills/undergrad-thesis/references/thesis-scope.md) · [文献整理员](skills/undergrad-thesis/references/thesis-literature.md) · [方法审查员](skills/undergrad-thesis/references/thesis-method.md) |
+| 从材料写到初稿 | [引文核查员](skills/undergrad-thesis/references/thesis-citation.md) · [数据与图表复核员](skills/undergrad-thesis/references/thesis-data.md) · [章节编辑](skills/undergrad-thesis/references/thesis-editor.md) |
+| 修改、送审和答辩 | [模拟评阅人](skills/undergrad-thesis/references/thesis-review.md) · [格式检查员](skills/undergrad-thesis/references/thesis-format.md) · [答辩陪练](skills/undergrad-thesis/references/thesis-defense.md) |
+
+> **试一试引文核查员**　原文说“逾期释放座位”。这能支持“逾期后禁止重新预约”吗？请指出缺少的证据和需要核对的条款。
+
 ## 📚 跟着案例做一次
 
 **校园管理 · 从两则图书馆预约说明写出一段分析**
