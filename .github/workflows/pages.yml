@@ -3,14 +3,7 @@ name: Publish Thesis Desk
 on:
   push:
     branches: [main]
-    paths:
-      - skills.html
-      - web/**
-      - skills/undergrad-thesis/**
-      - templates/**
-      - build_site.py
-      - tests/site.mjs
-      - .github/workflows/pages.yml
+  pull_request:
   schedule:
     - cron: '27 3 * * 1'
   workflow_dispatch:
@@ -19,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.event.pull_request.number || 'production' }}
   cancel-in-progress: false
 
 jobs:
@@ -29,18 +22,27 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+      - name: Build static site for review
+        if: github.event_name == 'pull_request'
+        run: python3 build_site.py
       - name: Build static site and check upstream definitions
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
+        run: python3 build_site.py --refresh
+      - name: Check roadmap, local links, exports and browser behavior
         run: |
-          python3 build_site.py --refresh
+          python3 tests/links.py
           node tests/site.mjs
+          node tests/browser.mjs
           python3 -m zipfile -t /tmp/thesis-desk-test.zip
       - uses: actions/upload-pages-artifact@v5.0.1
+        if: github.event_name != 'pull_request'
         with:
           path: site
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: package
     runs-on: ubuntu-latest
     permissions:

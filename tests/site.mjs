@@ -4,24 +4,53 @@ import path from 'node:path';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
-const src = ['data','content','zip','app'].map(f=>fs.readFileSync('site/'+f+'.js','utf8')).join('\n');
-const ctx = vm.createContext({
-  Blob, TextEncoder, setInterval:()=>{}, document:{addEventListener(){}},
-  window:{addEventListener(){}}, localStorage:{getItem:()=>null}
-});
-vm.runInContext(src.trimEnd().replace(/changePage\(\);$/,''),ctx);
-const get = expr=>vm.runInContext(expr,ctx);
+const src = ['data','content','zip','workspace','guidance','app'].map(f=>fs.readFileSync('site/'+f+'.js','utf8')).join('\n');
+function browser(store=new Map()){
+ const ctx=vm.createContext({
+  Blob, TextEncoder, crypto, structuredClone, setInterval:()=>{}, document:{addEventListener(){}},
+  window:{addEventListener(){}}, localStorage:{
+   get length(){return store.size},key:i=>[...store.keys()][i],
+   getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)
+  }
+ });
+ vm.runInContext(src.trimEnd().replace(/changePage\(\);$/,''),ctx);
+ const run=expr=>vm.runInContext(expr,ctx);
+ run('render=()=>{};notice=()=>{}');
+ return run
+}
+const get=browser();
+const standalone=fs.readFileSync('skills.html','utf8').split('<script>').at(-1).split('</script>')[0];
+new vm.Script(standalone,{filename:'skills.html'});
 for(let major=0;major<9;major++){
   for(let kind=0;kind<6;kind++){
     for(let stage=0;stage<10;stage++){
       get(`Object.assign(state,{major:${major},kind:${kind},stage:${stage}})`);
-      assert.ok(get('suggested().every(([s,r])=>s && r.length)'));
+      assert.ok(get('suggested().length>0 && suggested().every(([s,r])=>s && r.length)'));
       assert.ok(get('autoTeam().every(id=>DB.roles[id])'));
       assert.ok(get('DB.templates[steps[state.stage][6]+".md"]'));
     }
   }
 }
+get('Object.assign(state,{major:4,kind:5,stage:3})');
+assert.equal(get('suggested()[0][0].id'),'14');
+for(const kind of [0,2,3,5]){
+ get('state.kind='+kind);
+ assert.ok(get('!autoTeam().some(id=>["stats","replicate"].includes(id))'));
+ assert.ok(get('suggested().every(([s])=>!["22","23","24","32"].includes(s.id))'));
+}
+get('Object.assign(state,{major:1,kind:1})');
+assert.ok(get('autoTeam().includes("stats")&&!suggested().some(([s])=>s.id==="32")'));
+assert.ok(get('state.backtest=true;suggested().some(([s])=>s.id==="32")'));
+for(const file of ['README.md','docs/workflow.md','templates/进度.md']){
+ const labels=fs.readFileSync(file,'utf8').replace(/\r/g,'').split('\n\n').find(block=>/^\| (?:\*\*)?01 /m.test(block)).match(/^\| (?:\*\*)?\d\d [^ |*]+/gm);
+ assert.deepEqual(labels.map(x=>x.replace(/^\| (?:\*\*)?/,'')),
+  Array.from(get("steps.map((s,i)=>String(i+1).padStart(2,'0')+' '+s[0])")));
+}
 get('state.team=Object.keys(roleEN)');
+assert.ok(get('state.team.every(id=>englishRole(id).length>400&&DB.roles[id].includes("tools: Read"))'));
+assert.ok(get('english=true;roleText("citation").includes("原文位置")'));
+assert.ok(get('state.roleLang="en";english=false;roleText("citation").includes("source location")'));
+
 for(const client of ['codex','claude-code','opencode']){
   get(`state.client="${client}"`);
   assert.equal(get('Object.keys(teamFiles()).filter(x=>x.includes("thesis-")&&!x.endsWith("SKILL.md")).length'),19);
@@ -32,7 +61,34 @@ assert.equal(get('DB.skills.length'),62);
 assert.equal(get('Object.keys(DB.templates).length'),11);
 assert.equal(get('titlesEN.length'),62);
 assert.equal(get('skillNotes.length'),62);
-get('installRows=DB.skills');
-assert.equal(get('commandText()').split('\n').filter(s=>/^npx skills add [\w./-]+@[a-f0-9]{40} --skill [a-z0-9-]+ --agent opencode$/.test(s)).length,62);
-assert.ok(get('Object.values(DB.roles).every(x=>x.includes("tools: Read"))'));
-console.log('Passed 540 recommendation combinations, 3 team formats and project generation.');
+for(const client of ['codex','claude-code','opencode']){
+ get('state.client="'+client+'";installRows=DB.skills;choicesByName.clear()');
+ assert.equal(get('commandText()'),'');
+ get('for(const [name,rows] of conflicts())choicesByName.set(name,rows[1].id)');
+ const commands=get('commandText()').split('\n').filter(s=>s.startsWith('npx'));
+ assert.equal(commands.length,get('new Set(DB.skills.map(s=>s.name)).size'));
+ assert.ok(commands.every(s=>/^npx skills add [\w./-]+@[a-f0-9]{40} --skill [a-z0-9-]+ --agent /.test(s)&&s.endsWith(' '+client)));
+ assert.equal(commands.filter(s=>s.includes('--skill literature-review ')).length,1);
+ assert.ok(commands.find(s=>s.includes('--skill literature-review ')).includes('Norman-bury'));
+}
+const store=new Map([
+ ['thesis-desk.v1',JSON.stringify({team:['legacy','lead'],major:100,stage:-1,tasks:['A',null,'B'],done:[10,12,99]})],
+ ['undergrad-thesis.favorites.v1',JSON.stringify([get('DB.skills[0].url').replace(/blob\/[a-f0-9]{40}/,'blob/'+'0'.repeat(40))])]
+]);
+const a=browser(store),b=browser(store);
+assert.ok(a('repaired && state.major===0 && state.stage===0 && state.team.join()==="lead" && fav.has("01") && state.done.join()==="10,11"'));
+a('state.done.push(0);save()');
+b('fav.add("02");state.done.push(1);save()');
+a('state.tasks.shift();state.taskIds.shift();state.done=[0,10];save()');
+const c=browser(store);
+assert.ok(c('fav.size===2 && state.done.join()==="0,1,10" && state.tasks.join()==="B"'));
+c('const snapshot=backup();newProject("Other")');
+assert.ok(c('!state.done.length&&!state.tasks.length&&!fav.size&&!projectFiles()["PLAN.md"].includes("- [x] B")'));
+assert.throws(()=>c('parseBackup("{}")'));
+assert.throws(()=>c('parseBackup(snapshot.replace("lead","invalid"))'));
+c('createProject(parseBackup(snapshot))');
+assert.ok(c('projectIds().length===3 && state.tasks[0]==="B" && fav.size===2'));
+c('deleteCurrent()');
+assert.equal(c('projectIds().length'),2);
+assert.ok(browser(new Map([['thesis-desk.v1','{bad'],['undergrad-thesis.favorites.v1','{}']]))('repaired && fav.size===0'));
+console.log('Passed 540 routes, method checks, roadmap, roles, 3 clients, ZIP, conflicts, migration, multi-tab changes, backup and project isolation.');

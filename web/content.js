@@ -4,10 +4,10 @@ const titlesEN='Narrow a topic|Explore research gaps|Form hypotheses|Plan experi
 // Chinese / English label, milestone, relevant skill IDs, roles, linked template.
 const steps=[
  ['选题','Topic','比较两个问题，向导师说明能拿到哪些材料。','Compare two feasible questions and available sources.',[1,2,6],'scope lead','导师沟通'],
- ['开题','Proposal','说明研究范围、方法和计划，确认审批要求。','Define scope, methods, timeline and approvals.',[3,4,20],'method skeptic','开题提纲'],
+ ['开题','Proposal','说明研究范围、方法和计划，确认审批要求。','Define scope, methods, timeline and approvals.',[1,3,20],'method skeptic','开题提纲'],
  ['文献','Literature','保存检索式和原文页码，按观点比较。','Log searches, pages and conflicting findings.',[7,9,8,10],'literature bibliography citation','文献矩阵'],
- ['研究','Research','确定样本与分析规则，保存原始记录和版本。','Define the sample and keep versioned records.',[13,22,23],'method stats replicate','研究协议'],
- ['中期','Midterm','对照原计划列出进度、困难和应对措施。','Report completed work, barriers and alternatives.',[5,13,49],'lead data','中期检查'],
+ ['研究','Research','确定材料范围与分析规则，保存原始记录和版本。','Define the scope and keep versioned records.',[],'method','研究协议'],
+ ['中期','Midterm','对照原计划列出进度、困难和应对措施。','Report completed work, barriers and alternatives.',[5,49],'lead','中期检查'],
  ['初稿','Draft','用一条已核证据写清发现和限制。','Draft one finding and its limitations.',[33,34,35],'editor visual','章节写作'],
  ['修改','Revision','对照导师意见逐条记录改动和理由。','Resolve feedback with traceable changes.',[45,35,38],'review logic skeptic','导师沟通'],
  ['送审','Submission','核实引文、匿名要求和导出后的 PDF。','Check sources, anonymity and the final PDF.',[51,47,57],'blind ethics format','交付清单'],
@@ -15,23 +15,23 @@ const steps=[
  ['归档','Archive','核对最终稿、授权文件和提交回执。','Verify final files, permissions and receipt.',[49,56,57],'format lead','交付清单']
 ];
 const majors=[
- ['计算机','Computer science','画系统流程图 → 明确基线 → 记录消融实验 → 核查复现环境','Diagram the system → establish baselines → run ablations → document reproduction.',[19,39,46,43],'replicate','去掉关键模块后，变化能否由随机种子解释？','Could random seeds explain the ablation result?'],
- ['金融经济','Economics & finance','定义变量时点 → 检查识别假设 → 做稳健性检验 → 讨论交易成本','Date variables → check identification → assess robustness → discuss costs.',[28,29,31,32],'stats','变量在决策时可见吗？如何排除未来信息？','Was each input available at decision time?'],
- ['经管','Business','定义构念 → 预测试问卷 → 整理 SPSS 变量表 → 交代抽样偏差','Define constructs → pilot a survey → map SPSS variables → report bias.',[17,23,26],'stats','未回答问卷的人可能有什么不同？','How might nonrespondents differ?'],
+ ['计算机','Computer science','界定问题 → 对照已有方案 → 说明技术边界','Scope the problem → compare approaches → state technical limits.',[46,43],'logic','如何判断方案适合你的使用情境？','What makes the approach suitable for this context?'],
+ ['金融经济','Economics & finance','界定经济问题 → 说明机制 → 比较替代解释','Frame the question → explain mechanisms → compare alternatives.',[3,20],'skeptic','哪些证据有助于区分竞争性解释？','What evidence distinguishes rival explanations?'],
+ ['经管','Business','定义构念 → 说明组织情境 → 评估适用范围','Define constructs → describe context → assess applicability.',[3,20],'method','换一家企业后，哪些结论可能变化？','How might the findings vary across firms?'],
  ['法学','Law','限定法域 → 核对有效法条 → 对照裁判事实 → 回应不同解释','Set jurisdiction → check current law → compare facts → address dissent.',[15,9,34],'logic','如果改变案件中的一个关键事实，推论还成立吗？','Would a change in material facts alter the conclusion?'],
  ['文学','Literature','核对版本 → 细读段落 → 比较理论解释 → 寻找反例','Verify editions → close reading → compare interpretations → find counterexamples.',[14,8,34],'citation','怎样区分叙述者的观点与作者的态度？','How do you separate narrator and author?'],
- ['教育学','Education','明确教学情境 → 核实同意与审批 → 试访谈 → 比较多种证据','Define context → obtain consent → pilot interviews → triangulate evidence.',[17,18,20],'ethics','班级差异或教师差异会影响结论吗？','Could teacher or class effects explain the result?'],
- ['理工科','Science & engineering','确定控制变量 → 记录仪器精度 → 重复测量 → 解释误差','Control variables → document precision → repeat measurements → explain uncertainty.',[4,23,40],'visual','如何区分测量误差与真实差异？','How do you separate measurement error from a real effect?'],
- ['艺术设计','Art & design','明确设计对象 → 研究用户 → 对比原型 → 展示迭代依据','Define audience → research users → compare prototypes → document iterations.',[17,18,62],'visual','哪一处设计变化直接来自用户证据？','Which change followed directly from user evidence?'],
- ['医学','Medicine','提出文献问题 → 确认伦理要求 → 核对报告规范 → 说明证据边界','Frame a literature question → check ethics → verify reporting → state limits.',[16,7,20],'ethics','研究中如何避免参与者被重新识别？','How do you prevent re-identification?']
+ ['教育学','Education','明确教学情境 → 核实同意与审批 → 核对证据 → 比较多种证据','Define context → obtain consent → check evidence → triangulate evidence.',[20,9],'ethics','班级差异或教师差异会影响结论吗？','Could teacher or class effects explain the result?'],
+ ['理工科','Science & engineering','明确问题 → 对比技术路线 → 说明不确定性','Define the problem → compare approaches → discuss uncertainty.',[20,40],'visual','哪些不确定性会影响你的结论？','Which uncertainties affect your conclusions?'],
+ ['艺术设计','Art & design','明确对象 → 分析作品 → 说明创作依据','Define the audience → analyze works → explain design choices.',[40,62],'visual','如何用证据解释作品的设计选择？','What evidence explains the design choices?'],
+ ['医学','Medicine','提出研究问题 → 确认伦理要求 → 核对报告规范 → 说明证据边界','Frame a research question → check ethics → verify reporting → state limits.',[16,7,20],'ethics','研究中如何避免参与者被重新识别？','How do you prevent re-identification?']
 ];
 const kinds=[
  ['文献综述','Literature review',[7,8,9],'literature','检索记录与主题矩阵','Search log and synthesis matrix'],
  ['量化实证','Quantitative',[21,23,24],'stats','变量表、分析计划与稳健性记录','Variables, analysis plan and robustness log'],
  ['访谈与案例','Qualitative & case study',[17,18,14],'method','同意记录、匿名编码表和反例','Consent log, anonymous codes and counterexamples'],
- ['系统与作品设计','Design & software',[43,17,39],'visual','需求、设计记录和验收测试表','Requirements, design log and acceptance tests'],
+ ['系统与作品设计','Design & software',[43,40,49],'visual','需求、设计记录和验收测试表','Requirements, design log and acceptance tests'],
  ['实验研究','Experimental',[4,19,24],'replicate','实验协议、运行记录与误差分析','Protocol, run log and error analysis'],
- ['理论与文本分析','Theory & textual analysis',[14,34,20],'logic','原文版本、论证提纲和竞争性解释','Editions, argument map and rival explanations']
+ ['理论与文本分析','Theory & textual analysis',[14,9,34],'logic','原文版本、论证提纲和竞争性解释','Editions, argument map and rival explanations']
 ];
 const roleEN={
  lead:'Coordinator',scope:'Topic adviser',literature:'Literature analyst',bibliography:'Source verifier',citation:'Citation checker',method:'Methods reviewer',stats:'Statistician',data:'Data auditor',visual:'Figure planner',replicate:'Reproduction reviewer',editor:'Chapter editor',logic:'Logic reviewer',skeptic:'Devil’s advocate',review:'Draft reviewer',blind:'Mock blind reviewer',ethics:'Integrity reviewer',format:'Format checker',slides:'Slide designer',defense:'Defense coach'

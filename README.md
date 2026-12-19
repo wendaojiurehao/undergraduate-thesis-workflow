@@ -18,6 +18,10 @@
 
 ![工作台全景。左侧为功能导航，右侧依次为论文路线、进度与常用工具](assets/screenshots/overview.png)
 
+**v1.1.0 · 管理多篇论文**　进入[项目生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project)，在「我的论文」中切换、新建、重命名或删除论文。编辑题目会保留原有进度。新建论文默认不复制旧记录，可以分别勾选任务与进度、团队配置和技能收藏。
+
+**换设备或离线使用**　每篇论文分别「导出 JSON 备份」，在另一台设备点「从 JSON 恢复」并确认。恢复会新增副本。备份含题目、任务、日期、设置、团队和收藏，请私下保管。实际论文文件需另行备份。[下载完整离线工作台 ↓](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/latest)
+
 电脑上按 `Ctrl + K`（Mac 用 `⌘ + K`）搜索工具、技能或角色。手机上点左上角菜单切换页面。**点击下方步骤展开操作说明和截图。**
 
 <details>
@@ -25,7 +29,7 @@
 
 在「我的论文路线」中选择 **计算机 → 系统与作品设计 → 文献**，点击「查看我的推荐」。你也可以直接在[技能推荐页](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#recommend)调整这三个条件。
 
-卡片上方的标签说明推荐理由。示例中，当前阶段是「文献」，可以先从检索和筛选开始，再精读论文、撰写综述。
+卡片上方的标签说明推荐理由。示例中，当前阶段是「文献」，可以先从检索和筛选开始，再精读论文、撰写综述。研究阶段按方法推荐技能。选择「金融经济 → 量化实证」后，可按需勾选「包含量化策略回测」。
 
 ![技能推荐页按专业、论文类型和阶段匹配，展示检索、精读和综述三项技能](assets/screenshots/recommend.png)
 
@@ -41,7 +45,7 @@
 
 ![同名技能的搜索结果。两张卡片均已收藏，可对比用途、来源和许可](assets/screenshots/skills.png)
 
-点击「原文」查看技能定义。想保留链接，可以到[我的收藏](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#favorites)点「导出清单」。如需安装，先核对上游项目的许可和依赖，再点「安装命令」。同名技能建议择一安装，命令由你在自己的设备上执行。
+点击「原文」查看技能定义。想保留链接，可以到[我的收藏](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#favorites)点「导出清单」。如需安装，先核对上游项目的许可和依赖，再点「安装命令」。批量生成命令遇到同名技能时，请先选择一个来源。两张卡片都能保留，命令由你在自己的设备上执行。
 
 </details>
 
@@ -52,7 +56,7 @@
 
 ![文献阶段优先显示检索式设计和文献比较提示词，每张卡片下方都可复制](assets/screenshots/prompts.png)
 
-**配置项目角色**　回到[技能推荐](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#recommend)，点击「用推荐角色组队」。在[团队生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#team)选择 Codex、Claude Code 或 OpenCode，点击角色增减成员。绿色勾选表示已加入。页面下方用上下箭头调整交接顺序。
+**配置项目角色**　回到[技能推荐](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#recommend)，点击「用推荐角色组队」。在[团队生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#team)选择 Codex、Claude Code 或 OpenCode，选择独立的角色指令语言，点击角色增减成员。切换界面语言不会改写角色指令。绿色勾选表示已加入。页面下方用上下箭头调整交接顺序。
 
 ![OpenCode 团队配置示例，已选择文献整理员、文献真实性核验员、引文核查员等角色](assets/screenshots/team.png)
 
@@ -89,7 +93,7 @@
 
 ![答辩页面的五分钟计时器、模拟答辩问题和六部分 PPT 时间分配](assets/screenshots/defense.png)
 
-收藏和进度保存在当前浏览器。换设备或清除浏览器数据前，请先导出清单和计划。
+收藏和进度保存在当前浏览器。换设备或清除浏览器数据前，请先为每篇论文分别导出 JSON 备份。计划和收藏清单是可读的 Markdown 文件，恢复时请使用 JSON。
 
 </details>
 
@@ -161,14 +165,14 @@
 
 - **只用模板**　[下载项目 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/archive/refs/heads/main.zip) 并解压，在项目根目录运行 `python init.py`。脚本把 11 份模板复制到 `work/`，已有同名目录时会停止。可以先填写 `work/进度.md`。
 - **离线选技能**　双击 `skills.html`。它与在线版的收藏分开保存，打开上游链接时需要联网。
-- **使用完整工作台**　运行 `python build_site.py`，打开 `site/index.html`。界面支持中英文，原始模板和部分资料保留中文。加上 `--refresh` 可查询上游技能定义的版本变化。
+- **使用完整工作台**　从 [Releases](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/latest) 下载 Thesis-Desk 压缩包，解压后打开其中的 `index.html`。也可从源码目录运行 `python build_site.py`，打开 `site/index.html`。界面支持中英文，原始模板和部分资料保留中文。加上 `--refresh` 可查询上游技能定义的版本变化。
 
 </details>
 
 <details>
 <summary><strong>收藏、论文和 AI 使用记录保存在哪里？</strong></summary>
 
-工作台在当前浏览器保存设置、进度和收藏，无法跨设备自动同步，请定期导出。网站只生成配置和安装命令，不直接运行 AI。按学院规定使用辅助工具并保留记录。
+工作台在当前浏览器按论文保存设置、进度和收藏。同一站点的多个标签页可以同步同一论文的更改，各标签页可独立选择论文。首次访问新版会读取当前浏览器的旧记录。升级前请关闭旧版标签页。浏览器无痕窗口、清理站点数据或移动离线目录可能导致记录不可用，请定期导出 JSON。网站只生成配置和安装命令，不直接运行 AI。按学院规定使用辅助工具并保留记录。
 
 [私人项目 ZIP](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project) 请解压到空目录并保留隐藏文件。生成的项目默认忽略私人文件，本仓库默认忽略 `work/`。Git 忽略规则无法保护已提交的内容。请勿公开论文原稿、原始访谈、个人信息、未授权全文、付费数据或凭据。
 

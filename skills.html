@@ -144,7 +144,23 @@ const data=JSON.parse(el('catalog').textContent);
 const q=el('q'), source=el('source'), cards=el('cards');
 const key='undergrad-thesis.favorites.v1';
 let group='', comparing=false, saved=new Set();
-try{saved=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
+const starKey='thesis-selector.star.';
+function syncStars(){
+  try{
+    let old=[];
+    try{old=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+    const path=url=>url.replace(/\/blob\/[a-f0-9]{40}\//,'/blob/');
+    const urls=new Set(Array.isArray(old)?old.filter(x=>typeof x==='string').map(path):[]);
+    saved=new Set(data.filter(d=>{
+      const v=localStorage.getItem(starKey+d.id);
+      return v===null?urls.has(path(d.url)):v==='1'
+    }).map(d=>d.url))
+  }catch{}
+}
+syncStars();
+window.addEventListener('storage',e=>{
+  if(!e.key||e.key.startsWith(starKey)||e.key===key){syncStars();render()}
+});
 const chosen=()=>data.filter(x=>saved.has(x.url));
 const make=(tag,txt,cls='')=>{
   const node=document.createElement(tag);
@@ -189,7 +205,7 @@ function render(){
     btn.id='pick'+d.id;
     btn.onclick=()=>{
       if(picked)saved.delete(d.url);else saved.add(d.url);
-      try{localStorage.setItem(key,JSON.stringify([...saved]))}catch{}
+      try{localStorage.setItem(starKey+d.id,picked?'0':'1')}catch{window.alert('浏览器无法保存收藏，离开前请导出清单。')}
       render();
       (el(btn.id)||el('compare')).focus({preventScroll:true});
     };

@@ -71,6 +71,7 @@ def main():
     args = parser.parse_args()
     text = (ROOT / "skills.html").read_text(encoding="utf8")
     skills = json.loads(text.split('id="catalog" type="application/json">')[1].split("</script>")[0])
+    assert sorted(int(s["id"]) for s in skills) == list(range(1, len(skills)+1))
     assert len(set(s["url"] for s in skills)) == len(skills) == 62
     assert all(re.fullmatch(r"https://github.com/[\w.-]+/[\w.-]+/blob/[a-f0-9]{40}/[\w./-]+", s["url"]) for s in skills)
     read = lambda p: p.read_text(encoding="utf8")
@@ -88,7 +89,7 @@ def main():
         date = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     output = ROOT / "site"
     output.mkdir(exist_ok=True)
-    for file in ("index.html", "style.css", "app.js", "content.js", "zip.js", "campus.svg"):
+    for file in ("index.html", "style.css", "app.js", "content.js", "workspace.js", "guidance.js", "zip.js", "campus.svg"):
         shutil.copyfile(ROOT / "web" / file, output / file)
     payload = dict(skills=skills, roles=roles, templates=templates, checked=date)
     (output / "data.js").write_text("const DB = " + json.dumps(payload, ensure_ascii=False) + ";\n", encoding="utf8")
