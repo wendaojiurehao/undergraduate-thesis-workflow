@@ -31,7 +31,11 @@
 
 ## 🎓 论文写作 Skills 与 Agent
 
-[**9 张中文角色卡**](docs/agents.md)　·　[**15 个 GitHub 技能和上游角色**](docs/github-resources.md)　·　[**本科论文 Skill**](skills/undergrad-thesis/SKILL.md)
+[**9 张中文角色卡**](docs/agents.md)　·　[**62 个 GitHub 技能**](docs/github-resources.md)　·　[**本科论文 Skill**](skills/undergrad-thesis/SKILL.md)
+
+**按任务选技能**　[选题开题](docs/github-resources.md#选题与开题) · [检索引用](docs/github-resources.md#检索与引用) · [专业方法](docs/github-resources.md#专业与方法) · [数据统计](docs/github-resources.md#数据与统计) · [量化预测](docs/github-resources.md#量化与预测) · [章节修订](docs/github-resources.md#章节与修订) · [图表插图](docs/github-resources.md#图表与插图) · [审阅核查](docs/github-resources.md#审阅与核查) · [排版交付](docs/github-resources.md#排版与交付) · [答辩展示](docs/github-resources.md#答辩与展示)
+
+想对比几个技能？[下载项目 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/archive/refs/heads/main.zip)，解压后双击 `skills.html`，即可离线搜索、收藏和比较。第三方技能按需前往原仓库安装。
 
 点开角色卡即可复制到对话里。想在项目中直接调用，可以按[配置说明](docs/agents.md)使用 Codex、Claude Code 或 OpenCode。
 

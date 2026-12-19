@@ -1,6 +1,6 @@
 # 本科论文 Agent 使用指南
 
-[主页](../README.md) · [15 个 GitHub 技能与上游角色](github-resources.md) · [本地技能文件](../skills/undergrad-thesis/SKILL.md)
+[主页](../README.md) · [62 个 GitHub 技能与上游角色](github-resources.md) · [本地技能文件](../skills/undergrad-thesis/SKILL.md)
 
 **Skill** 描述完成一类任务的方法。**Agent 角色**限定本轮该看什么、做什么和交付什么。这里提供一套本地技能和九个中文角色，可按需单独使用。第三方资源均为可选参考。
 
