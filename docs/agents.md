@@ -2,7 +2,7 @@
 
 [主页](../README.md) · [62 个 GitHub 技能与上游角色](github-resources.md) · [本地技能文件](../skills/undergrad-thesis/SKILL.md)
 
-**Skill** 描述完成一类任务的方法。**Agent 角色**限定本轮该看什么、做什么和交付什么。这里提供一套本地技能和九个中文角色，可按需单独使用。第三方资源均为可选参考。
+**Skill** 描述完成一类任务的方法。**Agent 角色**限定本轮该看什么、做什么和交付什么。这里提供一套本地技能和 19 个中文角色。[在线组队](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#team)可选择成员、安排顺序并下载项目配置。第三方资源均为可选参考。
 
 ## 第一次使用，直接复制一张卡
 
@@ -19,6 +19,21 @@
 | [模拟评阅人](../skills/undergrad-thesis/references/thesis-review.md) | 导师批注“外推过度”。请检查修改稿有没有把两校样本说成全国情况。 | [导师沟通](../templates/导师沟通.md) |
 | [格式检查员](../skills/undergrad-thesis/references/thesis-format.md) | 我只有目录截图。请列出能检查的项目和需要 Word 源文件才能确认的项目。 | [交付清单](../templates/交付清单.md) |
 | [答辩陪练](../skills/undergrad-thesis/references/thesis-defense.md) | 请根据我的研究摘要，从为什么选这两所学校开始，每轮只问一题。 | [答辩提纲](../templates/答辩提纲.md) |
+
+## 专项协作角色
+
+| 角色卡 | 可以直接问 | 结果填到哪里 |
+| --- | --- | --- |
+| [论文总协调者](../skills/undergrad-thesis/references/thesis-lead.md) | 开题还有两周，选题未定。请倒排前三项任务。 | [进度](../templates/进度.md) |
+| [文献真实性核验员](../skills/undergrad-thesis/references/thesis-bibliography.md) | 对照两份题录，标出需要回查出版方的字段。 | [文献矩阵](../templates/文献矩阵.md) |
+| [统计分析师](../skills/undergrad-thesis/references/thesis-stats.md) | 同班学生前后各测一次，选择检验时要考虑什么？ | [研究协议](../templates/研究协议.md) |
+| [科研绘图师](../skills/undergrad-thesis/references/thesis-visual.md) | 三组实验的均值和区间如何作图？ | [章节写作](../templates/章节写作.md) |
+| [实验复现员](../skills/undergrad-thesis/references/thesis-replicate.md) | 请根据运行日志列出复现表三还缺哪些信息。 | [证据台账](../templates/证据台账.md) |
+| [逻辑审查员](../skills/undergrad-thesis/references/thesis-logic.md) | 请检查引言的研究问题是否在结论中逐条得到回答。 | [章节写作](../templates/章节写作.md) |
+| [学术诚信审查员](../skills/undergrad-thesis/references/thesis-ethics.md) | 根据院系规定审核我的工具使用声明还缺什么。 | [AI使用记录](../templates/AI使用记录.md) |
+| [答辩 PPT 设计师](../skills/undergrad-thesis/references/thesis-slides.md) | 用五分钟展示一项发现，帮我安排页序和时间。 | [答辩提纲](../templates/答辩提纲.md) |
+| [模拟盲审专家](../skills/undergrad-thesis/references/thesis-blind.md) | 按评分表审阅这份匿名稿，哪些问题最影响结论？ | [交付清单](../templates/交付清单.md) |
+| [反方审稿人](../skills/undergrad-thesis/references/thesis-skeptic.md) | 如果研究结果仅由样本选择造成，我该怎么检查？ | [研究协议](../templates/研究协议.md) |
 
 ## 练习一次从证据到答辩的交接
 
@@ -48,6 +63,6 @@ python setup_agents.py opencode --project . --role defense
 | Claude Code | `.claude/agents/` | `请使用 thesis-citation 核对下面这条引文。` |
 | OpenCode | `.opencode/agents/` | `@thesis-defense 根据我的摘要，每次只问一题。` |
 
-Claude Code 和 OpenCode 可重复指定 `--role`，省略时复制全部。可选值为 `scope`、`literature`、`citation`、`method`、`data`、`editor`、`review`、`format`、`defense`。Codex 用一个完整技能按任务读取角色。可以通过 `python setup_agents.py --help` 查看参数。
+Claude Code 和 OpenCode 可重复指定 `--role`，省略时复制全部。可选值为 `scope`、`literature`、`citation`、`method`、`data`、`editor`、`review`、`format`、`defense`、`lead`、`bibliography`、`stats`、`visual`、`replicate`、`logic`、`ethics`、`slides`、`blind`、`skeptic`。脚本为 Codex 复制完整技能，网页则可生成仅含所选角色的 `undergrad-thesis-team`。可以通过 `python setup_agents.py --help` 查看参数。
 
 [配置脚本](../setup_agents.py)只复制本仓库的文本文件，不安装外部依赖或更改全局配置。相同内容会跳过，发现不同的同名文件会在写入前停止。停用时只移除此次新增的配置文件，保留已有配置。配置过程无需联网，实际对话是否向模型服务发送材料取决于所用客户端和模型。

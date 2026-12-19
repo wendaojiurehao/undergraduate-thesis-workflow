@@ -1,4 +1,5 @@
 /work/
+/site/
 .env
 .env.*
 *.pem

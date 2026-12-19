@@ -1,0 +1,29 @@
+name: 推荐技能 / Suggest a skill
+description: 推荐与大学生毕业论文有关的公开技能。请使用虚构样本。
+title: "[Skill] "
+body:
+  - type: input
+    id: source
+    attributes:
+      label: GitHub SKILL.md URL
+      description: 请尽量使用包含提交编号的永久链接。
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: 许可及来源 / License
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: 适用阶段、与现有技能的区别和可验证示例 / Use case and example
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: 依赖、联网、数据与费用 / Dependencies, privacy and costs
+    validations:
+      required: true

@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/"><strong>在线选技能 ↗</strong></a> ·
+  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/"><strong>打开毕业论文工作台 ↗</strong></a> ·
   <a href="docs/workflow.md"><strong>十步操作手册</strong></a>　 ·　
   <a href="templates/"><strong>11 份可填模板</strong></a>　 ·　
   <a href="examples/"><strong>3 个教学案例</strong></a>　 ·　
@@ -32,11 +32,11 @@
 
 ## 🎓 论文写作 Skills 与 Agent
 
-[**9 张中文角色卡**](docs/agents.md)　·　[**62 个 GitHub 技能**](docs/github-resources.md)　·　[**本科论文 Skill**](skills/undergrad-thesis/SKILL.md)
+[**19 张中文角色卡**](docs/agents.md)　·　[**62 个 GitHub 技能**](docs/github-resources.md)　·　[**本科论文 Skill**](skills/undergrad-thesis/SKILL.md)
 
 **按任务选技能**　[选题开题](docs/github-resources.md#选题与开题) · [检索引用](docs/github-resources.md#检索与引用) · [专业方法](docs/github-resources.md#专业与方法) · [数据统计](docs/github-resources.md#数据与统计) · [量化预测](docs/github-resources.md#量化与预测) · [章节修订](docs/github-resources.md#章节与修订) · [图表插图](docs/github-resources.md#图表与插图) · [审阅核查](docs/github-resources.md#审阅与核查) · [排版交付](docs/github-resources.md#排版与交付) · [答辩展示](docs/github-resources.md#答辩与展示)
 
-[**打开在线技能选择器 ↗**](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/)，按任务搜索，收藏几个候选项，再比较用途或导出清单。无需登录或安装。收藏保存在当前浏览器，页面不会运行 AI。点击「查看原文」可前往 GitHub 按上游说明使用技能。
+[**打开在线技能选择器 ↗**](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#skills)，搜索并收藏技能，比较用途或导出清单。点击「安装命令」生成命令，在自己的设备核对后运行。网站不运行 AI。
 
 需要离线使用时，[下载项目 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/archive/refs/heads/main.zip)，解压后双击 `skills.html`。离线版与在线版的收藏分开保存。
 
@@ -49,6 +49,15 @@
 | 修改、送审和答辩 | [模拟评阅人](skills/undergrad-thesis/references/thesis-review.md) · [格式检查员](skills/undergrad-thesis/references/thesis-format.md) · [答辩陪练](skills/undergrad-thesis/references/thesis-defense.md) |
 
 > **试一试引文核查员**　原文说“逾期释放座位”。这能支持“逾期后禁止重新预约”吗？请指出缺少的证据和需要核对的条款。
+
+## 在线工作台
+
+- [填写专业、论文类型和当前阶段](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#recommend)，查看匹配理由，再[选择团队](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#team)。
+- [下载私人项目 ZIP](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project)，包含 11 份中文模板、推荐清单、阶段计划和所选角色。解压到空目录，保留隐藏文件。默认忽略所有私人文件，若需版本管理，请按资料权限自行调整。
+- [打勾记录进度](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#plan)，[练习答辩](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#defense)。数据保存在当前浏览器，没有账号同步，请定期导出。
+- [上游更新与贡献](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#community) · [收录标准](CONTRIBUTING.md) · [版本记录](CHANGELOG.md)
+
+支持中英文界面。原始模板和部分资料保留中文。运行 `python build_site.py` 后，可离线打开 `site/index.html`。传入 `--refresh` 可查询上游定义的版本变化，不执行外部技能。GitHub Actions 在网站文件更新时及每周一自动检查并发布。
 
 ## 📚 跟着案例做一次
 

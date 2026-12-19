@@ -9,6 +9,16 @@ description: 辅导中文本科毕业论文的选题、文献、研究方法、�
 
 | 当前任务 | 读取的角色 | 建议记录 |
 | --- | --- | --- |
+| 将任务书、时间表和现有产物整理为可交接的阶段计划。 | [论文总协调者](references/thesis-lead.md) | 进度 |
+| 对照出版记录、题名页与 DOI 核验书目信息，排查虚假条目。 | [文献真实性核验员](references/thesis-bibliography.md) | 文献矩阵 |
+| 根据样本、测量方式和研究假设检查统计选择与解释。 | [统计分析师](references/thesis-stats.md) | 研究协议 |
+| 为研究路线、系统架构和统计结果规划科学图形。 | [科研绘图师](references/thesis-visual.md) | 章节写作 |
+| 审查复现实验所需的输入、依赖、随机性与结果差异。 | [实验复现员](references/thesis-replicate.md) | 证据台账 |
+| 检查前提与结论、术语漂移、循环论证和章节矛盾。 | [逻辑审查员](references/thesis-logic.md) | 章节写作 |
+| 检查资料授权、匿名化、引文边界与 AI 使用披露。 | [学术诚信审查员](references/thesis-ethics.md) | AI使用记录 |
+| 按时限从论文中选择核心图表，规划幻灯片和口头陈述。 | [答辩 PPT 设计师](references/thesis-slides.md) | 答辩提纲 |
+| 使用匿名稿和评价标准做本科论文盲审演练。 | [模拟盲审专家](references/thesis-blind.md) | 交付清单 |
+| 检验关键结论的反例、边界、替代解释和可能的反向因果。 | [反方审稿人](references/thesis-skeptic.md) | 研究协议 |
 | 选题过大、材料不足或准备见导师时，比较本科论文题目的可行性。 | [选题顾问](references/thesis-scope.md) | 导师沟通 |
 | 准备检索、筛选题录或按研究问题整理文献矩阵。 | [文献整理员](references/thesis-literature.md) | 文献矩阵 |
 | 核对正文引文、参考条目与原文能支持的论断。 | [引文核查员](references/thesis-citation.md) | 证据台账 |
