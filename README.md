@@ -22,7 +22,20 @@
 
 **换设备或离线使用**　每篇论文分别「导出 JSON 备份」，在另一台设备点「从 JSON 恢复」并确认。恢复会新增副本。备份含题目、任务、日期、设置、团队和收藏，请私下保管。实际论文文件需另行备份。[下载完整离线工作台 ↓](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/latest)
 
-电脑上按 `Ctrl + K`（Mac 用 `⌘ + K`）搜索工具、技能或角色。手机上点左上角菜单切换页面。**点击下方步骤展开操作说明和截图。**
+电脑上按 `Ctrl + K`（Mac 用 `⌘ + K`）搜索工具、技能或角色。手机竖屏时，点底部「工作台」「技能」「进度」「项目」快速切换，点「更多」查看全部工具。技能库可按「筛选」展开分类和来源。向下浏览长列表后，点左上角箭头返回顶部。较宽的屏幕仍使用侧栏或左上角菜单。**点击下方步骤展开操作说明和截图。**
+
+<details>
+<summary><strong>手机网页版 · 查看底部导航、技能筛选与任务清单</strong></summary>
+
+<p align="center">
+  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/"><img src="assets/screenshots/mobile-home.png" width="31%" alt="手机工作台和论文路线"></a>
+  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#skills"><img src="assets/screenshots/mobile-skills.png" width="31%" alt="手机技能库搜索和筛选入口"></a>
+  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#plan"><img src="assets/screenshots/mobile-plan.png" width="31%" alt="手机答辩日期和任务清单"></a>
+</p>
+
+在技能卡右上角点书签，再点「对比收藏」，即可导出清单或查看安装命令。点底部「更多」可进入团队生成器、提示词库和答辩准备。
+
+</details>
 
 <details>
 <summary><strong>01　选择专业和阶段，查看技能推荐</strong></summary>

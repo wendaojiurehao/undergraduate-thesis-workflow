@@ -50,7 +50,7 @@ function download(name,content){
  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)
 }
 async function copy(value){try{await navigator.clipboard.writeText(value);notice(t('已复制','Copied'))}catch{window.prompt(t('请手动复制','Copy text'),value)}}
-const choices=()=>`<div class="fields">${pick('major',t('专业方向','Discipline'),majors)}${pick('kind',t('论文类型','Thesis type'),kinds)}${pick('stage',t('当前阶段','Stage'),steps)}</div>${state.major===1&&state.kind===1?`<label><input type="checkbox" id="backtest" ${state.backtest?'checked':''}> ${t('包含量化策略回测','Include strategy backtesting')}</label>`:''}`;
+const choices=()=>`<div class="fields route-fields">${pick('major',t('专业方向','Discipline'),majors)}${pick('kind',t('论文类型','Thesis type'),kinds)}${pick('stage',t('当前阶段','Stage'),steps)}</div>${state.major===1&&state.kind===1?`<label><input type="checkbox" id="backtest" ${state.backtest?'checked':''}> ${t('包含量化策略回测','Include strategy backtesting')}</label>`:''}`;
 const milestones=()=>steps.map(s=>s[2+Number(english)]).concat(state.tasks);
 function progress(){
  const count=milestones().length,done=state.done.length;
@@ -72,6 +72,7 @@ const pict=(name)=>{
   resources:'M2 5Q7 3 12 6Q17 3 22 5V20Q17 18 12 21Q7 18 2 20ZM12 6V21',
   prompts:'M4 4H20A2 2 0 0 1 22 6V15A2 2 0 0 1 20 17H10L4 21V17A2 2 0 0 1 2 15V6A2 2 0 0 1 4 4ZM7 9H17M7 12H13',
   arrow:'M4 12H20M14 6L20 12L14 18',north:'M5 19L19 5M7 5H19V17',
+  filter:'M3 6H7M11 6H21M3 18H13M17 18H21M3 12H21M9 4A2 2 0 1 1 8.99 4M15 16A2 2 0 1 1 14.99 16',
   menu:'M3 6H21M3 12H21M3 18H21',close:'M5 5L19 19M19 5L5 19',
   search:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21',
   lang:'M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12M2 12H22M12 2C6 8 6 16 12 22C18 16 18 8 12 2',
@@ -117,7 +118,7 @@ function home(){
 function flow(){
  return panel(t('专业路线','Choose your path'),choices()+intro())+grid(steps.map((s,i)=>`<article><small>STEP ${String(i+1).padStart(2,'0')}</small><h2>${label(s)}</h2><p>${s[2+Number(english)]}</p><div class="row">${button('template',t('下载模板','Template ↓'),s[6])}${button('stage',t('选此阶段','Select'),i,'primary')}</div></article>`))+link(repo+'/blob/main/docs/workflow.md',t('阅读中文操作手册','Chinese handbook'))
 }
-let filter={q:'',group:'',source:''};
+let filter={q:'',group:'',source:''},filtersOpen=false;
 const favorites=()=>DB.skills.filter(s=>fav.has(s.id));
 const statusText=s=>({same:t('版本一致','Same file'),update:t('有新版本','New version'),missing:t('路径待核查','Check path'),changed:t('名称已变','Check name'),unknown:t('未能核对','Not checked')})[s.status]||'';
 function card(s,reason=''){
@@ -128,16 +129,22 @@ function card(s,reason=''){
  <div class="row">${link(s.url,t('原文','Source'))}${button('install',t('安装命令','Install command'),s.id)}</div></article>`
 }
 function market(favoritesOnly){
- return (favoritesOnly?'':`<div class="fields search"><label>${t('搜索','Search')}<input id="query" type="search" value="${esc(filter.q)}" placeholder="Word / Zotero / 访谈"></label>
+ return (favoritesOnly?'':`<div class="fields search"><label><span>${t('搜索','Search')}</span>${pict('search')}<input id="query" type="search" enterkeyhint="search" value="${esc(filter.q)}" placeholder="${t('搜索技能','Search skills')}" aria-label="${t('搜索技能或关键词','Search skills')}"></label>
+ <button type="button" data-act="filters" aria-expanded="${filtersOpen}" aria-controls="extraFilters">${pict('filter')}<span id="filterName"></span></button>
+ <div id="extraFilters" class="${filtersOpen?'expanded':''}">
  ${select('group',t('分类','Category'),[['',t('全部分类','All categories')],...groupList.map((g,i)=>[g,t(g,groupsEN[i])])],filter.group)}
- ${select('source',t('来源','Source'),[['',t('全部仓库','All sources')],...[...new Set(DB.skills.map(x=>x.repo))].sort().map(r=>[r,r])],filter.source)}</div>`)+
- `<div class="row actions"><strong id="count"></strong>${favoritesOnly?go('skills'):button('resetFilters',t('重置','Reset'))+go('favorites',t('对比收藏','Compare saved'))}
+ ${select('source',t('来源','Source'),[['',t('全部仓库','All sources')],...[...new Set(DB.skills.map(x=>x.repo))].sort().map(r=>[r,r])],filter.source)}</div></div>`)+
+ `<div class="row actions"><strong id="count" aria-live="polite"></strong>${favoritesOnly?go('skills'):button('resetFilters',t('重置','Reset'))+go('favorites',t('对比收藏','Compare saved'))}
  ${button('exportFav',t('导出清单','Export list'))}${button('bulk',t('收藏项安装命令','Commands for saved'))}</div><div id="results"></div>`
 }
 function styleStars(){
  document.querySelectorAll('.star').forEach(b=>{b.setAttribute('aria-label',t('收藏','Favorite')+' '+title(skillById.get(Number(b.dataset.val))));b.setAttribute('aria-pressed',String(fav.has(skillById.get(Number(b.dataset.val)).id)))})
 }
 function results(){
+ if(by('filterName')){
+  const n=Number(!!filter.group)+Number(!!filter.source);
+  by('filterName').textContent=t('筛选','Filter')+(n?' · '+n:'')
+ }
  const words=filter.q.trim().toLowerCase().split(/\s+/);
  const match=page()==='favorites'?favorites():DB.skills.filter(s=>(!filter.group||s.group===filter.group)&&(!filter.source||s.repo===filter.source)&&words.every(w=>[s.name,s.title,s.desc,s.repo,s.group,s.id,titlesEN[s.id-1]].join(' ').toLowerCase().includes(w)));
  by('count').textContent=match.length+' / '+DB.skills.length;
@@ -266,7 +273,7 @@ function commandText(){
  return installRows.filter(s=>!blocked.has(s.name)||choicesByName.get(s.name)===s.id).map(s=>`# ${s.name} · ${s.license}\nnpx skills add ${src(s)} --skill ${s.name} --agent ${state.client}`).join('\n\n')
 }
 function installPanel(){
- return `<dialog id="installer"><div class="spread"><h2>${t('安装命令','Install commands')}</h2>${button('close','×')}</div>${client()}
+ return `<dialog id="installer"><div class="spread"><h2>${t('安装命令','Install commands')}</h2><button type="button" data-act="close" aria-label="${t('关闭','Close')}">${pict('close')}</button></div>${client()}
  <p>${t('在自己的项目目录手动执行。需要 Node.js、Git 和网络。先审核来源、许可和权限，按提示确认。部分技能还依赖上游整套目录或单独服务；若客户端无法识别固定版本，请按上游说明安装。','Run manually in your project with Node.js, Git and network access. Review permissions and licenses. Some skills require the full upstream suite or services. Follow upstream instructions if the pinned URL is unsupported.')}</p>
  <p>${t('批量安装前注意同名技能可能互相覆盖，请择一安装。','Choose one source per skill name to prevent conflicts.')}</p>${resolvePanel()}<pre id="commands"></pre>${button('copyCommands',t('复制命令','Copy commands'),'','primary')}</dialog>`
 }
@@ -276,6 +283,31 @@ function showCommands(rows){
  by('modal').innerHTML=installPanel();refreshCommands();by('installer').showModal()
 }
 const pages={home,flow,recommend,skills:()=>market(false),favorites:()=>market(true),roles,team,prompts:library,plan:tracker,project,cases,resources:directory,defense,community};
+const dockItems=[['home','工作台','Home'],['skills','技能','Skills'],['plan','进度','Plan'],['project','项目','Project']];
+function mobileNav(k){
+ const dock=by('dock'),more=!dockItems.some(([id])=>id===k);
+ dock.setAttribute('aria-label',t('常用页面','Quick navigation'));
+ dock.innerHTML=dockItems.map(([id,zh,en])=>
+  `<a href="#${id}" ${k===id?'aria-current="page"':''}>${pict(id)}<span>${t(zh,en)}</span></a>`).join('')+
+  `<button type="button" data-act="more" aria-haspopup="dialog" class="${more?'active':''}">${pict('menu')}<span>${t('更多','More')}</span></button>`;
+ const top=by('backTop');
+ showBackTop();
+ top.innerHTML=pict('arrow');
+ top.setAttribute('aria-label',t('返回顶部','Back to top'));
+ top.onclick=()=>{window.scrollTo(0,0);by('view').focus({preventScroll:true})}
+}
+function morePages(){
+ const title=t('全部工具','All tools');
+ by('modal').innerHTML=`<dialog id="morePages" aria-label="${title}">
+ <div class="spread"><h2>${title}</h2><button type="button" data-act="dismiss" aria-label="${t('关闭','Close')}">${pict('close')}</button></div>
+ ${by('rail').querySelector('nav').outerHTML}
+ ${link(repo,'GitHub')} · ${link(repo+'/releases',t('下载离线版','Offline version'))}</dialog>`;
+ const menu=by('morePages');
+ menu.onclick=e=>{
+  if(e.target.closest('a,[data-act="dismiss"]')||e.target===menu&&e.clientY<menu.getBoundingClientRect().top)menu.close()
+ };
+ menu.showModal()
+}
 function shell(k){
  const sections=[['论文工作区','Workspace'],['写作与协作','Writing'],['学习与支持','Explore']];
  by('rail').innerHTML=`<a class="brand" href="#home">${logo}<span>Thesis Desk</span></a>
@@ -283,7 +315,7 @@ function shell(k){
  `<a href="#${x}" ${k===x?'aria-current="page"':''}>${pict(x)}${heading(x)}${x==='favorites'?`<span class="badge">${favorites().length}</span>`:''}</a>`).join('')}</nav>
  <a class="rail-foot" href="${repo}/releases" target="_blank" rel="noopener noreferrer"><i></i>Thesis Desk <b>v1.1.0</b>${pict('north')}</a>`;
  by('top').innerHTML=`<div class="bread"><button type="button" data-act="menu" aria-controls="rail" aria-label="${t('打开导航','Navigation')}" aria-expanded="false" class="menu">${pict('menu')}</button>
- <strong>${heading(k)}</strong><a class="current-project" href="#project" title="${esc(projectName(state))}" aria-label="${t('管理论文','Manage projects')}">${pict('project')}<span>${esc(projectName(state))}</span></a></div>
+ <button id="backTop" type="button" hidden></button><a class="phone-brand" href="#home" aria-label="${heading('home')}">${logo}</a><strong>${heading(k)}</strong>${k==='home'?'<span class="phone-title">Thesis Desk</span>':''}<a class="current-project" href="#project" title="${esc(projectName(state))}" aria-label="${t('管理论文','Manage projects')}">${pict('project')}<span>${esc(projectName(state))}</span></a></div>
  <div class="toplinks">
  <button class="finder" data-act="find" aria-label="${t('全站搜索','Search')}">${pict('search')}<span>${t('搜索工具、技能、角色','Search workspace')}</span><kbd>${/Mac|iPhone|iPad/.test(navigator.platform)?'⌘ K':'Ctrl K'}</kbd></button>
  <a id="favlink" href="#favorites" aria-label="${heading('favorites')}">${pict('favorites')} ${favorites().length}</a>
@@ -301,7 +333,7 @@ function drawer(open){
 function openFinder(){
  drawer(false);
  const placeholder=t('搜索页面、技能、角色…','Search pages, skills and roles…');
- by('modal').innerHTML=`<dialog id="find" aria-label="${placeholder}"><div class="findbox">${pict('search')}<input id="term" autofocus autocomplete="off" aria-label="${placeholder}" placeholder="${placeholder}"><button data-act="escape">Esc</button></div><div id="hits"></div></dialog>`;
+ by('modal').innerHTML=`<dialog id="find" aria-label="${placeholder}"><div class="findbox">${pict('search')}<input id="term" autofocus autocomplete="off" aria-label="${placeholder}" placeholder="${placeholder}"><button data-act="escape" aria-label="${t('关闭搜索','Close search')}"><span>Esc</span>${pict('close')}</button></div><div id="hits"></div></dialog>`;
  const items=[
  ...Object.entries(routes).map(([key,n])=>[key,label(n),t('页面','Page'),n.join(' ')]),
  ...Object.keys(roleEN).map(id=>['roles',roleName(id),t('角色','Role'),'thesis-'+id+' '+roleEN[id]+' '+DB.roles[id].split('description: ')[1].split('\n')[0]+' '+enRole(id),id]),
@@ -348,6 +380,7 @@ function jump(value){
  }
 }
 document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&e.target.id==='query'){e.target.blur();return}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
   e.preventDefault();if(!document.querySelector('dialog[open]'))openFinder()
  }
@@ -356,7 +389,7 @@ document.addEventListener('keydown',e=>{
 function render(){
  const k=page();document.documentElement.lang=t('zh-CN','en');
  document.title=heading(k)+' · Thesis Desk';
- shell(k);
+ shell(k);mobileNav(k);
  by('view').dataset.route=k;
  by('view').innerHTML=storageWarning()+pages[k]()+'<div id="modal"></div>';
  by('foot').textContent=t('仅在当前浏览器保存设置和进度。请及时导出，不要填写敏感信息。本站不调用 AI。','Settings and progress stay in this browser. Export regularly. No model calls. Original templates and source material remain in Chinese.');
@@ -365,6 +398,16 @@ function render(){
  document.querySelectorAll('[data-act=role]').forEach(el=>el.setAttribute('aria-pressed',String(state.team.includes(el.dataset.val))))
 }
 document.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))syncProject()},true);
+function showBackTop(){
+ const top=by('backTop');
+ if(top)top.hidden=window.scrollY<window.innerHeight*1.2
+}
+window.addEventListener('scroll',showBackTop,{passive:true});
+window.addEventListener('resize',()=>{
+ if(window.innerWidth>680)by('morePages')?.close();
+ if(document.body.classList.contains('open')&&(window.innerWidth<=680||window.innerWidth>900))drawer(false);
+ showBackTop()
+});
 function changePage(){document.body.classList.remove('open');render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',changePage);
 document.addEventListener('input',e=>{
@@ -395,17 +438,26 @@ document.addEventListener('change',e=>{
  save();render()
 });
 document.addEventListener('click',e=>{
+ const shortcut=e.target.closest('#dock a,#morePages a,.phone-brand');
+ if(shortcut&&shortcut.hash==='#'+page())window.scrollTo(0,0);
  if(e.target.closest('a')&&document.body.classList.contains('open'))drawer(false);
  const b=e.target.closest('[data-act]');if(!b)return;
  const {act,val:v}=b.dataset,n=Number(v),s=skillById.get(n);
  if(projectAction(act))return;
+ if(act==='more')return morePages();
+ if(act==='filters'){
+  filtersOpen=!filtersOpen;
+  b.setAttribute('aria-expanded',String(filtersOpen));
+  by('extraFilters').classList.toggle('expanded',filtersOpen);
+  return
+ }
  if(act==='menu')return drawer(!document.body.classList.contains('open'));
  if(act==='find')return openFinder();
  if(act==='escape')return by('find').close();
  if(act==='jump')return jump(v);
  if(act==='lang'){drawer(false);english=!english;write(languageKey,english?'en':'zh')}
  if(act==='stage'){state.stage=n;location.hash='recommend'}
- if(act==='resetFilters')filter={q:'',group:'',source:''};
+ if(act==='resetFilters'){filter={q:'',group:'',source:''};filtersOpen=false}
  if(act==='favorite'){
   if(fav.has(s.id))fav.delete(s.id);else fav.add(s.id);
   save();

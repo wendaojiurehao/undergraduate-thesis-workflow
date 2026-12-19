@@ -82,8 +82,8 @@ try{
  await c(`const choice=document.querySelector('[data-resolve]');choice.selectedIndex=1;choice.dispatchEvent(new Event('change',{bubbles:true}))`);
  assert.equal(await c('by("commands").textContent.split("npx skills add").length'),2);
  await c('by("installer").close()');
- for(const width of [1440,375]){
-  await c.send('Emulation.setDeviceMetricsOverride',{width,height:980,deviceScaleFactor:1,mobile:false});
+ for(const width of [1440,768,430,390,375,360,320]){
+  await c.send('Emulation.setDeviceMetricsOverride',{width,height:width<681?740:980,deviceScaleFactor:1,mobile:width<681});
   for(const lang of [true,false]){
    const problems=await c(`english=${lang};Object.keys(pages).filter(k=>{
     history.replaceState(null,'','#'+k);render();
@@ -92,7 +92,39 @@ try{
    assert.deepEqual(problems,[],width+'px, English='+lang+' '+problems);
   }
  }
- console.log('Browser passed two-tab saves, cold reload, project management, JSON, duplicate commands and 14 pages in both languages at 2 widths.');
+ await c.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+ await c.send('Emulation.setTouchEmulationEnabled',{enabled:true});
+ async function tap(selector){
+  const rect=await c(`document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect().toJSON()`);
+  assert.ok(rect.width>=44&&rect.height>=44,'Small target '+selector);
+  const point={x:Math.round(rect.x+rect.width/2),y:Math.round(rect.y+rect.height/2)};
+  await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+  await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ }
+ await tap('#dock a[href="#skills"]');
+ await c.ready('!!by("query")');
+ assert.equal(await c('by("extraFilters").offsetHeight'),0);
+ await tap('[data-act="filters"]');
+ await c.ready('by("extraFilters").offsetHeight>0');
+ await c('by("group").selectedIndex=1;by("group").dispatchEvent(new Event("change",{bubbles:true}))');
+ assert.ok(await c('document.querySelectorAll(".skill").length<DB.skills.length'));
+ await tap('[data-act="resetFilters"]');
+ await c.ready('document.querySelectorAll(".skill").length===DB.skills.length');
+ await c('window.scrollTo(0,1800)');
+ await c.ready('by("backTop").offsetHeight>0');
+ await tap('#backTop');
+ await c.ready('scrollY===0');
+ await tap('#dock button');
+ await c.ready('!!by("morePages")?.open');
+ await wait(300);
+ await tap('#morePages a[href="#team"]');
+ await c.ready('!!document.querySelector(".choose")');
+ await tap('#dock a[href="#project"]');
+ await c.ready('!!by("projectId")');
+ await tap('[data-act="create"]');
+ await c.ready('!!by("createProject")?.open');
+ assert.ok(await c('by("createProject").scrollWidth<=by("createProject").clientWidth'));
+ console.log('Passed multi-tab saves, reload, JSON, duplicate commands, both languages at 7 widths and mobile touch interactions.');
 }finally{
  for(const ws of sockets)ws.close();
  proc.kill();
