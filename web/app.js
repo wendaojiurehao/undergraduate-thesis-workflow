@@ -1,7 +1,7 @@
 
 'use strict';
 const repo='https://github.com/wendaojiurehao/undergraduate-thesis-workflow';
-const releaseVersion='v1.1.1';
+const releaseVersion='v1.1.2';
 const routes={
  home:['工作台','Overview'],flow:['论文流程','Roadmap'],recommend:['技能推荐','Recommendations'],
  skills:['技能库','Skills'],favorites:['我的收藏','Favorites'],roles:['角色中心','Agents'],team:['团队生成器','Team builder'],
@@ -135,11 +135,26 @@ function flow(){
 let filter={q:'',group:'',source:''},filtersOpen=false;
 const favorites=()=>DB.skills.filter(s=>fav.has(s.id));
 const statusText=s=>({same:t('版本一致','Same file'),update:t('有新版本','New version'),missing:t('路径待核查','Check path'),changed:t('名称已变','Check name'),unknown:t('未能核对','Not checked')})[s.status]||'';
+function licenseText(s){
+ if(s.repoLicense)return t('技能声明 ','Skill declaration ')+s.license+t(' · 仓库 ',' · Repository ')+s.repoLicense+t(' · 依赖许可另核',' · Check dependency terms');
+ return (s.declaredLicense?t('技能许可 ','Skill license '):t('仓库许可 ','Repository license '))+s.license
+}
+function licenseDetails(s){
+ const source=s.declaredLicense?.startsWith('https://')?s.declaredLicense:s.url;
+ const info=s.repoLicense?' · '+link(source,t('核对声明','View declaration')):'';
+ let warning='';
+ if(s.licenseStatus==='review'){
+  const changes=s.licenseChanges.includes('files')?t('相关许可文件有变动','License files changed'):t('技能许可声明有变动','License declaration changed');
+  warning=`<strong class="license-check">${changes} · ${t('安装前请复核','Review before installing')}</strong>`
+ }
+ if(s.licenseStatus==='unknown')warning=`<span class="license-check">${t('本次未能核对许可','License check unavailable')}</span>`;
+ return `<span class="license-note">${esc(licenseText(s))}${info}</span>${warning}`
+}
 function card(s,reason=''){
  const saved=fav.has(s.id);
  return `<article class="skill"><div class="spread"><small>${reason||t(s.group,groupsEN[groupList.indexOf(s.group)])}</small>${button('favorite',pict('favorites'),s.id,'star'+(saved?' saved':''))}</div>
  <h2>${title(s)}</h2><code>${s.name}</code><p>${english?skillNotes[s.id-1]:s.desc}</p>
- <div class="meta">${link(s.url.split('/blob/')[0],s.repo)} · ${s.license}<br>${s.latest?link(s.latest,statusText(s)):statusText(s)}</div>
+ <div class="meta">${link(s.url.split('/blob/')[0],s.repo)}${licenseDetails(s)}${s.latest?link(s.latest,statusText(s)):statusText(s)}</div>
  <div class="row">${link(s.url,t('原文','Source'))}${button('install',t('安装命令','Install command'),s.id)}</div></article>`
 }
 function market(favoritesOnly){
@@ -154,19 +169,41 @@ function market(favoritesOnly){
 function styleStars(){
  document.querySelectorAll('.star').forEach(b=>{b.setAttribute('aria-label',t('收藏','Favorite')+' '+title(skillById.get(Number(b.dataset.val))));b.setAttribute('aria-pressed',String(fav.has(skillById.get(Number(b.dataset.val)).id)))})
 }
+function searchFields(s){
+ return [s.id,s.name,s.title,titlesEN[s.id-1],s.desc,skillNotes[s.id-1],s.group,groupsEN[groupList.indexOf(s.group)],s.repo,s.license,s.repoLicense].join(' ')
+}
+const queryWords=q=>q.trim().toLowerCase().split(/\s+/);
+const matches=(text,words)=>words.every(w=>text.toLowerCase().includes(w));
 function results(){
  if(by('filterName')){
   const n=Number(!!filter.group)+Number(!!filter.source);
   by('filterName').textContent=t('筛选','Filter')+(n?' · '+n:'')
  }
- const words=filter.q.trim().toLowerCase().split(/\s+/);
- const match=page()==='favorites'?favorites():DB.skills.filter(s=>(!filter.group||s.group===filter.group)&&(!filter.source||s.repo===filter.source)&&words.every(w=>[s.name,s.title,s.desc,s.repo,s.group,s.id,titlesEN[s.id-1]].join(' ').toLowerCase().includes(w)));
+ const words=queryWords(filter.q);
+ const match=page()==='favorites'?favorites():DB.skills.filter(s=>(!filter.group||s.group===filter.group)&&(!filter.source||s.repo===filter.source)&&matches(searchFields(s),words));
  by('count').textContent=match.length+' / '+DB.skills.length;
  by('results').innerHTML=match.length?grid(match.map(s=>card(s))):panel(t('这里还没有内容','No results'),t('调整筛选条件，或到技能库点击 ☆ 收藏。','Change filters or use ☆ to save skills.'))
  styleStars();
 }
 function recommend(){
  return panel(t('根据三个条件匹配','Match by three criteria'),choices()+intro()+`<p>${t('按阶段、论文类型和专业匹配，标签显示推荐理由。','Tags show why each match appears.')}</p>`+button('suggestTeam',t('用推荐角色组队','Build suggested team'),'','primary'))+grid(suggested().map(([s,r])=>card(s,r)))
+}
+const routeKey=()=>[state.major,state.kind,state.stage,Number(isBacktest())].join('/');
+function teamNeedsReview(){
+ if(!state.team.length||same(state.team,autoTeam()))return false;
+ return state.teamBasis?!state.teamBasis.endsWith(':'+routeKey()):!same(state.team,defaults().team)
+}
+function teamReview(){
+ if(!teamNeedsReview())return '';
+ const names=ids=>ids.map(id=>roleName(id)).join(' · ');
+ const next=autoTeam(),added=next.filter(id=>!state.team.includes(id)),removed=state.team.filter(id=>!next.includes(id));
+ return `<section class="panel team-review" role="region" aria-labelledby="reviewTitle">
+ <h2 id="reviewTitle">${t('按当前路线核对团队','Check your team for this route')}</h2>
+ <p>${t('当前成员将保留，直到你确认调整。','Your current team stays until you choose.')}</p>
+ ${added.length?`<p><strong>${t('建议加入','Add')}</strong>　${names(added)}</p>`:''}
+ ${removed.length?`<p><strong>${t('更新后移出','Remove')}</strong>　${names(removed)}</p>`:''}
+ <p>${t('推荐顺序','Suggested order')}　${names(next)}</p>
+ <div class="row">${button('keepTeam',t('保留当前团队','Keep current team'))}${button('updateTeam',t('更新为推荐团队','Use suggested team'),'','primary')}</div></section>`
 }
 function teamFiles(){
  const en=state.roleLang==='en',name=id=>roleName(id,en);
@@ -201,12 +238,12 @@ function library(){
  return panel(t('按阶段选提示词','Choose a stage'),choices()+`<p>${t('优先展示当前阶段。替换方括号内的内容，按院系规定记录 AI 使用情况。','Current stage first. Replace placeholders and follow school disclosure rules.')}</p>`)+grid(all.sort((a,b)=>Number(Math.floor(b/2)===state.stage)-Number(Math.floor(a/2)===state.stage)).map(i=>`<article><small>${label(steps[Math.floor(i/2)])}</small><p>${promptText(i)}</p>${button('copyPrompt',t('复制提示词','Copy prompt'),i)}</article>`))
 }
 function planText(){
- return ['# '+t('进度','Plan'),state.date,...milestones().map((v,i)=>`- [${state.done.includes(i)?'x':' '}] ${v}`)].join('\n')
+ return ['# '+projectName(state)+' · '+t('进度','Plan'),state.date,...milestones().map((v,i)=>`- [${state.done.includes(i)?'x':' '}] ${v}`)].join('\n')
 }
 function tracker(){
- return panel(left(),progress()+`<div class="fields"><label>${t('答辩日期','Defense date')}<input id="date" type="date" value="${esc(state.date)}"></label>${button('exportPlan',t('导出计划','Export plan'))}</div>`)+panel(t('任务清单','Checklist'),milestones().map((x,i)=>`<div class="spread task"><label><input type="checkbox" data-task="${i}" ${state.done.includes(i)?'checked':''}> ${i<10?'<b>'+label(steps[i])+'</b> · ':''}${esc(x)}</label>${i>=10?button('remove',t('移除','Remove'),i):''}</div>`).join('')+`<div class="row"><input id="newTask" maxlength="160" aria-label="Task" placeholder="${t('添加自定义任务','Custom task')}">${button('add',t('添加','Add'),'','primary')}</div>`)
+ return panel(left(),`<a class="plan-project" href="#project">${pict('project')}<span>${esc(projectName(state))}</span>${pict('north')}</a>`+progress()+`<div class="fields"><label>${t('答辩日期','Defense date')}<input id="date" type="date" value="${esc(state.date)}"></label>${button('exportPlan',t('导出计划','Export plan'))}</div>`)+panel(t('任务清单','Checklist'),milestones().map((x,i)=>`<div class="spread task"><label><input type="checkbox" data-task="${i}" ${state.done.includes(i)?'checked':''}> ${i<10?'<b>'+label(steps[i])+'</b> · ':''}${esc(x)}</label>${i>=10?button('remove',t('移除','Remove'),i):''}</div>`).join('')+`<div class="row"><input id="newTask" value="${esc(tabRead(draftKey(active))||'')}" maxlength="160" aria-label="${t('添加自定义任务','Custom task')}" placeholder="${t('添加自定义任务','Custom task')}">${button('add',t('添加','Add'),'','primary')}</div><small id="draftHint" ${tabRead(draftKey(active))?'':'hidden'}>${t('草稿暂存在此标签页，添加后才会写入计划和备份。','Draft saved in this tab only. Add it to include it in plans and backups.')}</small>`)
 }
-const listText=rows=>rows.map(s=>`- [${title(s)}](${s.url}) · ${s.repo} · ${s.license}`).join('\n');
+const listText=rows=>rows.map(s=>`- [${title(s)}](${s.url}) · ${s.repo} · ${licenseText(s)}${s.licenseStatus==='review'?t(' · 许可待复核',' · Review license'):''}`).join('\n');
 function project(){
  return projectManager()+panel(t('生成我的论文目录','Build a project folder'),field('topic',t('当前论文题目（改名会保留记录）','Title (renaming keeps records)'))+choices()+'<div class="fields">'+client()+configLanguage()+'</div>'+intro()+`<p>${t('11 份中文模板、阶段计划、专业建议、收藏与推荐清单，以及所选团队配置。解压到空目录，避免覆盖原稿。','Includes 11 Chinese templates, plan, recommendations, favorites and selected team configuration. Extract into an empty folder.')}</p>
  <p>${t('本次导出','Export preview')} · ${state.done.length} / ${milestones().length} ${t('任务已完成','tasks done')} · ${fav.size} ${t('项收藏','favorites')} · ${state.team.length} ${t('个角色','roles')}</p>
@@ -254,9 +291,9 @@ function defense(){
  return `<div class="split">`+panel(t('陈述计时','Talk timer'),select('minutes',t('总时长','Duration'),[3,5,8,10,12,15,20].map(v=>[v,v+' min']),state.minutes)+`<div id="clock">${timerText()}</div><div class="row">${button('timer',deadline?t('暂停','Pause'):t('开始','Start'),'','primary')}${button('restart',t('重置','Reset'))}</div>`)+panel(t('模拟答辩','Question practice'),pick('major',t('专业','Discipline'),majors)+`<h3>${label(bank[question])}</h3><p>${question+1} / ${bank.length} · ${t('先给结论，再指出证据和边界。','Answer with evidence and limits.')}</p>`+button('next',t('下一题','Next question')))+`</div>`+panel(t('PPT 提纲','Slide plan'),outline().map(s=>`<p>${s}</p>`).join('')+button('outline',t('下载提纲','Export outline')))+panel(t('全部练习题','Practice questions'),bank.map(s=>`<p>${label(s)}</p>`).join(''))
 }
 function community(){
- const pending=DB.skills.filter(s=>s.status&&s.status!=='same');
+ const pending=DB.skills.filter(s=>s.status&&(s.status!=='same'||s.licenseStatus==='review'));
  return panel(t('参与贡献','Contribute'),`<p>${t('收录要求包括可核对的来源、明确的许可、具体本科任务和公开示例。请勿提交真实论文和隐私资料。','Include a source, license, relevant task and public example. Do not share private material.')}</p><div class="row">${link(repo+'/issues/new?template=skill.yml',t('推荐技能','Submit a skill'))}${link(repo+'/blob/main/CONTRIBUTING.md',t('贡献指南','Contributing'))}${link(repo+'/releases',t('版本发布','Releases'))}${link(repo+'/blob/main/CHANGELOG.md',t('更新日志','Changelog'))}</div>`)+
- panel(t('上游更新','Source updates'),`<p>${t('每周检查技能定义。保留原版本，发现变更后提供新版本链接，使用前自行复核。','Weekly definition checks keep reviewed links and offer changed versions separately.')}</p><p>UTC · ${DB.checked||t('本地构建未联网','Offline build')} · ${pending.length} / ${DB.skills.length} ${t('更新或待核','changed or pending')}</p>`)+grid(pending.map(s=>card(s)))
+ panel(t('上游更新','Source updates'),`<p>${t('每周比对技能定义、许可声明和相关许可文件。安装命令使用固定版本，依赖许可需另行核对。','Weekly checks compare definitions, declarations and license files. Installation stays pinned. Check dependency terms separately.')}</p><p>UTC · ${DB.checked||t('本地构建未联网','Offline build')} · ${pending.length} / ${DB.skills.length} ${t('更新或待核','changed or pending')}</p>`)+grid(pending.map(s=>card(s)))
 }
 let installRows=[];
 const choicesByName=new Map();
@@ -284,11 +321,13 @@ function commandText(){
   if(!rows.some(s=>s.id===choicesByName.get(name)))return '';
   blocked.add(name)
  }
- return installRows.filter(s=>!blocked.has(s.name)||choicesByName.get(s.name)===s.id).map(s=>`# ${s.name} · ${s.license}\nnpx skills add ${src(s)} --skill ${s.name} --agent ${state.client}`).join('\n\n')
+ return installRows.filter(s=>!blocked.has(s.name)||choicesByName.get(s.name)===s.id).map(s=>`# ${s.name} · ${licenseText(s)}${s.licenseStatus==='review'?t(' · 许可待复核',' · Review license'):''}\nnpx skills add ${src(s)} --skill ${s.name} --agent ${state.client}`).join('\n\n')
 }
 function installPanel(){
+ const flagged=installRows.filter(s=>s.licenseStatus==='review');
  return `<dialog id="installer"><div class="spread"><h2>${t('安装命令','Install commands')}</h2><button type="button" data-act="close" aria-label="${t('关闭','Close')}">${pict('close')}</button></div>${client()}
  <p>${t('在自己的项目目录手动执行。需要 Node.js、Git 和网络。先审核来源、许可和权限，按提示确认。部分技能还依赖上游整套目录或单独服务；若客户端无法识别固定版本，请按上游说明安装。','Run manually in your project with Node.js, Git and network access. Review permissions and licenses. Some skills require the full upstream suite or services. Follow upstream instructions if the pinned URL is unsupported.')}</p>
+ ${flagged.length?`<p class="license-check">${t('请先复核许可变化','Check license changes')} · ${flagged.map(s=>link(s.latest,s.name)).join(' · ')}</p>`:''}
  <p>${t('批量安装前注意同名技能可能互相覆盖，请择一安装。','Choose one source per skill name to prevent conflicts.')}</p>${resolvePanel()}<pre id="commands"></pre>${button('copyCommands',t('复制命令','Copy commands'),'','primary')}</dialog>`
 }
 function showCommands(rows){
@@ -329,7 +368,7 @@ function shell(k){
  `<a href="#${x}" ${k===x?'aria-current="page"':''}>${pict(x)}${heading(x)}${x==='favorites'?`<span class="badge">${favorites().length}</span>`:''}</a>`).join('')}</nav>
  <a class="rail-foot" href="${repo}/releases" target="_blank" rel="noopener noreferrer"><i></i>Thesis Desk <b>${releaseVersion}</b>${pict('north')}</a>`;
  by('top').innerHTML=`<div class="bread"><button type="button" data-act="menu" aria-controls="rail" aria-label="${t('打开导航','Navigation')}" aria-expanded="false" class="menu">${pict('menu')}</button>
- <button id="backTop" type="button" hidden></button><a class="phone-brand" href="#home" aria-label="${heading('home')}">${logo}</a><strong>${heading(k)}</strong>${k==='home'?'<span class="phone-title">Thesis Desk</span>':''}<a class="current-project" href="#project" title="${esc(projectName(state))}" aria-label="${t('管理论文','Manage projects')}">${pict('project')}<span>${esc(projectName(state))}</span></a></div>
+ <button id="backTop" type="button" hidden></button><a class="phone-brand" href="#home" aria-label="${heading('home')}">${logo}</a><div class="page-identity"><strong>${heading(k)}</strong>${k==='home'?'<span class="phone-title">Thesis Desk</span>':''}<a class="current-project" href="#project" title="${esc(projectName(state))}" aria-label="${t('管理论文','Manage projects')} · ${esc(projectName(state))}">${pict('project')}<span>${esc(projectName(state))}</span></a></div></div>
  <div class="toplinks">
  <button class="finder" data-act="find" aria-label="${t('全站搜索','Search')}">${pict('search')}<span>${t('搜索工具、技能、角色','Search workspace')}</span><kbd>${/Mac|iPhone|iPad/.test(navigator.platform)?'⌘ K':'Ctrl K'}</kbd></button>
  <a id="favlink" href="#favorites" aria-label="${heading('favorites')}">${pict('favorites')} ${favorites().length}</a>
@@ -351,11 +390,12 @@ function openFinder(){
  const items=[
  ...Object.entries(routes).map(([key,n])=>[key,label(n),t('页面','Page'),n.join(' ')]),
  ...Object.keys(roleEN).map(id=>['roles',roleName(id),t('角色','Role'),'thesis-'+id+' '+roleEN[id]+' '+DB.roles[id].split('description: ')[1].split('\n')[0]+' '+enRole(id),id]),
- ...DB.skills.map(s=>['skills',title(s),s.name,[s.name,s.title,s.desc,s.group,s.repo,titlesEN[s.id-1],skillNotes[s.id-1]].join(' '),s.id])
+ ...DB.skills.map(s=>['skills',title(s),s.name,searchFields(s),s.id])
  ];
  function search(){
   const q=by('term').value.trim().toLowerCase();
-  const hits=items.filter(row=>!q||row.join(' ').toLowerCase().includes(q)).slice(0,q?25:7);
+  const words=queryWords(q);
+  const hits=items.filter(row=>!q||matches(row[0]==='skills'&&row[4]?row[3]:row.join(' '),words)).slice(0,q?items.length:7);
   function context(name,kind,body){
    if(!q||(name+' '+kind).toLowerCase().includes(q))return kind;
    const i=body.toLowerCase().indexOf(q);
@@ -394,6 +434,7 @@ function jump(value){
  }
 }
 document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.isComposing&&e.target.id==='newTask'){e.preventDefault();document.querySelector('[data-act=add]').click();return}
  if(e.key==='Enter'&&e.target.id==='query'){e.target.blur();return}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
   e.preventDefault();if(!document.querySelector('dialog[open]'))openFinder()
@@ -405,7 +446,8 @@ function render(){
  document.title=heading(k)+' · Thesis Desk';
  shell(k);mobileNav(k);
  by('view').dataset.route=k;
- by('view').innerHTML=storageWarning()+pages[k]()+'<div id="modal"></div>';
+ const checkTeam=['project','team','recommend'].includes(k)?teamReview():'';
+ by('view').innerHTML=storageWarning()+checkTeam+pages[k]()+'<div id="modal"></div>';
  by('foot').textContent=t('仅在当前浏览器保存设置和进度。请及时导出，不要填写敏感信息。本站不调用 AI。','Settings and progress stay in this browser. Export regularly. No model calls. Original templates and source material remain in Chinese.');
  if(by('results'))results();
  else styleStars();
@@ -425,10 +467,13 @@ window.addEventListener('resize',()=>{
 function changePage(){document.body.classList.remove('open');render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',changePage);
 document.addEventListener('input',e=>{
+ if(e.target.id==='newTask'){
+  tabWrite(draftKey(active),e.target.value);by('draftHint').hidden=!e.target.value;return
+ }
  if(e.target.id==='query'){filter.q=e.target.value;results()}
  if(e.target.id==='topic'){state.topic=e.target.value;save();
   const title=projectName(state),badge=document.querySelector('.current-project');
-  badge.title=title;badge.querySelector('span').textContent=title;
+  badge.title=title;badge.setAttribute('aria-label',t('管理论文','Manage projects')+' · '+title);badge.querySelector('span').textContent=title;
   const menu=by('projectId');if(menu)menu.selectedOptions[0].textContent=(menu.selectedIndex+1)+' · '+title}
 });
 document.addEventListener('change',e=>{
@@ -490,12 +535,20 @@ document.addEventListener('click',e=>{
  if(act==='copyPrompt')return copy(promptText(n));
  if(act==='template')return download(v+'.md',DB.templates[v+'.md']);
  if(act==='role')state.team=state.team.includes(v)?state.team.filter(x=>x!==v):[...state.team,v];
- if(act==='suggestTeam'){state.team=autoTeam();location.hash='team'}
+ if(act==='suggestTeam'||act==='updateTeam'){
+  state.team=autoTeam();state.teamBasis='auto:'+routeKey();
+  if(act==='suggestTeam')location.hash='team'
+ }
+ if(['keepTeam','role','up','down'].includes(act))state.teamBasis='manual:'+routeKey();
+ if((act==='teamZip'||act==='projectZip')&&teamNeedsReview()){
+  document.querySelector('.team-review')?.scrollIntoView({block:'center'});
+  return notice(t('导出前请选择保留或更新团队。','Keep or update the team before export.'))
+ }
  if(act==='up'||act==='down'){const j=n+(act==='up'?-1:1);[state.team[n],state.team[j]]=[state.team[j],state.team[n]]}
  if(act==='teamZip')return state.team.length?download('thesis-team.zip',archive(teamFiles())):notice(t('请先选择角色','Select roles first'));
  if(act==='projectZip')return download('thesis-project.zip',archive(projectFiles()));
  if(act==='exportPlan')return download('plan.md',planText());
- if(act==='add'){const value=by('newTask').value.trim();if(!value)return;state.tasks.push(value);state.taskIds.push(uid())}
+ if(act==='add'){const value=by('newTask').value.trim();if(!value)return;state.tasks.push(value);state.taskIds.push(uid());tabWrite(draftKey(active),null)}
  if(act==='remove'){state.tasks.splice(n-steps.length,1);state.taskIds.splice(n-steps.length,1);state.done=state.done.filter(i=>i!==n).map(i=>i>n?i-1:i)}
  if(act==='timer'){if(deadline){tick();deadline=0}else{if(!remaining)remaining=60*state.minutes;deadline=Date.now()+remaining*1000}}
  if(act==='restart'){deadline=0;remaining=60*state.minutes}

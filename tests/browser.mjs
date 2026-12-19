@@ -87,7 +87,26 @@ try{
  await c(`window.confirm=()=>true;window.prompt=()=>"First";document.querySelector('[data-act=rename]').click();window.snap=backup();
  document.querySelector('[data-act=create]').click();by('newTitle').value='Second';document.querySelector('[data-act=confirmNew]').click()`);
  assert.ok(await c('!state.done.length&&!fav.size&&state.topic==="Second"'));
- await c('importBackup(new File([snap],"copy.json"))');
+ // A has the first project. Creating a second one in C must not redirect A on reload.
+ await a.ready('state.topic==="First"');
+ await a.send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
+ await a(`by('newTask').value='Pending example';by('newTask').dispatchEvent(new Event('input',{bubbles:true}));
+  document.querySelector('[data-task="4"]').click();
+  by('date').value='2027-03-16';by('date').dispatchEvent(new Event('change',{bubbles:true}));
+  document.querySelector('[data-act=lang]').click();window.priorPage=true`);
+ assert.ok(await a('by("newTask").value==="Pending example"&&!planText().includes("Pending example")'));
+ await a.send('Page.reload',{ignoreCache:true});
+ await until(async()=>{try{return await a('!window.priorPage && !!document.getElementById("newTask")')}catch{return false}},'tab reload');
+ assert.ok(await a('state.topic==="First"&&state.done.includes(4)&&by("newTask").value==="Pending example"'));
+ assert.ok(await a('document.querySelector(".current-project").innerText.includes("First")&&planText().includes("First")'));
+ await a('document.querySelector("[data-act=add]").click()');
+ assert.ok(await a('by("newTask").value===""&&state.tasks[0]==="Pending example"'));
+ assert.ok(await c('state.topic==="Second"&&!state.tasks.length&&!state.done.length'));
+ await c(`const old=JSON.parse(snap);delete old.project.teamBasis;old.project.favorites.push("999");old.project.team.push("retired");
+  window.confirm=msg=>{window.preview=msg;return false}`);
+ await c('importBackup(new File([JSON.stringify(old)],"legacy.json"))');
+ assert.ok(await c('preview.includes("retired")&&preview.includes("999")&&projectIds().length===2'));
+ await c('window.confirm=()=>true;importBackup(new File([JSON.stringify(old)],"legacy.json"))');
  assert.ok(await c('state.topic==="First"&&state.done.length===3&&fav.size===1&&projectIds().length===3'));
  await c('document.querySelector("[data-act=delete]").click()');
  assert.equal(await c('projectIds().length'),2);
@@ -96,22 +115,51 @@ try{
  await c(`const choice=document.querySelector('[data-resolve]');choice.selectedIndex=1;choice.dispatchEvent(new Event('change',{bubbles:true}))`);
  assert.equal(await c('by("commands").textContent.split("npx skills add").length'),2);
  await c('by("installer").close()');
- for(const width of [1440,768,430,390,375,360,320]){
-  await c.send('Emulation.setDeviceMetricsOverride',{width,height:width<681?740:980,deviceScaleFactor:1,mobile:width<681});
-  for(const lang of [true,false]){
-   const problems=await c(`english=${lang};Object.keys(pages).filter(k=>{
+ await c(`window.pickField=(id,v)=>{by(id).value=v;by(id).dispatchEvent(new Event('change',{bubbles:true}))};
+  location.hash='recommend'`);
+ await c.ready('!!document.querySelector("[data-act=suggestTeam]")');
+ await c(`pickField("major",1);pickField("kind",1);pickField("stage",3);document.querySelector("[data-act=suggestTeam]").click()`);
+ await c.ready('!!document.querySelector(".choose")');
+ assert.ok(await c('state.team.includes("stats")'));
+ await c('location.hash="project"');
+ await c.ready('!!by("topic")');
+ await c('pickField("major",4);pickField("kind",5)');
+ assert.ok(await c('!!document.querySelector(".team-review") && state.team.includes("stats")'));
+ await c('document.querySelector("[data-act=keepTeam]").click()');
+ assert.ok(await c('!teamNeedsReview() && state.team.includes("stats")'));
+ await c('pickField("stage",2);document.querySelector("[data-act=updateTeam]").click()');
+ assert.ok(await c('!teamNeedsReview() && !state.team.includes("stats") && projectFiles()["TEAM.md"].includes("thesis-citation")'));
+ await c('location.hash="skills"');
+ await c.ready('!!by("query")');
+ assert.ok(await c(`english=true;render();by('query').value='sample size scenarios';by('query').dispatchEvent(new Event('input',{bubbles:true}));
+  document.querySelector('.star[data-val="24"]')!==null`));
+ assert.ok(await c(`openFinder();by('term').value='sample size scenarios';by('term').dispatchEvent(new Event('input'));
+  document.querySelector('#hits [data-val="skills:24"]')!==null`));
+ await c('by("find").close();filter.q=""');
+ // Avoid Chromium's history update rate limit. Each language uses a separate
+ // page and the touch test keeps its own real navigation history.
+ for(const lang of [true,false]){
+  const layout=await open('home');
+  for(const width of [1440,768,430,390,375,360,320]){
+   await layout.send('Emulation.setDeviceMetricsOverride',{width,height:width<681?740:980,deviceScaleFactor:1,mobile:width<681});
+   const problems=await layout(`english=${lang};Object.keys(pages).filter(k=>{
     history.replaceState(null,'','#'+k);render();
-    return !by('view').innerText.trim()||document.documentElement.scrollWidth>innerWidth+1
+    return page()!==k||!by('view').innerText.trim()||document.documentElement.scrollWidth>innerWidth+1
    })`);
    assert.deepEqual(problems,[],width+'px, English='+lang+' '+problems);
   }
  }
+ await c('location.hash="home"');
+ await c.ready('!!document.querySelector(".hero")');
  await c.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+ await c.send('Page.bringToFront');
  await c.send('Emulation.setTouchEmulationEnabled',{enabled:true});
+ await c('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
  async function tap(selector){
   const rect=await c(`document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect().toJSON()`);
   assert.ok(rect.width>=44&&rect.height>=44,'Small target '+selector);
   const point={x:Math.round(rect.x+rect.width/2),y:Math.round(rect.y+rect.height/2)};
+  assert.ok(await c(`document.elementFromPoint(${point.x},${point.y})?.closest(${JSON.stringify(selector)})!=null`),'Covered '+selector);
   await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
   await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  }
@@ -138,7 +186,7 @@ try{
  await tap('[data-act="create"]');
  await c.ready('!!by("createProject")?.open');
  assert.ok(await c('by("createProject").scrollWidth<=by("createProject").clientWidth'));
- console.log('Passed multi-tab saves, reload, JSON, duplicate commands, both languages at 7 widths and mobile touch interactions.');
+ console.log('Passed tab-specific reload, drafts, partial backup, team changes, bilingual search, duplicate commands, both languages at 7 widths and mobile touch interactions.');
 }finally{
  for(const ws of sockets)ws.close();
  proc.kill();

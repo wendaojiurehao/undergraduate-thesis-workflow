@@ -42,26 +42,61 @@ def snapshot(pair):
         return None
 
 
+def skill_metadata(text):
+    """Read scalar fields only from the SKILL.md front matter."""
+    lines = text.lstrip("\ufeff\n\r ").splitlines()
+    if not lines or lines[0].strip() != "---":
+        raise ValueError("Missing front matter")
+    fields = {}
+    for line in lines[1:]:
+        if line.strip() == "---":
+            return fields
+        key, sep, value = line.partition(":")
+        if sep and key in ("name", "license"):
+            fields[key] = value.strip().strip("\"'")
+    raise ValueError("Incomplete front matter")
+
+
+def license_files(tree, path):
+    # Repository root, skill directory and any intermediate package license.
+    parents = set(Path(path).parents)
+    return {k: sha for k, sha in tree.items()
+            if re.search(r"(?:^|/)(?:licen[cs]e|copying|notice)(?:[._-].*)?$", k, re.I)
+            and Path(k).parent in parents}
+
+
+def compare_definition(skill, header, original, latest, path, head):
+    changes = []
+    if skill.get("declaredLicense") != header.get("license"):
+        changes.append("declaration")
+    if license_files(original, path) != license_files(latest, path):
+        changes.append("files")
+    status = "same" if original[path] == latest[path] else "update"
+    if header.get("name") != skill["name"]:
+        status = "changed"
+    result = {"status": status, "licenseStatus": "review" if changes else "same"}
+    if changes:
+        result["licenseChanges"] = changes
+    if changes or status == "update":
+        result["latest"] = f"https://github.com/{skill['repo']}/blob/{head}/{path}"
+    return result
+
+
 def check(skill):
     repo = skill["repo"]
     rev, path = skill["url"].split("/blob/")[1].split("/", 1)
     snap = snapshots[repo, rev]
     if not snap:
-        return {"status": "unknown"}
+        return {"status": "unknown", "licenseStatus": "unknown"}
     head, original, latest = snap
     if path not in original or path not in latest:
-        return {"status": "missing"}
-    if original[path] == latest[path]:
-        return {"status": "same"}
+        return {"status": "missing", "licenseStatus": "unknown"}
     try:
         file = github(repo + "/contents/" + quote(path) + "?ref=" + head)
-        text = base64.b64decode(file["content"]).decode("utf8")
-        names = [line[5:].strip().strip(chr(34) + chr(39)) for line in text.splitlines() if line.startswith("name:")]
-        if not names or names[0] != skill["name"]:
-            return {"status": "changed"}
-        return {"status": "update", "latest": skill["url"].replace("/blob/" + rev + "/", "/blob/" + head + "/")}
+        header = skill_metadata(base64.b64decode(file["content"]).decode("utf8"))
+        return compare_definition(skill, header, original, latest, path, head)
     except Exception:
-        return {"status": "unknown"}
+        return {"status": "unknown", "licenseStatus": "unknown"}
 
 
 snapshots = {}
@@ -123,7 +158,9 @@ def main():
             snapshots.update(zip(pairs, pool.map(snapshot, pairs)))
             for row, update in zip(skills, pool.map(check, skills)):
                 row.update(update)
-                print(row["id"], row["name"], row["status"])
+                print(row["id"], row["name"], row["status"], "license:", row["licenseStatus"])
+                if row["licenseStatus"] == "review":
+                    print(f"::warning::Skill {row['id']} license review required ({','.join(row['licenseChanges'])})")
         date = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     output = ROOT / "site"
     output.mkdir(exist_ok=True)

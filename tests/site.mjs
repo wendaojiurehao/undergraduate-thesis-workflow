@@ -65,6 +65,15 @@ for(const client of ['codex','claude-code','opencode']){
   assert.equal(get('Object.keys(teamFiles()).filter(x=>x.includes("thesis-")&&!x.endsWith("SKILL.md")).length'),19);
 }
 const result = get('archive(projectFiles())');
+for(const [id,license] of [[41,'Matplotlib License'],[42,'BSD-3-Clause'],[43,'Apache-2.0']]){
+ get('installRows=[skillById.get('+id+')]');
+ for(const expr of ['card(installRows[0])','listText(installRows)','commandText()']){
+  const output=get(expr);
+  assert.ok(output.includes(license)&&output.includes('MIT'));
+ }
+}
+assert.ok(get('matches(searchFields(skillById.get(24)),queryWords("sample size scenarios"))'));
+assert.ok(!fs.readFileSync('examples/quant.md','utf8').includes('本页第 6 步'));
 fs.writeFileSync(path.join(os.tmpdir(),'thesis-desk-test.zip'),new Uint8Array(await result.arrayBuffer()));
 assert.equal(get('DB.skills.length'),62);
 assert.equal(get('Object.keys(DB.templates).length'),11);
@@ -94,8 +103,13 @@ assert.ok(c('fav.size===2 && state.done.join()==="0,1,10" && state.tasks.join()=
 c('const snapshot=backup();newProject("Other")');
 assert.ok(c('!state.done.length&&!state.tasks.length&&!fav.size&&!projectFiles()["PLAN.md"].includes("- [x] B")'));
 assert.throws(()=>c('parseBackup("{}")'));
-assert.throws(()=>c('parseBackup(snapshot.replace("lead","invalid"))'));
-c('createProject(parseBackup(snapshot))');
+c('const old=JSON.parse(snapshot);delete old.project.teamBasis;old.project.team.push("removed");old.project.favorites.push("999")');
+assert.ok(c('const partial=parseBackup(JSON.stringify(old));partial.skippedRoles[0]==="removed" && partial.skippedStars[0]==="999"'));
+assert.ok(c('partial.project.team.includes("lead") && partial.project.tasks.join()==="B" && partial.project.favorites.length===2'));
+assert.throws(()=>c('parseBackup(JSON.stringify({...old,version:500}))'),/version/);
+assert.throws(()=>c('parseBackup(JSON.stringify({...old,project:{...old.project,tasks:23}}))'));
+assert.throws(()=>c('parseBackup(JSON.stringify({...old,project:{...old.project,team:[false]}}))'));
+c('createProject(parseBackup(snapshot).project)');
 assert.ok(c('projectIds().length===3 && state.tasks[0]==="B" && fav.size===2'));
 c('deleteCurrent()');
 assert.equal(c('projectIds().length'),2);

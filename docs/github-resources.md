@@ -148,6 +148,20 @@
 
 ## 来源与许可
 
+### 图表技能的单独声明
+
+下列三项来自同一个 MIT 仓库。网站、安装命令和技能清单分别标明技能文件声明与仓库许可。具体授权范围请参照对应版本原文，使用依赖库时也需查看库本身的许可。
+
+| 编号 | 技能 | 固定版本 SKILL.md 中的声明 |
+| --- | --- | --- |
+| 41 | Matplotlib | [Matplotlib 许可目录](https://github.com/matplotlib/matplotlib/tree/main/LICENSE) |
+| 42 | Seaborn | BSD-3-Clause |
+| 43 | Markdown Mermaid Writing | Apache-2.0 |
+
+每周检查比对 SKILL.md 的许可字段，以及该文件所在目录到仓库根目录的 LICENSE、LICENCE、COPYING、NOTICE 等文件。变化提示用于提醒人工核对。依赖、链接指向的外部许可正文和法律适用范围仍需分开确认。
+
+### 仓库许可
+
 核对日期为 2026 年 12 月 19 日。下表记录上游仓库级许可，单独文件及其依赖仍以原作者声明为准。尤其留意非商业条款。本项目的 MIT 许可仅覆盖本项目有权授权的内容。
 
 | 上游仓库 | 核对版本 | 许可 |

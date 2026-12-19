@@ -4,14 +4,16 @@
 const skillById=new Map(DB.skills.map(s=>[Number(s.id),s]));
 const prefix='thesis-desk.v2.', lastKey='thesis-desk.last', languageKey='thesis.lang';
 const defaults=()=>({major:0,kind:3,backtest:false,stage:0,team:['lead','scope','method'],client:'codex',
- topic:'',date:'',minutes:5,roleLang:'zh',tasks:[],taskIds:[],done:[],favorites:[]});
+ teamBasis:'',topic:'',date:'',minutes:5,roleLang:'zh',tasks:[],taskIds:[],done:[],favorites:[]});
 const uid=()=>Date.now().toString(36)+'-'+crypto.randomUUID();
 const itemId=/^[a-z0-9-]{1,80}$/;
 const unique=items=>[...new Set(items)];
 const list=x=>Array.isArray(x)?x:[];
-const scalar=['backtest','major','kind','stage','team','client','topic','date','minutes','roleLang'];
+const scalar=['backtest','major','kind','stage','team','teamBasis','client','topic','date','minutes','roleLang'];
 const validDate=s=>typeof s==='string'&&(!s||(/^\d{4}-\d\d-\d\d$/.test(s)&&
  Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s));
+const skillPath=s=>s.replace(/\/blob\/[0-9a-f]{40}\//,'/blob/');
+const favoriteIds=new Map(DB.skills.flatMap(s=>[[s.id,s.id],[skillPath(s.url),s.id]]));
 function normalize(raw){
  const p=defaults();
  if(!raw||typeof raw!=='object')return p;
@@ -21,6 +23,7 @@ function normalize(raw){
  if([3,5,8,10,12,15,20].includes(raw.minutes))p.minutes=raw.minutes;
  p.backtest=raw.backtest===true;
  if(raw.roleLang==='en')p.roleLang='en';
+ if(typeof raw.teamBasis==='string'&&/^(auto|manual):\d+\/\d+\/\d+\/[01]$/.test(raw.teamBasis))p.teamBasis=raw.teamBasis;
  if(validDate(raw.date))p.date=raw.date;
  if(typeof raw.topic==='string')p.topic=raw.topic.slice(0,100);
  if(Array.isArray(raw.team))p.team=unique(raw.team.filter(id=>typeof id==='string'&&Object.hasOwn(DB.roles,id)&&Object.hasOwn(roleEN,id)));
@@ -36,9 +39,8 @@ function normalize(raw){
   p.tasks.push(s.slice(0,160));p.taskIds.push(id)
  });
  // v1 stored pinned URLs. Match repo and path even after a version update.
- const path=s=>s.replace(/\/blob\/[0-9a-f]{40}\//,'/blob/');
- const old=new Set(list(raw.favorites).filter(s=>typeof s==='string').map(path));
- p.favorites=DB.skills.filter(s=>old.has(s.id)||old.has(path(s.url))).map(s=>s.id);
+ const old=new Set(list(raw.favorites).filter(s=>typeof s==='string').map(s=>favoriteIds.get(skillPath(s))));
+ p.favorites=DB.skills.filter(s=>old.has(s.id)).map(s=>s.id);
  return p
 }
 const memory=new Map();
@@ -65,7 +67,7 @@ const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
 const checkIds=p=>steps.map((_,i)=>'stage-'+i).concat(p.taskIds.map(id=>'custom-'+id));
 function readProject(id){
  const key=prefix+id,source=read(key),p=normalize(source);
- if(!same(source,p))repaired=true;
+ if(!source||!same({...p,...source},p))repaired=true;
  const tasks=new Map(p.taskIds.map((k,i)=>[k,p.tasks[i]]));
  const initialIds=checkIds(p);
  const checked=new Set(p.done.map(i=>initialIds[i])),saved=new Set(p.favorites);
@@ -88,8 +90,21 @@ function readProject(id){
  p.favorites=DB.skills.filter(s=>saved.has(s.id)).map(s=>s.id);
  return p
 }
+// The last-used project is only a default for new tabs. Drafts stay in this tab.
+const tabCache=new Map(),tabKey='thesis-desk.active',draftKey=id=>'thesis-desk.draft.'+id;
+function tabRead(k){
+ if(tabCache.has(k))return tabCache.get(k);
+ try{return sessionStorage.getItem(k)}catch{return null}
+}
+function tabWrite(k,v){
+ tabCache.set(k,v);
+ try{if(v)sessionStorage.setItem(k,v);else sessionStorage.removeItem(k)}catch{
+  if(k!==tabKey&&v)notice(t('草稿仅在本页暂存，刷新前请添加任务。','Add this draft before reloading.'))
+ }
+}
 function bootstrap(){
- const ids=projectIds(),last=read(lastKey);
+ const ids=projectIds(),last=read(lastKey),tab=tabRead(tabKey);
+ if(ids.includes(tab))return tab;
  if(ids.length)return ids.includes(last)?last:ids[0];
  const raw=read('thesis-desk.v1'),oldFav=read('undergrad-thesis.favorites.v1');
  const p=normalize({...raw,favorites:oldFav});
@@ -99,6 +114,7 @@ function bootstrap(){
  return 'first'
 }
 let active=bootstrap(),state=readProject(active),fav=new Set(state.favorites);
+tabWrite(tabKey,active);
 let before=structuredClone(state),english=read(languageKey)==='en';
 const t=(a,b)=>english?b:a, label=a=>a[+english];
 const projectName=p=>p.topic.trim()||t('未命名论文','Untitled thesis');
@@ -137,14 +153,14 @@ function save(){
  if(volatile)notice(t('无法持久保存，请立即导出 JSON。','Storage unavailable. Export JSON now.'))
 }
 function changeProject(id){
- adopt(id);write(lastKey,id);
+ adopt(id);tabWrite(tabKey,id);write(lastKey,id);
  deadline=0;remaining=state.minutes*60;question=0;render()
 }
 function newProject(topic,inherit={}){
  const p=defaults();
  p.topic=topic.trim().slice(0,100);
  if(inherit.tasks)Object.assign(p,{tasks:state.tasks,taskIds:state.taskIds,done:state.done});
- if(inherit.team)Object.assign(p,{team:state.team,roleLang:state.roleLang,client:state.client});
+ if(inherit.team)Object.assign(p,{team:state.team,teamBasis:state.teamBasis,roleLang:state.roleLang,client:state.client});
  if(inherit.stars)p.favorites=[...fav];
  createProject(p)
 }
@@ -153,10 +169,11 @@ function createProject(p){
  write(prefix+id,normalize(p));changeProject(id)
 }
 function deleteCurrent(){
- const key=prefix+active;
+ const removed=active,key=prefix+active;
  const rest=projectIds().filter(id=>id!==active);
  if(rest.length)changeProject(rest[0]);else newProject('');
  if(volatile)return notice(t('存储异常，已取消删除。','Storage unavailable. Deletion cancelled.'));
+ tabWrite(draftKey(removed),null);
  for(const k of keys())if(k===key||k.startsWith(key+'.'))write(k,null);
  if(key===prefix+'first'){
   write('thesis-desk.v1',null);write('undergrad-thesis.favorites.v1',null)
@@ -168,10 +185,31 @@ function backup(){
 }
 function parseBackup(text){
  const data=JSON.parse(text);
- if(data?.format!=='thesis-desk'||data.version!==2)throw Error('format');
- const p=data.project,safe=normalize(p);
- if(!p||Object.keys(safe).some(k=>!same(p[k],safe[k])))throw Error('invalid project');
- return safe
+ if(data?.format!=='thesis-desk')throw Error('format');
+ if(data.version!==2)throw Error('version');
+ const p=data.project;
+ if(!p||typeof p!=='object'||Array.isArray(p))throw Error('invalid project');
+ const validList=arr=>Array.isArray(arr)&&arr.every(x=>typeof x==='string'&&x.length>0&&x.length<=512);
+ if(!validList(p.team)||!validList(p.favorites))throw Error('invalid list');
+ const safe=normalize(p);
+ // v1.1.0 and v1.1.1 produced version 2 backups without teamBasis.
+ for(const key of Object.keys(safe)){
+  if(key==='team'||key==='favorites'||(key==='teamBasis'&&!Object.hasOwn(p,key)))continue;
+  if(!same(safe[key],p[key]))throw Error('invalid project')
+ }
+ const skippedRoles=unique(p.team.filter(id=>!safe.team.includes(id)));
+ const skippedStars=unique(p.favorites.filter(id=>!favoriteIds.has(skillPath(id))));
+ return {project:safe,skippedRoles,skippedStars}
+}
+function restorePreview({project:p,skippedRoles,skippedStars}){
+ const lines=[t('将「'+projectName(p)+'」恢复为新副本，保留现有论文？','Restore “'+projectName(p)+'” as a separate copy?'),
+  t('保留任务 '+p.tasks.length+' 条、角色 '+p.team.length+' 个、收藏 '+p.favorites.length+' 项。',
+    'Keeping '+p.tasks.length+' custom tasks, '+p.team.length+' roles and '+p.favorites.length+' favorites.')];
+ for(const [list,label] of [[skippedRoles,t('失效角色','Unavailable roles')],[skippedStars,t('失效收藏','Unavailable favorites')]]){
+  if(list.length)lines.push(label+' ('+list.length+') · '+list.slice(0,6).map(x=>x.slice(0,70)).join(', ')+(list.length>6?' …':''))
+ }
+ if(skippedRoles.length||skippedStars.length)lines.push(t('确认后跳过以上失效项。原备份不变。','Continue to skip these entries. The backup file stays intact.'));
+ return lines.join('\\n')
 }
 
 function storageWarning(){
@@ -212,15 +250,18 @@ async function importBackup(file){
  if(!file)return;
  try{
   if(file.size>10*1024*1024)throw Error('size');
-  const p=parseBackup(await file.text());
-  if(!window.confirm(t('将「'+projectName(p)+'」恢复为新副本，保留现有论文？','Restore “'+projectName(p)+'” as a separate copy?')))return;
-  createProject(p);
-  notice(t('已恢复为独立副本','Restored as a separate copy'))
- }catch{notice(t('无法导入。请选择本站导出的完整 JSON（不超过 10 MB）。','Choose a valid Thesis Desk JSON backup up to 10 MB.'))}
+  const result=parseBackup(await file.text());
+  if(!window.confirm(restorePreview(result)))return;
+  createProject(result.project);
+  notice(volatile?t('副本仅在当前会话可用，请保留备份。','Temporary copy only. Keep your backup.'):t('已恢复为独立副本','Restored as a separate copy'))
+ }catch(err){
+  if(err.message==='version')return notice(t('备份版本不受支持，原记录未变。','Unsupported backup version. No changes made.'));
+  notice(t('无法导入。请选择本站导出的完整 JSON（不超过 10 MB）。','Choose a valid Thesis Desk JSON backup up to 10 MB.'))}
 }
 function syncProject(){
  const ids=projectIds();
  if(!ids.includes(active)){
+  tabWrite(draftKey(active),null);
   if(ids.length)changeProject(ids[0]);else newProject('');
   notice(t('当前论文已在其他页面删除，已切换论文。','Project deleted in another tab. Switched projects.'));return
  }
@@ -228,11 +269,10 @@ function syncProject(){
  if(!changed&&page()!=='project')return;
  if(document.querySelector('dialog[open]'))return;
  const focus=document.activeElement,id=focus?.id;
- const draft=by('newTask')?.value,selection=[focus?.selectionStart,focus?.selectionEnd];
+ const selection=[focus?.selectionStart,focus?.selectionEnd];
  const titleChanged=state.topic!==p.topic;
  if(state.minutes!==p.minutes){deadline=0;remaining=p.minutes*60}
  adopt(active,p);render();
- if(by('newTask')&&draft)by('newTask').value=draft;
  if(id&&by(id)){
   by(id).focus({preventScroll:true});
   if(selection[0]!=null)by(id).setSelectionRange(...selection)

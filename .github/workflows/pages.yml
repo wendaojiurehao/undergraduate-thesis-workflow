@@ -54,6 +54,7 @@ jobs:
       - name: Check roadmap, local links, exports and project data
         run: |
           python3 tests/links.py
+          python3 tests/licenses.py
           node tests/site.mjs
           python3 -m zipfile -t /tmp/thesis-desk-test.zip
       - uses: actions/upload-pages-artifact@v5.0.1
