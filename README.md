@@ -9,8 +9,89 @@
 </p>
 
 <p align="center">
-  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/"><strong>打开工作台 ↗</strong></a>　·　<a href="docs/workflow.md">十步指南</a>　·　<a href="templates/">模板下载</a>　·　<a href="examples/">教学案例</a>　·　<a href="https://github.com/wendaojiurehao/undergraduate-thesis-workflow/archive/refs/heads/main.zip">下载项目 ZIP ↓</a>
+  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/"><strong>打开工作台 ↗</strong></a>　·　<a href="#网站使用教程">图解教程</a>　·　<a href="docs/workflow.md">十步指南</a>　·　<a href="templates/">模板下载</a>　·　<a href="examples/">教学案例</a>　·　<a href="https://github.com/wendaojiurehao/undergraduate-thesis-workflow/archive/refs/heads/main.zip">下载项目 ZIP ↓</a>
 </p>
+
+## 网站使用教程
+
+[打开 Thesis Desk](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/)，不用注册。下面用「高校自习室预约系统的设计与实现」演示一次操作。**只想拿模板**，可以直接去[项目生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project)单独下载，不用配置 AI 工具。
+
+![工作台全景。左侧为功能导航，右侧依次为论文路线、进度与常用工具](assets/screenshots/overview.png)
+
+电脑上按 `Ctrl + K`（Mac 用 `⌘ + K`）搜索工具、技能或角色。手机上点左上角菜单切换页面。**点击下方步骤展开操作说明和截图。**
+
+<details>
+<summary><strong>01　选择专业和阶段，查看技能推荐</strong></summary>
+
+在「我的论文路线」中选择 **计算机 → 系统与作品设计 → 文献**，点击「查看我的推荐」。你也可以直接在[技能推荐页](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#recommend)调整这三个条件。
+
+卡片上方的标签说明推荐理由。示例中，当前阶段是「文献」，可以先从检索和筛选开始，再精读论文、撰写综述。
+
+![技能推荐页按专业、论文类型和阶段匹配，展示检索、精读和综述三项技能](assets/screenshots/recommend.png)
+
+</details>
+
+<details>
+<summary><strong>02　搜索、收藏和对比技能</strong></summary>
+
+在[技能库](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#skills)搜索 `literature-review`，点击卡片右上角的书签图标，再点「对比收藏」。这两个同名技能用途不同。
+
+- **还没开始检索**，选 K-Dense-AI 的「检索和筛选文献」，先确定检索式和纳入标准。
+- **已经读完文章**，选 Norman-bury 的「撰写综述段落」，按主题比较发现和分歧。
+
+![同名技能的搜索结果。两张卡片均已收藏，可对比用途、来源和许可](assets/screenshots/skills.png)
+
+点击「原文」查看技能定义。想保留链接，可以到[我的收藏](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#favorites)点「导出清单」。如需安装，先核对上游项目的许可和依赖，再点「安装命令」。同名技能建议择一安装，命令由你在自己的设备上执行。
+
+</details>
+
+<details>
+<summary><strong>03　选用提示词，或组建自己的 Agent 团队</strong></summary>
+
+**直接复制提示词**　打开[提示词库](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#prompts)，当前阶段的任务会排在前面。点击「复制提示词」，把「【请粘贴脱敏节选】」替换成获准使用的材料，再发给自己的 AI 助手。只有题录时，先做检索计划，别把没读过的全文写进综述。
+
+![文献阶段优先显示检索式设计和文献比较提示词，每张卡片下方都可复制](assets/screenshots/prompts.png)
+
+**配置项目角色**　回到[技能推荐](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#recommend)，点击「用推荐角色组队」。在[团队生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#team)选择 Codex、Claude Code 或 OpenCode，点击角色增减成员。绿色勾选表示已加入。页面下方用上下箭头调整交接顺序。
+
+![OpenCode 团队配置示例，已选择文献整理员、文献真实性核验员、引文核查员等角色](assets/screenshots/team.png)
+
+只要配置就点「下载团队配置 ZIP」。想连同模板一起下载，直接进入下一步。网站不调用模型，也不会自动运行这些角色。
+
+</details>
+
+<details>
+<summary><strong>04　生成论文项目，找到第一份要填的文件</strong></summary>
+
+打开[项目生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project)，按需填写暂定题目，确认专业、阶段、客户端和成员，点击「生成并下载 ZIP」。把 `thesis-project.zip` 解压到空目录，并保留隐藏文件夹。
+
+![项目生成器中已填入自习室预约系统示例题目，下方可打包下载或单独下载模板](assets/screenshots/project.png)
+
+| 解压后打开 | 用途 |
+| --- | --- |
+| `README.md` 与 `PLAN.md` | 核对题目、研究路线和任务清单 |
+| `01-Templates/文献矩阵.md` | 当前示例从这里开始，先记录一篇文章的方法、发现和原文页码 |
+| `SKILLS.md` | 查看推荐与收藏的技能链接 |
+| `TEAM.md` | 查看已选角色的交接顺序。没有选择角色时不生成此文件 |
+
+这里下载的是按你所选条件生成的私人项目。首页的「下载项目 ZIP」提供整个开源仓库。
+
+</details>
+
+<details>
+<summary><strong>05　跟踪进度，计时练习答辩</strong></summary>
+
+在[进度管理](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#plan)勾选已经完成的任务，可以设置答辩日期、添加自定义任务，再点「导出计划」。示例里已完成选题和开题，工作台因此显示 20%。**切换写作阶段不会自动勾选任务。**
+
+![进度管理示例，已完成前两项任务，底部可以添加自定义任务](assets/screenshots/progress.png)
+
+在[答辩准备](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#defense)选择陈述时长，先看各页建议用时，再点「开始」计时。点击「下一题」练习追问。点「下载提纲」可保存 `slides.md`，用于制作自己的幻灯片。
+
+![答辩页面的五分钟计时器、模拟答辩问题和六部分 PPT 时间分配](assets/screenshots/defense.png)
+
+收藏和进度保存在当前浏览器。换设备或清除浏览器数据前，请先导出清单和计划。
+
+</details>
 
 ## 我的论文路线
 
