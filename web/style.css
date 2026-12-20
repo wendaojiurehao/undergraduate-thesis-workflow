@@ -516,3 +516,11 @@ button:disabled{cursor:not-allowed;opacity:.5}
 #entry:has(.draft-status){overflow:auto}
 @media(max-height:500px){#entry form{max-height:none}}
 #alerts li{margin-block:8px;overflow-wrap:anywhere}
+
+.review-modes{gap:4px 16px;margin:12px 0;border-block:1px solid var(--line)}
+.workspace-info pre,.version-diff{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.version-diff ul{max-height:20rem;overflow:auto;padding-left:20px;font-size:14px}
+.version-diff li{margin-bottom:10px}
+.workspace-info h3{margin:22px 0 6px}
+#emergency{color:var(--sea);font-weight:600}
+@media(max-width:480px){#emergency{flex-basis:100%}}

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="246" height="94" viewBox="-5 -5 246 94" role="img" aria-labelledby="label">
- <title id="label">技能库 · 筛选 80 个技能</title>
+ <title id="label">技能库 · 筛选 100 个技能</title>
  <style>
   .panel {fill:#fbfcf9;stroke:#dce5dd}
   .title {fill:#1e302b}
@@ -18,6 +18,6 @@
  </g>
  <g font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
   <text x="73" y="38" font-size="17" font-weight="bold" class="title">技能库</text>
-  <text x="73" y="60" font-size="13.5" class="caption">筛选 80 个技能</text>
+  <text x="73" y="60" font-size="13.5" class="caption">筛选 100 个技能</text>
  </g>
 </svg>

@@ -2,33 +2,32 @@
 // Study records belong to one thesis. Fields are stored separately by workspace.js.
 const removedTask=new Map();
 const schoolDefaults=()=>({words:null,actual:null,refs:null,cited:null,pending:null,format:'',submit:'',due:Array(10).fill('')});
-const studyDefaults=()=>({school:schoolDefaults(),gates:[],audit:[],feedback:[],practice:[],extraAudit:false,preferences:[]});
+const studyDefaults=()=>({school:schoolDefaults(),gates:[],audit:[],feedback:[],practice:[],extraAudit:false,preferences:[],modes:[]});
 function cleanStudy(raw){
  const p=studyDefaults(),s=raw.school||{};
  for(const k of ['words','actual','refs','cited','pending'])
   if(Number.isInteger(s[k])&&s[k]>=0&&s[k]<=9999999)p.school[k]=s[k];
  for(const k of ['format','submit'])if(typeof s[k]==='string')p.school[k]=s[k].slice(0,500);
- p.school.due=p.school.due.map((_,i)=>validDate(s.due?.[i])?s.due[i]:'');
+ p.school.due=p.school.due.map((_,i)=>i!==8&&validDate(s.due?.[i])?s.due[i]:'');
  for(const [key,n] of [['gates',20],['audit',reviewItems.length]])
   p[key]=unique(list(raw[key]).filter(i=>Number.isInteger(i)&&i>=0&&i<n)).sort((a,b)=>a-b);
  p.extraAudit=raw.extraAudit===true;
+ p.modes=unique(list(raw.modes).filter(x=>typeof x==='string'&&/^[0-5]:(quant|survey|predict|causal)$/.test(x)));
  p.preferences=unique(list(raw.preferences).filter(k=>optionsForSkills.some(o=>o[0]===k)));
  const cleanText=x=>typeof x==='string'&&x.length<=500;
- for(const r of list(raw.feedback)){
-  if(r&&cleanText(r.note)&&r.note.trim()&&cleanText(r.where)&&cleanText(r.action)&&typeof r.done==='boolean'&&validDate(r.due))
-   p.feedback.push({note:r.note,where:r.where,action:r.action,done:r.done,due:r.due})
- }
- for(const r of list(raw.practice)){
-  if(r&&cleanText(r.prompt)&&r.prompt.trim()&&cleanText(r.next)&&Number.isInteger(r.score)&&r.score>=1&&r.score<=5&&validDate(r.day))
-   p.practice.push({prompt:r.prompt,next:r.next,score:r.score,day:r.day})
- }
  for(const key of ['feedback','practice']){
   const used=new Set();
-  p[key].forEach((r,i)=>{
-   const id=raw[key][i]?.id;
-   r.id=typeof id==='string'&&itemId.test(id)&&!used.has(id)?id:'legacy-'+i;
-   while(used.has(r.id))r.id+='-';
-   used.add(r.id)
+  list(raw[key]).forEach((r,i)=>{
+   if(!r)return;
+   let row;
+   if(key==='feedback'&&cleanText(r.note)&&r.note.trim()&&cleanText(r.where)&&cleanText(r.action)&&typeof r.done==='boolean'&&validDate(r.due))
+    row={note:r.note,where:r.where,action:r.action,done:r.done,due:r.due};
+   else if(key==='practice'&&cleanText(r.prompt)&&r.prompt.trim()&&cleanText(r.next)&&Number.isInteger(r.score)&&r.score>=1&&r.score<=5&&validDate(r.day))
+    row={prompt:r.prompt,next:r.next,score:r.score,day:r.day};
+   if(!row)return;
+   let id=typeof r.id==='string'&&itemId.test(r.id)&&!used.has(r.id)?r.id:'legacy-'+i;
+   while(used.has(id))id+='-';
+   used.add(id);p[key].push({...row,id})
   })
  }
  return p
@@ -82,10 +81,32 @@ const reviews=[
   ['回应反例，界定论证适用范围','Address objections and qualify the scope']
  ]
 ];
-const reviewItems=[...quantChecks,...reviews.filter(x=>x!==quantChecks).flat()];
+// Preserve indices 0–25 from v1.3. New checklists append stable indices.
+const surveyChecks=[
+ ['说明抽样框、有效回收率与无效问卷判定规则','Document sampling, response rates and exclusion rules'],
+ ['核对量表来源、授权、反向计分和信效度证据','Check scale permissions, reverse coding, reliability and validity'],
+ ['报告预测试、匿名措施与无应答偏差','Report pilot results, anonymity and nonresponse bias']
+];
+const causalChecks=[
+ ['明确处理、结果、时间顺序与目标因果效应','Define treatment, outcome, timing and estimand'],
+ ['列出识别假设、混杂因素及不应控制的变量','Document identification, confounding and bad controls'],
+ ['核对敏感性分析和替代解释，限制因果措辞','Check sensitivity and rival explanations. Qualify causal language']
+];
+const reviewItems=[...quantChecks,...reviews.filter(x=>x!==quantChecks).flat(),...surveyChecks,...causalChecks];
+const modeOn=k=>state.modes.includes(state.kind+':'+k);
+function methodChecks(){
+ const options=[['quant','基础统计','Basic statistics'],['survey','问卷量表','Surveys'],['predict','预测建模','Prediction'],['causal','因果推断','Causal inference']];
+ return '<div class="row review-modes">'+options.filter(([k])=>k!=='quant'||state.kind!==1).map(([k,zh,en])=>
+  '<label class="tick"><input type="checkbox" data-mode="'+k+'" '+(k==='quant'?'id="extraAudit" ':'')+(modeOn(k)?'checked':'')+'>'+t(zh,en)+'</label>').join('')+
+ (state.kind===1&&state.major===1?'<label class="tick"><input id="backtest" type="checkbox" '+(state.backtest?'checked':'')+'>'+t('策略回测','Trading backtest')+'</label>':'')+'</div>'
+}
 function applicableChecks(){
- const items=[...reviews[state.kind]];
- if(state.kind!==1&&state.extraAudit)items.push(...quantChecks);
+ const items=state.kind===1?[]:[...reviews[state.kind]];
+ if(state.kind===1||modeOn('quant')||modeOn('survey')||modeOn('predict')||modeOn('causal'))items.push(quantChecks[0],quantChecks[4]);
+ if(modeOn('survey'))items.push(...surveyChecks);
+ if(modeOn('predict')||isBacktest())items.push(...quantChecks.slice(1,4));
+ if(modeOn('causal'))items.push(...causalChecks);
+ if(isBacktest())items.push(quantChecks[5]);
  return items.map(q=>[reviewItems.indexOf(q),label(q)])
 }
 const countText=v=>v??t('待统计','Not counted');
@@ -157,7 +178,7 @@ function study(){
  return `<section class="panel study-intro">${summary}</section><div class="study-grid"><div>`+
  panel(t('倒排计划与验收','Timeline and checks'),`<p>${t('按答辩前 16 周至答辩后 1 周估算。可逐项指定学校日期。材料与验收请手动核实，不自动勾选进度。','Estimates span 16 weeks before defense to one week after. Override dates as required. Verify materials manually. Progress stays separate.')}</p>`+stageRows)+
  panel(label(kinds[state.kind])+t('自查',' checks'),'<p>'+t('随论文类型切换，分别保留勾选。仅核对适用项。','Each design keeps its own selections. Check applicable items.')+'</p>'+
- (state.kind===1?'':'<label class="tick"><input type="checkbox" id="extraAudit" '+(state.extraAudit?'checked':'')+'>'+t('同时显示量化自查','Include quantitative checks')+'</label>')+
+ methodChecks()+
  applicableChecks().map(([i,q])=>flag('audit',i,q)).join(''))+
  '</div><div><section class="panel" id="alerts">'+alertBody()+'</section>'+
  panel(t('院校要求','Department rules'),`<p>${t('字数','Words')}　${countText(s.actual)} / ${s.words??'—'}　·　${t('参考文献','References')}　${countText(s.cited)} / ${s.refs??'—'}</p>
@@ -202,7 +223,7 @@ function studyForm(key,index){
  }else{
   title=t('答辩复盘','Rehearsal log');
   const prompt=question?label(questions[question-1]):majors[state.major][6+Number(english)];
-  body=date('day',t('练习日期','Date'),old.day||localDay())+box('prompt',t('练习问题','Question'),old.prompt||prompt,'text','required')+
+  body=date('day',t('练习日期','Date'),old.day??localDay())+box('prompt',t('练习问题','Question'),old.prompt||prompt,'text','required')+
    box('score',t('自评分数（1–5）','Self-rating (1–5)'),old.score||3,'number','min="1" max="5" required')+box('next',t('待补证据与下一步','Evidence and next steps'),old.next)
  }
  by('modal').innerHTML=`<dialog id="entry" aria-labelledby="entryTitle"><form id="recordForm"><h2 id="entryTitle">${title}</h2><div class="entry-fields">${body}</div>
@@ -210,6 +231,19 @@ function studyForm(key,index){
  const dialog=by('entry'),form=by('recordForm'),id=active;
  const original=key==='school'?{school:s,date:state.date}:old;
  const draft=attachDraft(dialog,key+'.'+(old.id||'new'),original);
+ let failedRow;
+ function failed(p){
+  draft.persist();
+  draft.hint.textContent=t('未能写入。输入已保留，请释放空间后再次保存，或先下载应急 JSON。','Write failed. Keep this form open. Free space and retry or download emergency JSON.');
+  let emergency=by('emergency');
+  if(!emergency){
+   emergency=document.createElement('button');emergency.type='button';emergency.id='emergency';
+   dialog.querySelector('.row').prepend(emergency)
+  }
+  emergency.textContent=t('应急备份','Emergency backup');
+  emergency.onclick=()=>download('thesis-backup-emergency.json',singleBackup(p));
+  form.oninput=()=>{emergency.remove();form.oninput=null}
+ }
  dialog.showModal();
  form.onsubmit=e=>{
   e.preventDefault();
@@ -228,7 +262,9 @@ function studyForm(key,index){
    school.format=get('format');school.submit=get('submit');
    school.due=steps.map((_,i)=>i===8?'':get('due'+i));
    if(copy){
-    draft.clear();dialog.close();duplicate({...latest,school,date:get('due8')});return
+    const revision=namedCopy({...latest,school,date:get('due8')},projectNames(),true);
+    if(createProject(revision,true))draft.clear();else failed(revision);
+    return
    }
    state.school=school;state.date=get('due8')
   }else{
@@ -243,12 +279,18 @@ function studyForm(key,index){
     if(!window.confirm(draft.hint.textContent+'\n'+t('保留对方修改，将你的输入另存为新记录？','Keep that version and save your input as a new record?')))return;
     copy=true
    }
-   if(!old.id||copy)state[key].push({...row,id:uid()});
+   if(!old.id||copy)state[key].push({...row,id:failedRow??=uid()});
    else state[key][Number(index)]={...row,id:old.id}
   }
-  if(!save()){
-   state=structuredClone(before);draft.persist();
-   draft.hint.textContent=t('记录有变动，请再次保存以核对。','Record changed. Submit again to review.');return
+  if(!save(true)){
+   const pending=structuredClone(latest);
+   if(key==='school')Object.assign(pending,{school:state.school,date:state.date});
+   else{
+    const edited=(!old.id||copy)?state[key].at(-1):state[key][Number(index)];
+    const at=pending[key].findIndex(r=>r.id===edited.id);
+    if(at<0)pending[key].push(edited);else pending[key][at]=edited
+   }
+   state=structuredClone(before);failed(pending);return
   }
   draft.clear();dialog.close();render();
   document.querySelector('[data-act="'+key+'"]')?.focus({preventScroll:true})
@@ -270,7 +312,13 @@ function methodHelper(){
 function methodHint(i){return label(kinds[i])+' · '+methodOptions[i][2+Number(english)]}
 document.addEventListener('change',e=>{
  const x=e.target,key=x.dataset.study;
- if(x.id==='extraAudit'){state.extraAudit=x.checked;save();render();by('extraAudit')?.focus();return}
+ if(x.dataset.mode){
+  const mode=state.kind+':'+x.dataset.mode;
+  state.modes=x.checked?unique([...state.modes,mode]):state.modes.filter(k=>k!==mode);
+  const opened=[...document.querySelectorAll('.phase')].map(d=>d.open);
+  save();render();document.querySelectorAll('.phase').forEach((d,i)=>d.open=opened[i]);
+  document.querySelector('[data-mode="'+x.dataset.mode+'"]')?.focus({preventScroll:true});return
+ }
  if(x.id==='materials')by('methodHint').textContent=methodHint(Number(x.value));
  if(key==='gates'||key==='audit'){
   const i=Number(x.dataset.index);

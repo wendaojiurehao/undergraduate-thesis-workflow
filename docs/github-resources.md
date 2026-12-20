@@ -2,11 +2,11 @@
 
 [返回首页](../README.md) · [使用中文角色](agents.md) · [查看本地技能](../skills/undergrad-thesis/SKILL.md) · [下载项目 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/archive/refs/heads/main.zip)
 
-**80 个技能，按 10 类任务选择。** [打开在线选择器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/)，按关键词、分类和来源筛选，收藏后可以比较并导出清单。无需登录。也可以解压项目 ZIP，双击根目录的 `skills.html` 离线筛选。打开上游链接需要联网。
+**100 个技能，按 10 类任务选择。** [打开在线选择器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/)，按关键词、分类和来源筛选，收藏后可以比较并导出清单。无需登录。也可以解压项目 ZIP，双击根目录的 `skills.html` 离线筛选。打开上游链接需要联网。
 
-[选题与开题 6](#选题与开题) · [检索与引用 10](#检索与引用) · [专业与方法 12](#专业与方法) · [数据与统计 15](#数据与统计) · [量化与预测 5](#量化与预测)
+[选题与开题 7](#选题与开题) · [检索与引用 13](#检索与引用) · [专业与方法 17](#专业与方法) · [数据与统计 15](#数据与统计) · [量化与预测 7](#量化与预测)
 
-[章节与修订 6](#章节与修订) · [图表与插图 7](#图表与插图) · [审阅与核查 5](#审阅与核查) · [排版与交付 9](#排版与交付) · [答辩与展示 5](#答辩与展示)
+[章节与修订 6](#章节与修订) · [图表与插图 10](#图表与插图) · [审阅与核查 8](#审阅与核查) · [排版与交付 12](#排版与交付) · [答辩与展示 5](#答辩与展示)
 
 ## 第一项技能怎么选
 
@@ -30,6 +30,7 @@
 | 04 规划实验结果 | [experiment-results-planning](https://github.com/Norman-bury/research-writing-skill/blob/6f7959554b4614d879d79cb4ece9ed04a7c8a88c/skills/experiment-results-planning/SKILL.md) · Norman-bury | 实验前先列指标、比较基线和空白结果表，模拟值只用于规划 |
 | 05 统筹多章修改 | [paper-orchestration](https://github.com/Norman-bury/research-writing-skill/blob/6f7959554b4614d879d79cb4ece9ed04a7c8a88c/skills/paper-orchestration/SKILL.md) · Norman-bury | 导师意见涉及多章时，安排先改哪章、再核对哪些章节 |
 | 06 管理论文版本 | [thesis-workspace-init](https://github.com/carrot-wangqian/chinese-thesis-writing-skills/blob/0647bcb4f8d5d761d5a18942feba843f2413fc52/skills/thesis-workspace-init/SKILL.md) · carrot-wangqian | 建立分章工作区，保留每次修改前的副本 |
+| 90 编写需求与验收条件 | [write-spec](https://github.com/anthropics/knowledge-work-plugins/blob/cda82fc853026cda5cfac488ea6d931cf5c89859/product-management/skills/write-spec/SKILL.md) · anthropics | 从使用情境整理范围、非目标和可验证的验收条件 |
 
 ## 检索与引用
 
@@ -45,6 +46,9 @@
 | 63 整理 Zotero 文献库 | [pyzotero](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/pyzotero/SKILL.md) · K-Dense-AI | 用 Pyzotero 查询条目和标签，写入前先备份文献库 |
 | 64 追踪论文与预印本 | [paper-lookup](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/paper-lookup/SKILL.md) · K-Dense-AI | 跨库核查预印本、正式发表版本和开放获取信息，保留检索来源 |
 | 65 从扫描件定位原文 | [liteparse](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/liteparse/SKILL.md) · K-Dense-AI | 用 LiteParse 做 OCR 并保留页内位置，逐页核对识别结果 |
+| 81 拆分跨库检索式 | [search-strategy](https://github.com/anthropics/knowledge-work-plugins/blob/cda82fc853026cda5cfac488ea6d931cf5c89859/enterprise-search/skills/search-strategy/SKILL.md) · anthropics | 把长问题拆成概念与同义词，在已授权来源分别检索，记录遗漏 |
+| 82 盘点可检索来源 | [source-management](https://github.com/anthropics/knowledge-work-plugins/blob/cda82fc853026cda5cfac488ea6d931cf5c89859/enterprise-search/skills/source-management/SKILL.md) · anthropics | 列出已连接的 MCP 资料源、可用范围与缺口，未授权的库不接入 |
+| 83 合并多源证据 | [knowledge-synthesis](https://github.com/anthropics/knowledge-work-plugins/blob/cda82fc853026cda5cfac488ea6d931cf5c89859/enterprise-search/skills/knowledge-synthesis/SKILL.md) · anthropics | 对比已取得的检索结果，去重并保留冲突说法与出处 |
 
 ## 专业与方法
 
@@ -62,6 +66,11 @@
 | 68 追踪数据版本 | [datalad](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/datalad/SKILL.md) · K-Dense-AI | 用 DataLad 记录分析输入、处理命令与结果版本，先确认数据权限 |
 | 77 模拟排队与资源分配 | [simpy](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/simpy/SKILL.md) · K-Dense-AI | 用 SimPy 建立离散事件模型，记录到达规则、预热期和独立重复 |
 | 78 比较多目标方案 | [pymoo](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/pymoo/SKILL.md) · K-Dense-AI | 用 pymoo 说明目标与约束，展示帕累托方案及其取舍 |
+| 84 对照访谈和问卷 | [synthesize-research](https://github.com/anthropics/knowledge-work-plugins/blob/cda82fc853026cda5cfac488ea6d931cf5c89859/product-management/skills/synthesize-research/SKILL.md) · anthropics | 把脱敏访谈与问卷按主题对照，列出一致点、分歧与待核样本 |
+| 85 梳理合规问题 | [compliance-check](https://github.com/anthropics/knowledge-work-plugins/blob/cda82fc853026cda5cfac488ea6d931cf5c89859/legal/skills/compliance-check/SKILL.md) · anthropics | 从虚构案例列出待查的适用规则，另到官方数据库核验法域和效力 |
+| 86 比较法律风险 | [legal-risk-assessment](https://github.com/anthropics/knowledge-work-plugins/blob/cda82fc853026cda5cfac488ea6d931cf5c89859/legal/skills/legal-risk-assessment/SKILL.md) · anthropics | 按可能性与影响对比案例风险，标明事实假设，另查法条和裁判原文 |
+| 91 设计系统测试方案 | [testing-strategy](https://github.com/anthropics/knowledge-work-plugins/blob/cda82fc853026cda5cfac488ea6d931cf5c89859/engineering/skills/testing-strategy/SKILL.md) · anthropics | 按需求风险规划测试层次、边界用例及未测内容，区分计划与结果 |
+| 93 检查因果识别 | [ml4t-causal-identification](https://github.com/ml4t/skills/blob/649077d417345d1cb4ce22f32c8e45b96eec131b/concepts/causal-identification/SKILL.md) · ml4t | 用因果图核对混杂因素、控制变量和反驳检验，明确识别假设 |
 
 ## 数据与统计
 
@@ -92,6 +101,8 @@
 | 30 检查幸存者偏差 | [ml4t-survivorship-bias](https://github.com/ml4t/skills/blob/649077d417345d1cb4ce22f32c8e45b96eec131b/concepts/survivorship-bias/SKILL.md) · ml4t | 历史选股时保留退市和已调出样本 |
 | 31 滚动验证 | [ml4t-walk-forward-cv](https://github.com/ml4t/skills/blob/649077d417345d1cb4ce22f32c8e45b96eec131b/validation/walk-forward-cv/SKILL.md) · ml4t | 时间序列按先后划分训练和验证窗口 |
 | 32 评估交易成本 | [ml4t-transaction-costs](https://github.com/ml4t/skills/blob/649077d417345d1cb4ce22f32c8e45b96eec131b/concepts/transaction-costs/SKILL.md) · ml4t | 比较价差、滑点和市场冲击对回测结果的影响 |
+| 94 回溯数据可用时点 | [ml4t-point-in-time](https://github.com/ml4t/skills/blob/649077d417345d1cb4ce22f32c8e45b96eec131b/concepts/point-in-time/SKILL.md) · ml4t | 逐条区分观测日、首次公布日和修订日，避免把修订值当作历史已知值 |
+| 95 诊断回测过拟合 | [ml4t-backtest-overfitting](https://github.com/ml4t/skills/blob/649077d417345d1cb4ce22f32c8e45b96eec131b/concepts/backtest-overfitting/SKILL.md) · ml4t | 记录尝试过的策略和参数组合，检查多重比较与样本外表现 |
 
 ## 章节与修订
 
@@ -115,6 +126,9 @@
 | 43 流程图与时间线 | [markdown-mermaid-writing](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/markdown-mermaid-writing/SKILL.md) · K-Dense-AI | 用 Mermaid 绘制研究路线、系统流程或甘特图 |
 | 44 科学示意图 | [scientific-schematics](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/scientific-schematics/SKILL.md) · K-Dense-AI | 用外部图像模型生成概念草图，可能收费，需逐项核实内容 |
 | 80 设计答辩信息图 | [infographics](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/infographics/SKILL.md) · K-Dense-AI | 将已核对的比较结果整理成图解，外部生成服务可能收费，勿上传私密材料 |
+| 96 制作交互结果看板 | [build-dashboard](https://github.com/anthropics/knowledge-work-plugins/blob/cda82fc853026cda5cfac488ea6d931cf5c89859/data/skills/build-dashboard/SKILL.md) · anthropics | 把脱敏汇总表做成 HTML 图表和筛选器，分享前核对嵌入数据 |
+| 97 规划概念与架构图 | [figures-diagram](https://github.com/Norman-bury/research-writing-skill/blob/6f7959554b4614d879d79cb4ece9ed04a7c8a88c/skills/figures-diagram/SKILL.md) · Norman-bury | 用中文列明节点、箭头含义和层级，生成绘图提示词后逐项核实 |
+| 100 生成可复算的 Python 图 | [figures-python](https://github.com/Norman-bury/research-writing-skill/blob/6f7959554b4614d879d79cb4ece9ed04a7c8a88c/skills/figures-python/SKILL.md) · Norman-bury | 准备数据清单和脚本，复核轴标、单位、配色与导出文件 |
 
 ## 审阅与核查
 
@@ -125,6 +139,9 @@
 | 47 检查送审稿 | [paper-audit](https://github.com/bahayonghang/academic-writing-skills/blob/3f908f9866b9d086909494c3acdb46fd61a66054/academic-writing-skills/paper-audit/SKILL.md) · bahayonghang † | 审查已有 LaTeX、Typst 或 PDF 的论证及提交准备情况 |
 | 48 同行评议练习 | [peer-review](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/peer-review/SKILL.md) · K-Dense-AI | 针对有权审阅的科研稿件整理证据与建设性建议 |
 | 49 交付前验证 | [verification](https://github.com/Norman-bury/research-writing-skill/blob/6f7959554b4614d879d79cb4ece9ed04a7c8a88c/skills/verification/SKILL.md) · Norman-bury | 在声称章节完成或引文已核实前检查验证记录与命令 |
+| 87 评审设计作品 | [design-critique](https://github.com/anthropics/knowledge-work-plugins/blob/cda82fc853026cda5cfac488ea6d931cf5c89859/design/skills/design-critique/SKILL.md) · anthropics | 从信息层级、可用性与一致性评价原型，列出证据和修改优先级 |
+| 88 检查无障碍设计 | [accessibility-review](https://github.com/anthropics/knowledge-work-plugins/blob/cda82fc853026cda5cfac488ea6d931cf5c89859/design/skills/accessibility-review/SKILL.md) · anthropics | 对照 WCAG 2.1 AA 检查对比度、键盘操作与替代文本，人工复测 |
+| 92 复测本地网页作品 | [webapp-testing](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/webapp-testing/SKILL.md) · anthropics | 用 Playwright 对本人本地项目复测操作流程，记录截图和实际结果 |
 
 ## 排版与交付
 
@@ -139,6 +156,9 @@
 | 56 编辑 Word | [docx](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/docx/SKILL.md) · anthropics | 读取、编辑已有 docx 或 dotx 模板，先在副本试用 |
 | 57 处理 PDF | [pdf](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/pdf/SKILL.md) · anthropics | 提取可读文本或表格，人工复查跨页内容和识别误差 |
 | 79 文档转 Markdown | [markitdown](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/markitdown/SKILL.md) · K-Dense-AI | 用 MarkItDown 整理获准使用的本地文档，回查公式、表格与页码 |
+| 89 整理作品交付规格 | [design-handoff](https://github.com/anthropics/knowledge-work-plugins/blob/cda82fc853026cda5cfac488ea6d931cf5c89859/design/skills/design-handoff/SKILL.md) · anthropics | 把原型拆成组件、状态和交互说明，记录实现偏差 |
+| 98 按学院模板检查 Word | [thesis-format](https://github.com/BH2-4/paper-craft-pipeline/blob/1fdd6927806943993f25892de62b4d9643ea523d/skills/thesis-format/SKILL.md) · BH2-4 | 对照学校 DOCX 模板逐类检查样式，保留原稿，只在副本试改 |
+| 99 调整 LaTeX 图表位置 | [academic-latex-layout](https://github.com/joshua-zyy/academic-paper-writer/blob/6fceefd7fd9e62db530499dad4c7ca732e0c60c1/skills/academic-latex-layout/SKILL.md) · joshua-zyy | 排查浮动体、跨页和留白，逐页核对编译后的 PDF |
 
 ## 答辩与展示
 
@@ -149,6 +169,22 @@
 | 60 组织答辩报告 | [scientific-slides](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/scientific-slides/SKILL.md) · K-Dense-AI | 按时间规划科研口头报告的叙述、图表和演示页 |
 | 61 LaTeX 海报 | [latex-posters](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/latex-posters/SKILL.md) · K-Dense-AI | 用 beamerposter 等模板制作学术展示海报 |
 | 62 PowerPoint 海报 | [pptx-posters](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/pptx-posters/SKILL.md) · K-Dense-AI | 从已确认的材料制作可编辑的单页 PPTX 科研海报 |
+
+## 新增技能练习
+
+81–100 号均于 2026 年 12 月 20 日核对固定版本及相关许可。下面的材料均可自行虚构。浏览本站的技能卡、清单和提示词可离线进行。获取上游文件与安装通常要联网，运行时依赖自行配置的 AI 客户端，模型、数据接口和外部服务可能收费。不要上传未获授权的论文、访谈或账号凭据。
+
+| 编号与阶段 | 试用材料和目标 | 工具与边界 |
+| --- | --- | --- |
+| 81–83 文献 | 用“自习室预约与爽约”拟 3 个关键词组合，列可查库，再合并两组有重复的题录，输出去重表与分歧 | 跨库检索需要已授权的联网连接器。只有题录时标明未读全文 |
+| 84 研究 | 比较 3 条匿名访谈节选与一张虚构满意度表，列共同主题、反例和证据来源 | 可手动提供材料，不能从小样本推断比例 |
+| 85–86 研究 | 假设校园应用计划收集位置，列待查规则和风险优先级 | 自行到主管机关官网查法条和生效日，结果不构成法律意见 |
+| 87–89 研究至归档 | 给一张预约原型图，输出层级评语、无障碍待测项和组件交付清单 | 可用自制图片与本地浏览器，键盘操作需要实际复测 |
+| 90–92 开题至研究 | 对“同一时段只能预约一次”写验收条件、测试计划和实测记录 | 用自己的本地示例页面，92 需 Python、Playwright 和浏览器。未执行的测试标为待测 |
+| 93 研究 | 画出出勤、先修基础与成绩之间的假设关系，解释控制变量 | 可用虚构因果图，模型无法替代识别假设 |
+| 94–95 量化研究 | 给带修订日期的样例指标与 5 组参数，核对可用时点和重复试验次数 | 依据本地记录复核，不能编造收益或测试结果 |
+| 96–97、100 初稿与答辩 | 用按周汇总的虚构预约次数制作 HTML 看板、架构图提示词和可复算折线图 | 本地浏览器、Python 绘图库，额外调用绘图服务可能收费。核查内嵌数据 |
+| 98–99 送审 | 对比两个自制 Word 文件的标题样式，或检查一页 LaTeX 的浮动表格 | 98 需 DOCX 处理环境及上游配套工具，99 需 TeX 编译环境。先复制原稿 |
 
 ## 上游角色与本地分工
 
@@ -199,7 +235,7 @@
 | [the-shy123456/thesis-docx](https://github.com/the-shy123456/thesis-docx) | [`df5ad2e8`](https://github.com/the-shy123456/thesis-docx/tree/df5ad2e8c5e786ecf4fcfd8023b6ed4f789a38dc) | MIT |
 | [ml4t/skills](https://github.com/ml4t/skills) | [`649077d4`](https://github.com/ml4t/skills/tree/649077d417345d1cb4ce22f32c8e45b96eec131b) | Apache-2.0 |
 | [joshua-zyy/academic-paper-writer](https://github.com/joshua-zyy/academic-paper-writer) | [`6fceefd7`](https://github.com/joshua-zyy/academic-paper-writer/tree/6fceefd7fd9e62db530499dad4c7ca732e0c60c1) | MIT |
-| [anthropics/skills](https://github.com/anthropics/skills) | [`c82f95bc`](https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0) | [docx](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/docx/LICENSE.txt) · [pdf](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/pdf/LICENSE.txt) · [pptx](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/pptx/LICENSE.txt) · [xlsx](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/xlsx/LICENSE.txt) 均为 Apache-2.0 |
+| [anthropics/skills](https://github.com/anthropics/skills) | [`c82f95bc`](https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0) | [docx](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/docx/LICENSE.txt) · [pdf](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/pdf/LICENSE.txt) · [pptx](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/pptx/LICENSE.txt) · [xlsx](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/xlsx/LICENSE.txt) · [webapp-testing](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/webapp-testing/LICENSE.txt) 均为 Apache-2.0 |
 | [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins) | [`cda82fc8`](https://github.com/anthropics/knowledge-work-plugins/tree/cda82fc853026cda5cfac488ea6d931cf5c89859) | Apache-2.0 |
 | [carrot-wangqian/chinese-thesis-writing-skills](https://github.com/carrot-wangqian/chinese-thesis-writing-skills) | [`0647bcb4`](https://github.com/carrot-wangqian/chinese-thesis-writing-skills/tree/0647bcb4f8d5d761d5a18942feba843f2413fc52) | MIT |
 | [peta-webster/thuthesis-authoring](https://github.com/peta-webster/thuthesis-authoring) | [`efed7fe6`](https://github.com/peta-webster/thuthesis-authoring/tree/efed7fe6f29e0a3676d43753ebd65f3d88373687) | MIT |

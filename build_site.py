@@ -152,7 +152,7 @@ def main():
     text = (ROOT / "skills.html").read_text(encoding="utf8")
     skills = json.loads(text.split('id="catalog" type="application/json">')[1].split("</script>")[0])
     assert sorted(int(s["id"]) for s in skills) == list(range(1, len(skills)+1))
-    assert len(set(s["url"] for s in skills)) == len(skills) == 80
+    assert len(set(s["url"] for s in skills)) == len(skills) == 100
     assert all(re.fullmatch(r"https://github.com/[\w.-]+/[\w.-]+/blob/[a-f0-9]{40}/[\w./-]+", s["url"]) for s in skills)
     read = lambda p: p.read_text(encoding="utf8")
     roles = {p.stem[7:]: read(p) for p in sorted((ROOT / "skills/undergrad-thesis/references").glob("thesis-*.md"))}

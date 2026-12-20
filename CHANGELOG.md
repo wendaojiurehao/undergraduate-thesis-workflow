@@ -1,5 +1,16 @@
 # 更新日志
 
+## v1.4.0 · 100 个技能、草稿恢复与版本保护
+
+[在线工作台](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/) · [使用图解](https://github.com/wendaojiurehao/undergraduate-thesis-workflow#新版功能图解)
+
+- 修复表单写入失败清空输入、跨页删除后找不到草稿、单篇损坏阻断其他备份的问题。支持应急 JSON、原始记录和可恢复内容分开导出。
+- 修正满额删除、异常记录编号错配、中文输入法回车、复盘空日期和备份日期校验。删除前先核对备份。
+- 手动与自动快照各 5 个，可锁定、逐项对比当前论文、单独导出并恢复为修改稿。
+- 按研究类型分别记住基础统计、问卷量表、预测建模和因果推断选项，金融策略回测可独立开启。
+- 新增 20 个有固定来源的技能。保留 01–80 号、原有收藏和 19 个角色。
+- 单文件 HTML 和 ZIP 同步更新。升级前先保存草稿并导出全部论文。可导入格式 2–4 的历史备份，新备份为格式 5，旧版无法读取。版本快照需分别导出。
+
 ## v1.3.0 · 80 个技能、修改稿和数据恢复
 
 [在线工作台](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/) · [使用图解](https://github.com/wendaojiurehao/undergraduate-thesis-workflow#新版功能图解)

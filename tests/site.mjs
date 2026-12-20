@@ -79,14 +79,14 @@ for(const [id,license] of [[41,'Matplotlib License'],[42,'BSD-3-Clause'],[43,'Ap
 assert.ok(get('matches(searchFields(skillById.get(24)),queryWords("sample size scenarios"))'));
 assert.ok(!fs.readFileSync('examples/quant.md','utf8').includes('本页第 6 步'));
 fs.writeFileSync(path.join(os.tmpdir(),'thesis-desk-test.zip'),new Uint8Array(await result.arrayBuffer()));
-assert.equal(get('DB.skills.length'),80);
+assert.equal(get('DB.skills.length'),100);
 const guide=fs.readFileSync('docs/github-resources.md','utf8');
 for(const s of get('DB.skills')){
  assert.ok(guide.includes('| '+s.id+' '+s.title+' | ['+s.name+']('+s.url+')'),s.id+' catalog entry missing from guide')
 }
 assert.equal(get('Object.keys(DB.templates).length'),11);
-assert.equal(get('titlesEN.length'),80);
-assert.equal(get('skillNotes.length'),80);
+assert.equal(get('titlesEN.length'),100);
+assert.equal(get('skillNotes.length'),100);
 for(const client of ['codex','claude-code','opencode']){
  get('state.client="'+client+'";installRows=DB.skills;choicesByName.clear()');
  assert.equal(get('commandText()'),'');
@@ -145,8 +145,35 @@ const newer=browser(legacyStore);
 assert.ok(newer('state.feedback.shift();state.practice[0].score=5;state.school.words=0;save();state.feedback.length===1'));
 assert.ok(browser(legacyStore)('state.school.words===0&&state.practice[0].score===5&&state.feedback[0].id==="legacy-1"&&!repaired'));
 assert.ok(m('state.kind=2;!studyText().includes("回测")&&studyText().includes("反例")'));
-assert.ok(m('state.extraAudit=true;studyText().includes("回测")'));
+assert.ok(m('state.modes=["2:survey"];studyText().includes("问卷")&&!studyText().includes("回测")'));
 assert.ok(m('state.school.words=8000;risks().some(x=>x.includes("待统计"))&&!risks().some(x=>x.includes("8000"))'));
 assert.ok(m('state.school.actual=0;risks().some(x=>x.includes("8000"))'));
 assert.ok(m('state.date=localDay();risks().some(x=>x.includes("今日到期"))&&risks().some(x=>x.includes("未来 7 天"))'));
-console.log('Passed 540 routes, method checks, roadmap, roles, 3 clients, ZIP, conflicts, migration, multi-tab changes, backup and project isolation.');
+// Schema migrations, damaged rows, date limits, opt-in review modes and snapshot rotation.
+const v5=browser();
+assert.ok(v5('const old4=JSON.parse(backup());delete old4.project.modes;old4.version=4;old4.project.extraAudit=true;parseBackup(JSON.stringify(old4)).project.modes.includes("3:quant")'));
+const oldModes=browser(new Map([['thesis-desk.v2.first',v5('JSON.stringify(old4.project)')]]));
+assert.ok(oldModes('modeOn("quant")'));
+assert.ok(oldModes('state.kind=2;save();!modeOn("quant")'));
+assert.ok(oldModes('state.kind=3;save();modeOn("quant")'));
+for(const badDate of ['0999-12-31','9999-12-30','2030-02-29']){
+ assert.throws(()=>v5('parseBackup(JSON.stringify({...old4,project:{...old4.project,date:"'+badDate+'"}}))'))
+}
+assert.throws(()=>v5('old4.project.school.due[8]="2030-05-12";parseBackup(JSON.stringify(old4))'),/dateConflict/);
+assert.ok(v5(`const damagedRows=defaults();
+ damagedRows.feedback=[{id:"bad",note:""}, {id:"valid",note:"before",action:"",where:"",done:false,due:""}];
+ damagedRows.practice=[false,{id:"good",day:"",next:"",prompt:"Question",score:3}];
+ localStorage.setItem(prefix+"case",JSON.stringify(damagedRows));
+ localStorage.setItem(prefix+"case.feedback.valid",JSON.stringify({...damagedRows.feedback[1],note:"after"}));
+ const clean=readProject("case");
+ clean.practice[0].id==="good"&&clean.feedback.length===1&&clean.feedback[0].id==="valid"&&clean.feedback[0].note==="after"&&damaged.has("case")`));
+assert.ok(v5(`state.major=1;state.kind=1;state.modes=["1:survey","1:causal"];save();
+ studyText().includes("问卷")&&studyText().includes("混杂")&&!studyText().includes("回测")&&suggested().some(([s])=>s.id==="93")`));
+assert.ok(v5('state.kind=2;!studyText().includes("问卷")&&!studyText().includes("回测")'));
+assert.ok(v5('state.kind=1;state.backtest=true;studyText().includes("回测")&&studyText().includes("问卷")'));
+assert.ok(v5(`for(let i=0;i<5;i++)saveVersion(readProject(active),"manual"+i);
+ const pinned=versions().at(-1);writable(pinned.key,{...pinned,locked:true});
+ for(let i=0;i<7;i++){saveVersion(readProject(active),"manual-new"+i);saveVersion(readProject(active),"")}
+ versions().length===10&&versions().filter(x=>x.name).length===5&&versions().some(x=>x.name==="manual0"&&x.locked)`));
+assert.ok(v5('parseBackup(singleBackup(versions()[0].project)).project.kind===1'));
+console.log('Passed snapshot rotation, date bounds, damaged records, 540 routes, method checks, roadmap, roles, 3 clients, ZIP, conflicts, migration, multi-tab changes, backup and project isolation.');

@@ -1,7 +1,7 @@
 
 'use strict';
 const repo='https://github.com/wendaojiurehao/undergraduate-thesis-workflow';
-const releaseVersion='v1.3.0';
+const releaseVersion='v1.4.0';
 const routes={
  home:['工作台','Overview'],flow:['论文流程','Roadmap'],recommend:['技能推荐','Recommendations'],
  skills:['技能库','Skills'],favorites:['我的收藏','Favorites'],roles:['角色中心','Agents'],team:['团队生成器','Team builder'],
@@ -87,7 +87,7 @@ const pict=(name)=>{
 };
 const logo=`<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#194c40"/><path d="M6 14l14 6 14-6-14-6z" fill="#f0d8a4"/><path d="M8 17v10l11 5V22zm24 0v10l-11 5V22z" fill="#fffaf0"/><path d="M20 12l14 5v7" fill="none" stroke="#e0bc77" stroke-width="1.3"/></svg>`;
 const quickNames=[
- ['浏览 80 个论文技能','Browse 80 skills'],['搭配 19 个辅助角色','Combine 19 roles'],['复制分阶段提示词','Copy a writing prompt'],
+ ['浏览 100 个论文技能','Browse 100 skills'],['搭配 19 个辅助角色','Combine 19 roles'],['复制分阶段提示词','Copy a writing prompt'],
  ['避开常见研究误区','Avoid common pitfalls'],['计时演练与答辩提纲','Rehearse your talk'],['查看上游版本变化','Check source updates']
 ];
 function offlineDownloads(){
@@ -188,7 +188,7 @@ function results(){
  styleStars();
 }
 function recommend(){
- return methodHelper()+panel(t('根据三个条件匹配','Match by three criteria'),choices()+intro()+skillPreferences()+`<p>${t('按阶段、论文类型和专业匹配，标签显示推荐理由。','Tags show why each match appears.')}</p>`+button('suggestTeam',t('用推荐角色组队','Build suggested team'),'','primary'))+grid(suggested().map(([s,r])=>card(s,r)))
+ return methodHelper()+panel(t('根据三个条件匹配','Match by three criteria'),choices()+intro()+skillPreferences()+`<p>${t('标签显示推荐理由。可展开上方偏好查找专用技能，或到技能库查看全部 100 项。','Tags explain each match. Expand preferences for specialist skills or browse all 100 in Skills.')}</p>`+button('suggestTeam',t('用推荐角色组队','Build suggested team'),'','primary'))+grid(suggested().map(([s,r])=>card(s,r)))
 }
 const routeKey=()=>[state.major,state.kind,state.stage,Number(isBacktest())].join('/');
 function teamNeedsReview(){
@@ -425,6 +425,7 @@ function openFinder(){
  by('term').oninput=search;
  by('find').onclick=e=>{if(e.target===by('find'))by('find').close()};
  by('find').onkeydown=e=>{
+  if(e.isComposing||e.keyCode===229)return;
   const rows=[...document.querySelectorAll('#hits button')];
   const i=rows.indexOf(document.activeElement);
   if(e.key==='Enter'&&e.target===by('term')){e.preventDefault();rows[0]?.click()}
@@ -453,7 +454,7 @@ function jump(value){
 }
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.isComposing&&e.target.id==='newTask'){e.preventDefault();document.querySelector('[data-act=add]').click();return}
- if(e.key==='Enter'&&e.target.id==='query'){e.target.blur();return}
+ if(e.key==='Enter'&&!e.isComposing&&e.target.id==='query'){e.target.blur();return}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
   e.preventDefault();if(!document.querySelector('dialog[open]'))openFinder()
  }
@@ -465,7 +466,7 @@ function render(){
  shell(k);mobileNav(k);
  by('view').dataset.route=k;
  const checkTeam=['project','team','recommend'].includes(k)?teamReview():'';
- by('view').innerHTML='<div id="storageStatus">'+storageWarning()+'</div>'+checkTeam+pages[k]()+'<div id="modal"></div>';
+ by('view').innerHTML='<div id="storageStatus">'+storageWarning()+'</div>'+recoveryPanel()+checkTeam+pages[k]()+'<div id="modal"></div>';
  by('foot').textContent=t('仅在当前浏览器保存设置和进度。请及时导出，不要填写敏感信息。本站不调用 AI。','Settings and progress stay in this browser. Export regularly. No model calls. Original templates and source material remain in Chinese.');
  if(by('results'))results();
  else styleStars();

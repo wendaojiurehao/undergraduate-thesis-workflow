@@ -3,15 +3,15 @@
 const methods=[
  [[7,8,9,10,12],['literature','bibliography','citation'],'核对纳入标准、重复文献与观点分歧，区分题录、摘要和全文。','Check inclusion, duplicates and disagreement. Distinguish records, abstracts and full texts.'],
  [[21,22,23,13,42],['stats','data'],'复算表内指标，核对单位、分母、缺失和区间，说明识别假设。','Recalculate metrics. Check units, denominators, missingness, intervals and assumptions.'],
- [[17,18,14],['ethics','logic'],'用匿名节选核对编码边界、反例和同意范围。','Check code boundaries, counterexamples and consent against anonymous excerpts.'],
+ [[17,18,14,84],['ethics','logic'],'用匿名节选核对编码边界、反例和同意范围。','Check code boundaries, counterexamples and consent against anonymous excerpts.'],
  [[43,49,40],['visual','logic'],'逐项对照需求、设计取舍与验收记录，标明尚未测试的功能。','Map requirements and decisions to acceptance records. Flag untested features.'],
  [[4,19,22,39,23],['replicate','stats','data'],'比较基线、控制条件和重复测量，列出误差来源和复现缺项。','Compare baselines, controls and repetitions. Identify error sources and reproduction gaps.'],
  [[14,9,34,8],['citation','logic','skeptic'],'核对版本、页码与上下文，区分原文和解释，寻找有力反例。','Check edition, page and context. Separate the source from interpretation and test counterexamples.']
 ];
 const extraSkills={
- '0:3':[43,49,46],'0:4':[19,28,39],'1:1':[26,22,23],'2:1':[26,23],
- '3:5':[15,9,34],'4:5':[14,9,34],'5:2':[17,18],'6:4':[4,19,41],
- '7:3':[17,18,62],'8:0':[16,7,20]
+ '0:3':[43,49,46,91,92],'0:4':[19,28,39],'1:1':[26,22,23],'2:1':[26,23],
+ '3:5':[15,9,34,85,86],'4:5':[14,9,34],'5:2':[17,18],'6:4':[4,19,41],
+ '7:3':[17,18,62,87,88],'8:0':[16,7,20]
 };
 const isBacktest=()=>state.major===1&&state.kind===1&&state.backtest;
 const researchHint=()=>isBacktest()?t('核对数据可见时点、退市样本、滚动验证与交易成本。','Check availability dates, delistings, walk-forward testing and costs.'):methods[state.kind][2+Number(english)];
@@ -35,7 +35,7 @@ function suggested(){
  }
  const extra=extraSkills[major+':'+kind]||[];
  if(stage===3){
-  if(isBacktest())add([29,30,31,32,28],t('策略回测','Backtest'));
+  if(isBacktest())add([29,30,31,32,28,94,95],t('策略回测','Backtest'));
   add(extra,label(majors[major]));
   add(m[0],label(steps[stage]))
  }else add(steps[stage][4],label(steps[stage]));
@@ -45,11 +45,17 @@ function suggested(){
  for(const [key,zh,en,ids] of optionsForSkills)if(state.preferences.includes(key))add(ids,t(zh,en));
  if(stage===1&&kind===4)add([4,24,66],label(kinds[kind]));
  if(stage===3&&kind===4)add([67],label(kinds[kind]));
+ if(modeOn('survey'))add([17,84],t('问卷量表','Surveys'));
+ if(modeOn('causal'))add([93],t('因果推断','Causal inference'));
+ if(modeOn('predict'))add([71,28],t('预测建模','Prediction'));
+ if(stage===1&&kind===3)add([90],label(kinds[kind]));
+ if(stage===2&&kind===0)add([81,83],label(kinds[kind]));
+ if(stage===9&&kind===3)add([89],label(kinds[kind]));
  if(stage===2)add([64],label(steps[stage]));
  if(stage===7)add([50,52],label(steps[stage]));
  add(kinds[kind][2],label(kinds[kind]));
  add(majors[major][4],label(majors[major]));
- if(stage!==3&&isBacktest())add([29,30,31,32,28],t('策略回测','Backtest'));
+ if(stage!==3&&isBacktest())add([29,30,31,32,28,94,95],t('策略回测','Backtest'));
  return [...rows].map(([id,reasons])=>[skillById.get(id),reasons.join(' · ')])
 }
 function autoTeam(){

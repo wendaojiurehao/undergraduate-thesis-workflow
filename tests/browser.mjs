@@ -62,7 +62,7 @@ async function open(route){
  if(offline){
   assert.equal(await run('navigator.onLine'),false);
   assert.ok(await run(`getComputedStyle(document.body).getPropertyValue('--sea').trim()!==''`));
-  assert.ok(await run('DB.skills.length===80&&Object.keys(DB.roles).length===19&&Object.keys(DB.templates).length===11'));
+  assert.ok(await run('DB.skills.length===100&&Object.keys(DB.roles).length===19&&Object.keys(DB.templates).length===11'));
   assert.ok(await run('archive(projectFiles()).size>0'));
  }
  return run
@@ -169,6 +169,7 @@ try{
  entryData("feedback",{note:"Recheck sources",where:"p. 3",due:"2020-01-01"});
  entryData("practice",{score:4,prompt:"Why?",next:"Figure 1"});
  document.querySelector('[data-study="gates"][data-index="4"]').click();
+ document.querySelector('[data-mode=predict]').click();
  document.querySelector('[data-study="audit"][data-index="2"]').click()`);
  assert.ok(await c(`schedule()[9]==="2030-06-17"&&schedule()[1]==="2030-03-01"&&schedule()[7]==="2030-06-03"&&state.gates.includes(4)&&state.audit.includes(2)&&risks().some(x=>x.includes('900'))&&risks().some(x=>x.includes('Recheck sources'))&&projectFiles()['STUDY.md'].includes('Figure 1')`));
  await c('location.hash="plan"');await c.ready('!!by("newTask")');
@@ -233,6 +234,56 @@ try{
  assert.ok(await c(`window.keep=active;Storage.prototype.setItem=()=>{throw Error("quota")};
   by("topic").value="Keep";by("topic").dispatchEvent(new Event("input",{bubbles:true}));clickAct("delete");
   Storage.prototype.setItem=savedWrite;active===keep&&projectIds().length===initial+2&&JSON.parse(backup()).project.topic==="Keep"&&by("storageStatus").innerText.length>0`));
+ // Isolate failure injection from earlier tabs and browser profiles.
+ const safe=await open('project');
+ await safe(`newProject("Recovery");window.baseID=active;window.confirm=()=>true;
+ window.clickButton=k=>document.querySelector('[data-act="'+k+'"]').click();
+ window.native=Storage.prototype.setItem;
+ window.block=part=>{Storage.prototype.setItem=function(k,v){
+  if(this===localStorage&&k.includes(part))throw new DOMException("Full","QuotaExceededError");
+  return native.call(this,k,v)
+ }};
+ window.fill=(k,v)=>{const f=by('recordForm').elements.namedItem(k);f.value=v;f.dispatchEvent(new Event("input",{bubbles:true}))};
+ window.sendForm=()=>by("recordForm").requestSubmit();location.hash="study"`);
+ await safe.ready('!!by("alerts")');
+ assert.ok(await safe(`studyForm("school","");fill("words","8000");fill("due8","2028-01-08");
+ block(".timeline");sendForm();Storage.prototype.setItem=native;
+ by("entry").open&&!!tabRead(draftKey(active)+".school.new")&&!readProject(active).date&&readProject(active).school.words===null`));
+ assert.ok(await safe(`window.download=(name,text)=>window.rescue=text;by("emergency").click();
+ parseBackup(rescue).project.date==="2028-01-08"&&parseBackup(rescue).project.school.words===8000`));
+ assert.ok(await safe(`sendForm();state.date==="2028-01-08"&&state.school.words===8000&&!tabRead(draftKey(active)+".school.new")`));
+ assert.ok(await safe(`studyForm("practice","");fill("day","");sendForm();studyForm("practice","0");fill("next","evidence");sendForm();state.practice[0].day===""`));
+ assert.ok(await safe(`studyForm("feedback","");fill("note","pending");block(".feedback.");sendForm();Storage.prototype.setItem=native;
+ by("entry").open&&state.feedback.length===0&&!!tabRead(draftKey(active)+".feedback.new")`));
+ await safe('window.reloadCheck=true');await safe.send('Page.reload',{ignoreCache:true});
+ await until(async()=>{try{return await safe('!window.reloadCheck&&!!document.getElementById("alerts")')}catch{return false}},'recovery');
+ assert.ok(await safe(`studyForm("feedback","");by("recordForm").elements.note.value==="pending"&&state.date==="2028-01-08"&&state.school.words===8000`));
+ await safe('by("recordForm").requestSubmit()');
+ assert.ok(await safe('state.feedback.length===1'));
+ const other=await open("project");
+ await other.ready('state.topic==="Recovery"');
+ await safe(`studyForm("feedback","0");const f=by("recordForm").elements.note;f.value="unsent";f.dispatchEvent(new Event("input",{bubbles:true}));by("entry").close()`);
+ await other(`window.confirm=()=>true;studyAction("dropRecord","feedback-0")`);
+ await safe.ready('!!document.querySelector("[data-act=copyLost]")');
+ assert.ok(await safe('recoveryPanel().includes("unsent")'));
+ await safe('location.hash="project"');await safe.ready('!!by("topic")');
+ await safe(`projectAction("create");by("newTitle").value="New draft";by("newTitle").dispatchEvent(new Event("input",{bubbles:true}))`);
+ await other(`window.prevID=active;window.nativeSet=Storage.prototype.setItem;
+ Storage.prototype.setItem=function(k,v){if(this===localStorage&&this.getItem(k)===null)throw Error("full");return nativeSet.call(this,k,v)};
+ deleteCurrent();Storage.prototype.setItem=nativeSet`);
+ assert.ok(await other('active!==prevID'));
+ await safe.ready('by("createProject")?.open&&by("newTitle").value==="New draft"&&!by("inherit-tasks").checked');
+ await safe('by("createProject").close()');
+ assert.ok(await safe(`openFinder();by("term").value="文献";by("term").dispatchEvent(new Event("input"));
+ const ev=new KeyboardEvent("keydown",{key:"Enter",isComposing:true,bubbles:true,cancelable:true});
+ by("term").dispatchEvent(ev);!ev.defaultPrevented&&by("find").open`));
+ await safe('by("find").close()');
+ assert.ok(await safe(`window.confirm=()=>true;window.download=(n,v)=>{window.out=n;window.payload=v};
+ localStorage.setItem(prefix+"damaged","{bad");render();window.oldStamp=read("thesis.lastBatch");exportBackup(true);
+ out.includes("partial")&&parseBatch(payload).length===projectIds().length-1&&read("thesis.lastBatch")===oldStamp&&by("health").open`));
+ assert.ok(await safe(`projectAction("rawData","damaged");const raw=JSON.parse(payload);
+ projectAction("salvage","damaged");raw.raw[prefix+"damaged"]==="{bad"&&parseBackup(payload).project.tasks.length===0`));
+ await safe('localStorage.removeItem(prefix+"damaged")');
  // Avoid Chromium's history update rate limit. Each language uses a separate
  // page and the touch test keeps its own real navigation history.
  for(const lang of [true,false]){
@@ -283,7 +334,7 @@ try{
  await tap('[data-act="create"]');
  await c.ready('!!by("createProject")?.open');
  assert.ok(await c('by("createProject").scrollWidth<=by("createProject").clientWidth'));
- console.log('Passed timer, draft recovery, concurrent edits, midnight, quota, retry, snapshots, project switch, batch restore, checks, schedule, feedback, defense, undo, focus, tab-specific reload, drafts, partial backup, team changes, bilingual search, duplicate commands, both languages at 7 widths and mobile touch interactions.');
+ console.log('Passed partial recovery, deleted drafts, IME, failed writes, timer, draft recovery, concurrent edits, midnight, quota, retry, snapshots, project switch, batch restore, checks, schedule, feedback, defense, undo, focus, tab-specific reload, drafts, partial backup, team changes, bilingual search, duplicate commands, both languages at 7 widths and mobile touch interactions.');
 }finally{
  for(const ws of sockets)ws.close();
  proc.kill();
