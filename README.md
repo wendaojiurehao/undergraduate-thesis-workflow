@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#skills"><img src="assets/cards/skills.svg" width="234" alt="技能库 · 筛选 62 个技能"></a>
+  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#skills"><img src="assets/cards/skills.svg" width="234" alt="技能库 · 筛选 80 个技能"></a>
   <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#team"><img src="assets/cards/team.svg" width="234" alt="团队生成器 · 搭配 19 个角色"></a>
   <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project"><img src="assets/cards/project.svg" width="234" alt="项目生成器 · 打包 11 份模板"></a>
 </p>
@@ -20,9 +20,9 @@
 
 **管理多篇论文**　进入[项目生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project)，在「我的论文」中切换、新建、重命名或删除论文。编辑题目会保留原有进度。新建论文默认不复制旧记录，可以分别勾选任务与进度、团队配置和技能收藏。
 
-**v1.2.0 离线工作台**　[下载单文件 HTML](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/download/v1.2.0/Thesis-Desk-v1.2.0.html) 后用支持本地 JavaScript 的浏览器打开，或[下载 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/download/v1.2.0/Thesis-Desk-v1.2.0.zip) 完整解压后打开 `index.html`。两种版本都包含新版手机界面。部分手机的文件预览器不运行脚本，请改用浏览器。浏览上游资料、安装第三方技能仍需联网。
+**v1.3.0 离线工作台**　[下载单文件 HTML](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/download/v1.3.0/Thesis-Desk-v1.3.0.html) 后用支持本地 JavaScript 的浏览器打开，或[下载 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/download/v1.3.0/Thesis-Desk-v1.3.0.zip) 完整解压后打开 `index.html`。两种版本都包含新版手机界面。部分手机的文件预览器不运行脚本，请改用浏览器。浏览上游资料、安装第三方技能仍需联网。
 
-**换设备或离线使用**　先看[新版功能图解第 10 节](#新版功能图解)，用 JSON 备份迁移论文记录。新版可导入 v1.1.x 备份，旧版无法读取新版备份。旧版切换后如显示空白，请保留原备份，在原浏览器、原站点打开新版核对记录。
+**换设备或离线使用**　先看[新版功能图解第 10 节](#新版功能图解)，用 JSON 备份迁移论文记录。新版可导入 v1.1.x 和 v1.2.0 备份，旧版无法读取新版备份。旧版表单把未填数字也记作 0，升级后这类数字按未填写处理。请核对院校要求，确认为零的项目请重新输入 0。
 
 电脑上按 `Ctrl + K`（Mac 用 `⌘ + K`）搜索工具、技能或角色。手机竖屏时，点底部「工作台」「技能」「进度」「项目」快速切换，点「更多」查看全部工具。技能库可按「筛选」展开分类和来源。向下浏览长列表后，点左上角箭头返回顶部。较宽的屏幕仍使用侧栏或左上角菜单。**点击下方步骤展开操作说明和截图。**
 
@@ -115,7 +115,7 @@
 
 ## 新版功能图解
 
-**第一次用 v1.2.0**　先到[论文检查](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#study)填写答辩日，看看本周要补哪些材料。手机上点底部「更多」→「论文检查」。下面用两篇虚构论文演示，点标题展开步骤。
+**第一次用 v1.3.0**　先到[论文检查](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#study)填写答辩日，看看本周要补哪些材料。手机上点底部「更多」→「论文检查」。下面用两篇虚构论文演示，点标题展开步骤。
 
 <details>
 <summary><strong>06　填入院校要求，倒排十个阶段的日期</strong></summary>
@@ -129,7 +129,7 @@
   <img src="assets/screenshots/mobile/study.png" width="41%" alt="手机端保存后显示字数、文献数量提醒和倒排日期">
 </p>
 
-**读懂提醒**　示例中还差 800 字、3 篇参考文献。补齐后要更新当前数字。每个阶段的 `1/2` 表示两项验收中已勾选一项。展开「03 · 文献」，确认有检索记录和文献矩阵后，再核对关键主张能否追溯到原文页码。验收与[进度管理](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#plan)里的任务完成状态分开记录。
+**读懂提醒**　未填的当前数量显示「待统计」，填 0 才计算完整差额。阶段和导师意见按已逾期、今日到期、未来 7 天提醒。跨日自动更新，无需刷新。示例中还差 800 字、3 篇参考文献。补齐后要更新当前数字。每个阶段的 `1/2` 表示两项验收中已勾选一项。展开「03 · 文献」，确认有检索记录和文献矩阵后，再核对关键主张能否追溯到原文页码。验收与[进度管理](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#plan)里的任务完成状态分开记录。
 
 ![十个阶段的日期和验收状态，右侧显示待核材料、院校要求和导师意见](assets/screenshots/desktop/study.png)
 
@@ -161,7 +161,7 @@
 
 ![量化路线的团队差异，显示建议加入的角色、移出成员和交接顺序](assets/screenshots/desktop/team-review.png)
 
-**核对证据**　进入[论文检查](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#study)的「量化研究自查」，只勾选已有证据支持的适用项。例如要确认“预测变量在决策时已可得”，先对照原始数据发布时间和信号生成时间。若还要做交易回测，在推荐页勾选「包含量化策略回测」，再检查停牌、成交时点、佣金与滑点。
+**核对证据**　进入[论文检查](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#study)的「量化实证自查」，只勾选已有证据支持的适用项。例如要确认“预测变量在决策时已可得”，先对照原始数据发布时间和信号生成时间。若还要做交易回测，在推荐页勾选「包含量化策略回测」，再检查停牌、成交时点、佣金与滑点。
 
 ![量化研究自查的六项检查，示例已完成样本、可得时间和样本划分三项](assets/screenshots/desktop/quant-review.png)
 
@@ -186,7 +186,9 @@
 <details>
 <summary><strong>10　复制论文进度，备份全部论文，换设备恢复</strong></summary>
 
-**从旧进度开始修改稿**　在[项目生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project)选中原论文，点「新建论文」。勾选「任务、阶段验收与答辩日期」会一起复制当前阶段、任务和完成状态。团队和收藏可以分别勾选。院校要求、导师意见和复盘需要在新论文中单独管理。
+**完整复制为修改稿**　在「我的论文」点同名按钮，可保留专业、类型、偏好、手动日期、任务、团队、收藏、自查、意见和复盘。副本独立保存。未提交草稿和本地快照留在原论文中。
+
+**只沿用部分进度**　在[项目生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project)选中原论文，点「新建论文」。勾选「任务、阶段验收与答辩日期」会一起复制当前阶段、任务和完成状态。团队和收藏可以分别勾选。院校要求、导师意见和复盘需要在新论文中单独管理。
 
 ![新建修改稿时复制任务与团队，保留独立的技能收藏](assets/screenshots/desktop/copy-options.png)
 
@@ -221,6 +223,32 @@ JSON 不包含你的 Word 原稿、数据集和附件，请另行备份。文件
 
 </details>
 
+<details>
+<summary><strong>12　从 80 个技能中按工具和研究材料补充推荐</strong></summary>
+
+在[技能推荐](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#recommend)展开「按数据、方法与工具补充推荐」。例如量化实证论文可勾选「回归分析」查看 statsmodels，或勾选「机器学习与解释」比较预测基线和 SHAP。查看卡片上的推荐理由，点「重置偏好」可清空当前论文的附加条件。完整清单见[技能选用指南](docs/github-resources.md)。
+
+![推荐页按数据、方法与工具补充技能的选项](assets/screenshots/desktop/preferences.png)
+
+在[论文检查](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#study)核对本类型的材料。文献综述、量化实证、访谈与案例、系统与作品设计、实验研究、理论与文本分析分别记录勾选。混合方法论文可勾选「同时显示量化自查」。导出的 STUDY.md 只列当前适用的清单。
+
+![系统与作品设计论文专用自查清单](assets/screenshots/desktop/design-review.png)
+
+</details>
+
+<details>
+<summary><strong>13　找回表单草稿，保存版本，检查备份是否完整</strong></summary>
+
+**继续输入**　新建论文、院校要求、导师意见和答辩复盘会在当前标签页暂存输入。误刷新后，回到同一篇论文，重新打开同一表单。用「丢弃草稿」恢复初始值。关闭标签页前请提交。两页新增的记录会分别保存，编辑同一条遇到冲突时可保留另一页的修改，并把自己的内容另存为一条新记录。
+
+**保留修改前的进度**　在[项目生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project)展开「论文版本历史」，点「保存当前版本」并命名。切换阶段前也会自动记录。手动和自动快照合计保留最近 5 个，点「恢复为修改稿」会新建一篇论文。快照只记录工作台数据，不包含电脑里的论文正文。
+
+![项目生成器的数据健康检查和论文版本历史](assets/screenshots/desktop/history.png)
+
+**核对导入结果**　「数据健康检查」显示本地用量估计、异常记录和上次发起备份的时间。请在下载目录确认文件。导入会先试写空间，再逐篇写入并回读。若有失败项，保留 JSON 原件，释放空间后在本页点「只重试失败项」。刷新或重新选文件会清空本次重试列表。
+
+</details>
+
 ## 我的论文路线
 
 **第一次写本科毕业论文？** 在[工作台](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#recommend)选好专业、论文类型和当前阶段，就能看到适合你的技能、推荐理由和下一步任务。第一次见导师前，先把学院的截止日期填进[毕业论文时间表](templates/进度.md)，再准备两个备选题目。
@@ -246,7 +274,7 @@ JSON 不包含你的 Word 原稿、数据集和附件，请另行备份。文件
 
 | 想完成的任务 | 在线使用 | 在仓库里阅读 |
 | :--- | :--- | :--- |
-| 找到合适的论文技能 | [筛选、收藏和对比](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#skills) | [62 个技能与原始出处](docs/github-resources.md) |
+| 找到合适的论文技能 | [筛选、收藏和对比](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#skills) | [80 个技能与原始出处](docs/github-resources.md) |
 | 给助手分配具体任务 | [角色中心](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#roles) · [组建团队](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#team) | [19 张角色卡与配置说明](docs/agents.md) |
 | 练习提问与修改 | [20 个分阶段提示词](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#prompts) | [协作指南](docs/collaboration.md) · [AI 使用记录](templates/AI使用记录.md) |
 | 生成私人论文目录 | [打包模板、计划和角色](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project) | [本科论文 Skill](skills/undergrad-thesis/SKILL.md) · [可选工具](docs/tools.md) |

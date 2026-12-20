@@ -62,7 +62,7 @@ async function open(route){
  if(offline){
   assert.equal(await run('navigator.onLine'),false);
   assert.ok(await run(`getComputedStyle(document.body).getPropertyValue('--sea').trim()!==''`));
-  assert.ok(await run('DB.skills.length===62&&Object.keys(DB.roles).length===19&&Object.keys(DB.templates).length===11'));
+  assert.ok(await run('DB.skills.length===80&&Object.keys(DB.roles).length===19&&Object.keys(DB.templates).length===11'));
   assert.ok(await run('archive(projectFiles()).size>0'));
  }
  return run
@@ -188,6 +188,51 @@ try{
  assert.ok(await c(`state.date==='2030-06-10'&&state.stage===2&&state.done.includes(10)&&state.gates.includes(4)&&!state.feedback.length&&teamNeedsReview()`));
  await c(`pickField('kind',1);pickField('major',1);pickField('stage',3);clickAct('updateTeam')`);
  assert.ok(await c("projectFiles()['TEAM.md'].includes('thesis-stats')&&projectFiles()['TEAM.md'].includes('thesis-data')"));
+ // Concurrent additions, competing edits, refresh recovery and timer expiry.
+ const review=await open('study'),peer=await open('study');
+ for(const tab of [review,peer])await tab(`window.entryField=k=>by('recordForm').elements.namedItem(k);
+ window.edit=(key,index,text)=>{
+  studyForm(key,index);
+  const x=entryField(key==="feedback"?"note":"prompt");
+  x.value=text;x.dispatchEvent(new Event("input",{bubbles:true}))
+ };window.submitReview=()=>by("recordForm").requestSubmit();window.confirm=()=>true`);
+ for(const key of ['feedback','practice']){
+  await review(`edit("${key}","","one")`);await peer(`edit("${key}","","two")`);
+  await review('submitReview()');await peer('submitReview()');
+  await review.ready('state.'+key+'.length===2');
+  await review(`edit("${key}","0","left")`);await peer(`edit("${key}","0","right")`);
+  await review('submitReview()');
+  assert.ok(await peer('window.confirm=()=>false;submitReview();by("entry").open'));
+  assert.ok(await peer(`window.confirm=()=>true;submitReview();state.${key}.length===3&&["left","right"].every(t=>state.${key}.some(r=>(r.note||r.prompt)===t))`))
+ }
+ await review('location.hash="defense"');await review.ready('!!by("clock")');
+ assert.ok(await review(`edit('practice','','Saved draft');entryField('prompt').focus();
+  deadline=Date.now()-5;tick();by('entry').open&&document.activeElement===entryField('prompt')&&by('clock').textContent==="00:00"`));
+ await review('window.reloading=true');await review.send('Page.reload',{ignoreCache:true});
+ await until(async()=>{try{return await review('!window.reloading&&!!document.getElementById("clock")')}catch{return false}},'draft reload');
+ assert.ok(await review(`studyForm("practice","");by("recordForm").elements.namedItem("prompt").value==="Saved draft"`));
+ await review('by("recordForm").requestSubmit()');
+ assert.equal(await review('state.practice.length'),4);
+ assert.ok(await peer(`state.date="2030-06-10";save();render();edit("feedback","","open");
+  window.Date=class extends Date{constructor(...args){super(...(args.length?args:["2030-06-04T12:00:00"]))}};lastDay="2030-06-03";refreshDay();
+  by("entry").open&&entryField("note").value==="open"&&by("alerts").innerText.includes(t("已逾期","Overdue")+" · 2030-06-03")`));
+ await peer('by("entry").close()');
+ await c.ready('state.practice.length===4');
+ assert.ok(await c(`window.beforeCopy=structuredClone(state);clickAct("duplicate");same({...state,topic:beforeCopy.topic},beforeCopy)`));
+ assert.ok(await c(`window.prompt=()=>"Before";clickAct("snapshot");by("historyPanel").open&&versions().length===1&&versions()[0].name==="Before"`));
+ assert.ok(await c(`window.prior=active;clickAct("restoreVersion");active!==prior&&versions().length===0`));
+ assert.ok(await c('clickAct("checkStorage");by("health").open&&healthResult'));
+ // A partial import must not create a phantom thesis or repeat successful rows.
+ await c(`window.savedWrite=Storage.prototype.setItem;window.writes=0;window.initial=projectIds().length;
+  Storage.prototype.setItem=function(k,v){
+   if(this===localStorage&&k.startsWith(prefix)&&itemId.test(k.slice(prefix.length))&&++writes===2)throw new DOMException("Quota","QuotaExceededError");
+   return savedWrite.call(this,k,v)
+  };doRestore()`);
+ assert.ok(await c('projectIds().length===initial+1&&importRows.filter(r=>!r.saved).length===1&&!volatile'));
+ assert.ok(await c('clickAct("retryImport");projectIds().length===initial+2&&importRows.every(r=>r.saved)'));
+ assert.ok(await c(`window.keep=active;Storage.prototype.setItem=()=>{throw Error("quota")};
+  by("topic").value="Keep";by("topic").dispatchEvent(new Event("input",{bubbles:true}));clickAct("delete");
+  Storage.prototype.setItem=savedWrite;active===keep&&projectIds().length===initial+2&&JSON.parse(backup()).project.topic==="Keep"&&by("storageStatus").innerText.length>0`));
  // Avoid Chromium's history update rate limit. Each language uses a separate
  // page and the touch test keeps its own real navigation history.
  for(const lang of [true,false]){
@@ -238,7 +283,7 @@ try{
  await tap('[data-act="create"]');
  await c.ready('!!by("createProject")?.open');
  assert.ok(await c('by("createProject").scrollWidth<=by("createProject").clientWidth'));
- console.log('Passed project switch, batch restore, checks, schedule, feedback, defense, undo, focus, tab-specific reload, drafts, partial backup, team changes, bilingual search, duplicate commands, both languages at 7 widths and mobile touch interactions.');
+ console.log('Passed timer, draft recovery, concurrent edits, midnight, quota, retry, snapshots, project switch, batch restore, checks, schedule, feedback, defense, undo, focus, tab-specific reload, drafts, partial backup, team changes, bilingual search, duplicate commands, both languages at 7 widths and mobile touch interactions.');
 }finally{
  for(const ws of sockets)ws.close();
  proc.kill();

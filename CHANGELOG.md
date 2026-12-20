@@ -1,5 +1,15 @@
 # 更新日志
 
+## v1.3.0 · 80 个技能、修改稿和数据恢复
+
+[在线工作台](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/) · [使用图解](https://github.com/wendaojiurehao/undergraduate-thesis-workflow#新版功能图解)
+
+- 修复计时结束丢失输入、跨标签新增记录冲突、存储异常取消删除时切换论文的问题。新建、院校要求、意见和复盘表单可在同一标签页刷新后恢复。
+- 恢复备份时先检查空间，逐篇回读验证，支持只重试失败项。新增数据健康检查、完整复制修改稿和最近 5 个本地快照。撤销任务、草稿和快照不随 JSON 迁移。
+- 区分未统计和明确的零值。阶段与导师意见按逾期、今日及未来 7 天提醒。六种论文类型分别提供自查清单。
+- 新增 18 个有固定来源的技能和 17 项推荐偏好，保留原编号、收藏和 19 个角色。第三方依赖和服务须另行配置。
+- 提供单文件 HTML、可解压 ZIP 与 SHA256SUMS.txt。升级前请先导出全部论文。支持导入 v1.1.x 和 v1.2.0 的 JSON，旧版含义不明的零值按未填写处理，请重新确认。新版 JSON 使用格式 4，无法导回旧版。
+
 ## v1.2.0 · 论文检查与多论文备份
 
 [在线工作台](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/) · [论文检查](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#study)

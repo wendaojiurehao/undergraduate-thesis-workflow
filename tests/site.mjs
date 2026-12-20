@@ -30,16 +30,20 @@ assert.ok(!get('location.protocol="file:";home()').includes('offline-downloads')
 get('english=false;location.protocol="https:"');
 const standalone=fs.readFileSync('skills.html','utf8').split('<script>').at(-1).split('</script>')[0];
 new vm.Script(standalone,{filename:'skills.html'});
+get('const coverage=new Set()');
 for(let major=0;major<9;major++){
   for(let kind=0;kind<6;kind++){
     for(let stage=0;stage<10;stage++){
       get(`Object.assign(state,{major:${major},kind:${kind},stage:${stage}})`);
       assert.ok(get('suggested().length>0 && suggested().every(([s,r])=>s && r.length)'));
+      get('suggested().forEach(([s])=>coverage.add(s.id))');
       assert.ok(get('autoTeam().every(id=>DB.roles[id])'));
       assert.ok(get('DB.templates[steps[state.stage][6]+".md"]'));
     }
   }
 }
+get('Object.assign(state,{major:1,kind:1,backtest:true,preferences:optionsForSkills.map(o=>o[0])});suggested().forEach(([s])=>coverage.add(s.id));state.preferences=[];state.backtest=false');
+assert.equal(get('coverage.size'),get('DB.skills.length'));
 get('Object.assign(state,{major:4,kind:5,stage:3})');
 assert.equal(get('suggested()[0][0].id'),'14');
 for(const kind of [0,2,3,5]){
@@ -75,10 +79,14 @@ for(const [id,license] of [[41,'Matplotlib License'],[42,'BSD-3-Clause'],[43,'Ap
 assert.ok(get('matches(searchFields(skillById.get(24)),queryWords("sample size scenarios"))'));
 assert.ok(!fs.readFileSync('examples/quant.md','utf8').includes('本页第 6 步'));
 fs.writeFileSync(path.join(os.tmpdir(),'thesis-desk-test.zip'),new Uint8Array(await result.arrayBuffer()));
-assert.equal(get('DB.skills.length'),62);
+assert.equal(get('DB.skills.length'),80);
+const guide=fs.readFileSync('docs/github-resources.md','utf8');
+for(const s of get('DB.skills')){
+ assert.ok(guide.includes('| '+s.id+' '+s.title+' | ['+s.name+']('+s.url+')'),s.id+' catalog entry missing from guide')
+}
 assert.equal(get('Object.keys(DB.templates).length'),11);
-assert.equal(get('titlesEN.length'),62);
-assert.equal(get('skillNotes.length'),62);
+assert.equal(get('titlesEN.length'),80);
+assert.equal(get('skillNotes.length'),80);
 for(const client of ['codex','claude-code','opencode']){
  get('state.client="'+client+'";installRows=DB.skills;choicesByName.clear()');
  assert.equal(get('commandText()'),'');
@@ -121,4 +129,24 @@ assert.ok(c('parseBatch(backup(true)).length===2'));
 assert.throws(()=>c('const broken=JSON.parse(snapshot);broken.project.practice=[{score:99}];parseBackup(JSON.stringify(broken))'));
 assert.ok(c('state.date="2028-03-07";schedule()[7]==="2028-02-29"'));
 assert.ok(c('state.school.pending=3;risks().some(x=>x.includes("引文"))'));
+c('const reordered=JSON.parse(backup());reordered.project.school=Object.fromEntries(Object.entries(reordered.project.school).reverse())');
+assert.ok(c('same(parseBackup(JSON.stringify(reordered)).project,readProject(active))'));
+assert.throws(()=>c('reordered.project.school.words="0";parseBackup(JSON.stringify(reordered))'));
+assert.throws(()=>c('delete reordered.project.school.words;parseBackup(JSON.stringify(reordered))'));
+const legacyStore=new Map(),m=browser(legacyStore);
+m(`const v3=JSON.parse(backup());v3.version=3;delete v3.project.extraAudit;delete v3.project.preferences;
+ v3.project.school.words=0;
+ const entry={note:"Repeated",where:"",action:"",done:false,due:""};
+ v3.project.feedback=[entry,entry];
+ localStorage.setItem(prefix+active,JSON.stringify(v3.project));
+ localStorage.setItem(prefix+active+".practice",JSON.stringify([{day:"",prompt:"Why?",score:3,next:""}]))`);
+assert.ok(m('const migrated=parseBackup(JSON.stringify(v3)).project;migrated.school.words===null&&new Set(migrated.feedback.map(r=>r.id)).size===2'));
+const newer=browser(legacyStore);
+assert.ok(newer('state.feedback.shift();state.practice[0].score=5;state.school.words=0;save();state.feedback.length===1'));
+assert.ok(browser(legacyStore)('state.school.words===0&&state.practice[0].score===5&&state.feedback[0].id==="legacy-1"&&!repaired'));
+assert.ok(m('state.kind=2;!studyText().includes("回测")&&studyText().includes("反例")'));
+assert.ok(m('state.extraAudit=true;studyText().includes("回测")'));
+assert.ok(m('state.school.words=8000;risks().some(x=>x.includes("待统计"))&&!risks().some(x=>x.includes("8000"))'));
+assert.ok(m('state.school.actual=0;risks().some(x=>x.includes("8000"))'));
+assert.ok(m('state.date=localDay();risks().some(x=>x.includes("今日到期"))&&risks().some(x=>x.includes("未来 7 天"))'));
 console.log('Passed 540 routes, method checks, roadmap, roles, 3 clients, ZIP, conflicts, migration, multi-tab changes, backup and project isolation.');

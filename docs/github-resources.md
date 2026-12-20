@@ -2,11 +2,11 @@
 
 [返回首页](../README.md) · [使用中文角色](agents.md) · [查看本地技能](../skills/undergrad-thesis/SKILL.md) · [下载项目 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/archive/refs/heads/main.zip)
 
-**62 个技能，按 10 类任务选择。** [打开在线选择器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/)，按关键词、分类和来源筛选，收藏后可以比较并导出清单。无需登录。也可以解压项目 ZIP，双击根目录的 `skills.html` 离线筛选。打开上游链接需要联网。
+**80 个技能，按 10 类任务选择。** [打开在线选择器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/)，按关键词、分类和来源筛选，收藏后可以比较并导出清单。无需登录。也可以解压项目 ZIP，双击根目录的 `skills.html` 离线筛选。打开上游链接需要联网。
 
-[选题与开题 6](#选题与开题) · [检索与引用 7](#检索与引用) · [专业与方法 7](#专业与方法) · [数据与统计 7](#数据与统计) · [量化与预测 5](#量化与预测)
+[选题与开题 6](#选题与开题) · [检索与引用 10](#检索与引用) · [专业与方法 12](#专业与方法) · [数据与统计 15](#数据与统计) · [量化与预测 5](#量化与预测)
 
-[章节与修订 6](#章节与修订) · [图表与插图 6](#图表与插图) · [审阅与核查 5](#审阅与核查) · [排版与交付 8](#排版与交付) · [答辩与展示 5](#答辩与展示)
+[章节与修订 6](#章节与修订) · [图表与插图 7](#图表与插图) · [审阅与核查 5](#审阅与核查) · [排版与交付 9](#排版与交付) · [答辩与展示 5](#答辩与展示)
 
 ## 第一项技能怎么选
 
@@ -42,6 +42,9 @@
 | 11 核查论断依据 | [academic-citation](https://github.com/joshua-zyy/academic-paper-writer/blob/6fceefd7fd9e62db530499dad4c7ca732e0c60c1/skills/academic-citation/SKILL.md) · joshua-zyy | 计算机论文逐条对照正文与引用，区分已核、待核 |
 | 12 查本地文献库 | [bib-search-citation](https://github.com/bahayonghang/academic-writing-skills/blob/3f908f9866b9d086909494c3acdb46fd61a66054/academic-writing-skills/bib-search-citation/SKILL.md) · bahayonghang † | 从 Zotero 导出的 BibTeX 文件中检索并核对引用键 |
 | 13 整理实证证据 | [thesis-evidence-workflow](https://github.com/carrot-wangqian/chinese-thesis-writing-skills/blob/0647bcb4f8d5d761d5a18942feba843f2413fc52/skills/thesis-evidence-workflow/SKILL.md) · carrot-wangqian | 把原始数据表、分析、图表和正文判断对应起来 |
+| 63 整理 Zotero 文献库 | [pyzotero](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/pyzotero/SKILL.md) · K-Dense-AI | 用 Pyzotero 查询条目和标签，写入前先备份文献库 |
+| 64 追踪论文与预印本 | [paper-lookup](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/paper-lookup/SKILL.md) · K-Dense-AI | 跨库核查预印本、正式发表版本和开放获取信息，保留检索来源 |
+| 65 从扫描件定位原文 | [liteparse](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/liteparse/SKILL.md) · K-Dense-AI | 用 LiteParse 做 OCR 并保留页内位置，逐页核对识别结果 |
 
 ## 专业与方法
 
@@ -54,6 +57,11 @@
 | 18 归纳访谈主题 | [research-synthesis](https://github.com/anthropics/knowledge-work-plugins/blob/cda82fc853026cda5cfac488ea6d931cf5c89859/design/skills/research-synthesis/SKILL.md) · anthropics | 从匿名访谈和问卷反馈中归纳主题，保留反例和原话位置 |
 | 19 计算机实验记录 | [academic-experiments](https://github.com/joshua-zyy/academic-paper-writer/blob/6fceefd7fd9e62db530499dad4c7ca732e0c60c1/skills/academic-experiments/SKILL.md) · joshua-zyy | 区分已运行、已有结果与拟开展的实验，追踪证据来源 |
 | 20 评价研究设计 | [scientific-critical-thinking](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/scientific-critical-thinking/SKILL.md) · K-Dense-AI | 检查抽样偏差、混杂因素和结论外推范围 |
+| 66 安排对照与随机分组 | [experimental-design](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/experimental-design/SKILL.md) · K-Dense-AI | 采集前比较对照、随机化和区组设计，写明分组依据 |
+| 67 核对单位与测量误差 | [uncertainty-and-units](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/uncertainty-and-units/SKILL.md) · K-Dense-AI | 检查量纲和单位换算，记录测量不确定度如何传到最终结果 |
+| 68 追踪数据版本 | [datalad](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/datalad/SKILL.md) · K-Dense-AI | 用 DataLad 记录分析输入、处理命令与结果版本，先确认数据权限 |
+| 77 模拟排队与资源分配 | [simpy](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/simpy/SKILL.md) · K-Dense-AI | 用 SimPy 建立离散事件模型，记录到达规则、预热期和独立重复 |
+| 78 比较多目标方案 | [pymoo](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/pymoo/SKILL.md) · K-Dense-AI | 用 pymoo 说明目标与约束，展示帕累托方案及其取舍 |
 
 ## 数据与统计
 
@@ -66,6 +74,14 @@
 | 25 编写 SQL | [sql-queries](https://github.com/anthropics/knowledge-work-plugins/blob/cda82fc853026cda5cfac488ea6d931cf5c89859/data/skills/sql-queries/SKILL.md) · anthropics | 理清表连接、分组和去重规则，再用样例核对人数 |
 | 26 Excel 表格 | [xlsx](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/xlsx/SKILL.md) · anthropics | 检查 xlsx 工作簿的公式、数据清洗和汇总结果 |
 | 27 地理空间分析 | [geopandas](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/geopandas/SKILL.md) · K-Dense-AI | 用 GeoPandas 核对地图坐标系、空间连接和区域统计 |
+| 69 整理大型表格 | [polars](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/polars/SKILL.md) · K-Dense-AI | 用 Polars 分批筛选、连接和汇总表格，复核合并前后行数 |
+| 70 回归模型诊断 | [statsmodels](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/statsmodels/SKILL.md) · K-Dense-AI | 用 statsmodels 复核回归系数、残差、区间及模型假设 |
+| 71 建立预测基线 | [scikit-learn](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/scikit-learn/SKILL.md) · K-Dense-AI | 用 scikit-learn 建立预处理管道和基线，保留独立测试集 |
+| 72 解释模型预测 | [shap](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/shap/SKILL.md) · K-Dense-AI | 用 SHAP 比较局部和整体特征贡献，避免将贡献解读为因果效应 |
+| 73 分析关系网络 | [networkx](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/networkx/SKILL.md) · K-Dense-AI | 用 NetworkX 定义节点和边，比较中心性与群体结构 |
+| 74 检查贝叶斯模型 | [pymc](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/pymc/SKILL.md) · K-Dense-AI | 用 PyMC 记录先验、采样诊断和后验预测检验 |
+| 75 复核数值计算 | [matlab](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/matlab/SKILL.md) · K-Dense-AI | 用 MATLAB 或 GNU Octave 检查矩阵运算、数值误差与图表，另核软件许可 |
+| 76 核对符号推导 | [sympy](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/sympy/SKILL.md) · K-Dense-AI | 用 SymPy 检查代数等式、导数和假设条件，保留关键推导步骤 |
 
 ## 量化与预测
 
@@ -98,6 +114,7 @@
 | 42 统计图 | [seaborn](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/seaborn/SKILL.md) · K-Dense-AI | 用 Python Seaborn 对比分类分布、组间关系和趋势 |
 | 43 流程图与时间线 | [markdown-mermaid-writing](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/markdown-mermaid-writing/SKILL.md) · K-Dense-AI | 用 Mermaid 绘制研究路线、系统流程或甘特图 |
 | 44 科学示意图 | [scientific-schematics](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/scientific-schematics/SKILL.md) · K-Dense-AI | 用外部图像模型生成概念草图，可能收费，需逐项核实内容 |
+| 80 设计答辩信息图 | [infographics](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/infographics/SKILL.md) · K-Dense-AI | 将已核对的比较结果整理成图解，外部生成服务可能收费，勿上传私密材料 |
 
 ## 审阅与核查
 
@@ -121,6 +138,7 @@
 | 55 ThuThesis 模板 | [thuthesis-authoring](https://github.com/peta-webster/thuthesis-authoring/blob/efed7fe6f29e0a3676d43753ebd65f3d88373687/SKILL.md) · peta-webster | 仅适合采用清华大学 ThuThesis 模板的项目，先确认要求 |
 | 56 编辑 Word | [docx](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/docx/SKILL.md) · anthropics | 读取、编辑已有 docx 或 dotx 模板，先在副本试用 |
 | 57 处理 PDF | [pdf](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/pdf/SKILL.md) · anthropics | 提取可读文本或表格，人工复查跨页内容和识别误差 |
+| 79 文档转 Markdown | [markitdown](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/markitdown/SKILL.md) · K-Dense-AI | 用 MarkItDown 整理获准使用的本地文档，回查公式、表格与页码 |
 
 ## 答辩与展示
 
@@ -148,15 +166,21 @@
 
 ## 来源与许可
 
-### 图表技能的单独声明
+### 技能文件的单独声明
 
-下列三项来自同一个 MIT 仓库。网站、安装命令和技能清单分别标明技能文件声明与仓库许可。具体授权范围请参照对应版本原文，使用依赖库时也需查看库本身的许可。
+下列技能来自同一个 MIT 仓库。网站、安装命令和技能清单分别标明技能文件声明与仓库许可。具体授权范围请参照对应版本原文，使用依赖库时也需查看库本身的许可。
 
 | 编号 | 技能 | 固定版本 SKILL.md 中的声明 |
 | --- | --- | --- |
 | 41 | Matplotlib | [Matplotlib 许可目录](https://github.com/matplotlib/matplotlib/tree/main/LICENSE) |
 | 42 | Seaborn | BSD-3-Clause |
 | 43 | Markdown Mermaid Writing | Apache-2.0 |
+| 65、74、78 | LiteParse、PyMC、pymoo | Apache-2.0 |
+| 69 | Polars | [Polars 许可文件](https://github.com/pola-rs/polars/blob/main/LICENSE) |
+| 70、71、73 | statsmodels、scikit-learn、NetworkX | BSD-3-Clause |
+| 76 | SymPy | [SymPy 许可文件](https://github.com/sympy/sympy/blob/master/LICENSE) |
+
+新增 63–80 号技能于 2026 年 12 月 20 日核对。80 号未单列技能许可，展示仓库许可。检索接口、生成服务、MATLAB 等可能另需账号、费用或授权。请先用公开材料试验。
 
 每周检查比对 SKILL.md 的许可字段，以及该文件所在目录到仓库根目录的 LICENSE、LICENCE、COPYING、NOTICE 等文件。变化提示用于提醒人工核对。依赖、链接指向的外部许可正文和法律适用范围仍需分开确认。
 

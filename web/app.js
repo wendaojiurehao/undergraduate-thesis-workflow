@@ -1,7 +1,7 @@
 
 'use strict';
 const repo='https://github.com/wendaojiurehao/undergraduate-thesis-workflow';
-const releaseVersion='v1.2.0';
+const releaseVersion='v1.3.0';
 const routes={
  home:['工作台','Overview'],flow:['论文流程','Roadmap'],recommend:['技能推荐','Recommendations'],
  skills:['技能库','Skills'],favorites:['我的收藏','Favorites'],roles:['角色中心','Agents'],team:['团队生成器','Team builder'],
@@ -87,7 +87,7 @@ const pict=(name)=>{
 };
 const logo=`<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#194c40"/><path d="M6 14l14 6 14-6-14-6z" fill="#f0d8a4"/><path d="M8 17v10l11 5V22zm24 0v10l-11 5V22z" fill="#fffaf0"/><path d="M20 12l14 5v7" fill="none" stroke="#e0bc77" stroke-width="1.3"/></svg>`;
 const quickNames=[
- ['浏览 62 个论文技能','Browse 62 skills'],['搭配 19 个辅助角色','Combine 19 roles'],['复制分阶段提示词','Copy a writing prompt'],
+ ['浏览 80 个论文技能','Browse 80 skills'],['搭配 19 个辅助角色','Combine 19 roles'],['复制分阶段提示词','Copy a writing prompt'],
  ['避开常见研究误区','Avoid common pitfalls'],['计时演练与答辩提纲','Rehearse your talk'],['查看上游版本变化','Check source updates']
 ];
 function offlineDownloads(){
@@ -188,7 +188,7 @@ function results(){
  styleStars();
 }
 function recommend(){
- return methodHelper()+panel(t('根据三个条件匹配','Match by three criteria'),choices()+intro()+`<p>${t('按阶段、论文类型和专业匹配，标签显示推荐理由。','Tags show why each match appears.')}</p>`+button('suggestTeam',t('用推荐角色组队','Build suggested team'),'','primary'))+grid(suggested().map(([s,r])=>card(s,r)))
+ return methodHelper()+panel(t('根据三个条件匹配','Match by three criteria'),choices()+intro()+skillPreferences()+`<p>${t('按阶段、论文类型和专业匹配，标签显示推荐理由。','Tags show why each match appears.')}</p>`+button('suggestTeam',t('用推荐角色组队','Build suggested team'),'','primary'))+grid(suggested().map(([s,r])=>card(s,r)))
 }
 const routeKey=()=>[state.major,state.kind,state.stage,Number(isBacktest())].join('/');
 function teamNeedsReview(){
@@ -243,7 +243,7 @@ function planText(){
  return ['# '+projectName(state)+' · '+t('进度','Plan'),state.date,...milestones().map((v,i)=>`- [${state.done.includes(i)?'x':' '}] ${v}`)].join('\n')
 }
 function tracker(){
- return studyLink()+panel(left(),`<a class="plan-project" href="#project">${pict('project')}<span>${esc(projectName(state))}</span>${pict('north')}</a>`+progress()+`<div class="fields"><label>${t('答辩日期','Defense date')}<input id="date" type="date" min="1000-01-01" max="9998-12-31" value="${esc(state.date)}"></label>${button('exportPlan',t('导出计划','Export plan'))}</div>`)+panel(t('任务清单','Checklist'),undoControl()+milestones().map((x,i)=>`<div class="spread task"><label><input type="checkbox" data-task="${i}" ${state.done.includes(i)?'checked':''}> ${i<10?'<b>'+label(steps[i])+'</b> · ':''}${esc(x)}</label>${i>=10?button('remove',t('移除','Remove'),i).replace('<button','<button aria-label="'+esc(t('移除任务 ','Remove task ')+x)+'"'):''}</div>`).join('')+`<div class="row"><input id="newTask" value="${esc(tabRead(draftKey(active))||'')}" maxlength="160" aria-label="${t('添加自定义任务','Custom task')}" placeholder="${t('添加自定义任务','Custom task')}">${button('add',t('添加','Add'),'','primary')}</div><small id="draftHint" ${tabRead(draftKey(active))?'':'hidden'}>${t('草稿暂存在此标签页，添加后才会写入计划和备份。','Draft saved in this tab only. Add it to include it in plans and backups.')}</small>`)
+ return studyLink()+panel('<span id="daysLeft">'+left()+'</span>',`<a class="plan-project" href="#project">${pict('project')}<span>${esc(projectName(state))}</span>${pict('north')}</a>`+progress()+`<div class="fields"><label>${t('答辩日期','Defense date')}<input id="date" type="date" min="1000-01-01" max="9998-12-31" value="${esc(state.date)}"></label>${button('exportPlan',t('导出计划','Export plan'))}</div>`)+panel(t('任务清单','Checklist'),undoControl()+milestones().map((x,i)=>`<div class="spread task"><label><input type="checkbox" data-task="${i}" ${state.done.includes(i)?'checked':''}> ${i<10?'<b>'+label(steps[i])+'</b> · ':''}${esc(x)}</label>${i>=10?button('remove',t('移除','Remove'),i).replace('<button','<button aria-label="'+esc(t('移除任务 ','Remove task ')+x)+'"'):''}</div>`).join('')+`<div class="row"><input id="newTask" value="${esc(tabRead(draftKey(active))||'')}" maxlength="160" aria-label="${t('添加自定义任务','Custom task')}" placeholder="${t('添加自定义任务','Custom task')}">${button('add',t('添加','Add'),'','primary')}</div><small id="draftHint" ${tabRead(draftKey(active))?'':'hidden'}>${t('草稿暂存在此标签页，添加后才会写入计划和备份。','Draft saved in this tab only. Add it to include it in plans and backups.')}</small>`)
 }
 const listText=rows=>rows.map(s=>`- [${title(s)}](${s.url}) · ${s.repo} · ${licenseText(s)}${s.licenseStatus==='review'?t(' · 许可待复核',' · Review license'):''}`).join('\n');
 function project(){
@@ -276,11 +276,26 @@ function timerText(){
 function tick(){
  if(deadline){
   remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));
-  if(!remaining){deadline=0;notice(t('时间到','Time is up'));if(page()==='defense')render()}
+  if(!remaining){deadline=0;notice(t('时间到','Time is up'));const start=document.querySelector('[data-act="timer"]');if(start)start.textContent=t('开始','Start')}
  }
  if(by('clock'))by('clock').textContent=timerText()
 }
 setInterval(tick,250);
+let lastDay=localDay();
+function refreshDay(){
+ const today=localDay();
+ if(today===lastDay)return;
+ lastDay=today;
+ const badge=document.querySelector('.study-link b'),date=document.querySelector('.date');
+ if(badge)badge.textContent=risks().length+' '+t('项提醒','alerts')+' →';
+ if(date)date.innerHTML=pict('date')+left();
+ if(by('daysLeft'))by('daysLeft').textContent=left();
+ if(by('alerts'))by('alerts').innerHTML=alertBody()
+}
+setInterval(refreshDay,15000);
+window.addEventListener('focus',refreshDay);
+window.addEventListener('pageshow',refreshDay);
+document.addEventListener('visibilitychange',refreshDay);
 function outline(){
  const total=state.minutes*60;
  let elapsed=0;
@@ -450,7 +465,7 @@ function render(){
  shell(k);mobileNav(k);
  by('view').dataset.route=k;
  const checkTeam=['project','team','recommend'].includes(k)?teamReview():'';
- by('view').innerHTML=storageWarning()+checkTeam+pages[k]()+'<div id="modal"></div>';
+ by('view').innerHTML='<div id="storageStatus">'+storageWarning()+'</div>'+checkTeam+pages[k]()+'<div id="modal"></div>';
  by('foot').textContent=t('仅在当前浏览器保存设置和进度。请及时导出，不要填写敏感信息。本站不调用 AI。','Settings and progress stay in this browser. Export regularly. No model calls. Original templates and source material remain in Chinese.');
  if(by('results'))results();
  else styleStars();
@@ -511,7 +526,8 @@ document.addEventListener('click',e=>{
  if(e.target.closest('a')&&document.body.classList.contains('open'))drawer(false);
  const b=e.target.closest('[data-act]');if(!b)return;
  const {act,val:v}=b.dataset,n=Number(v),s=skillById.get(n);
- if(projectAction(act)||studyAction(act,v))return;
+ if(act==='clearPrefs'){state.preferences=[];save();render();return}
+ if(projectAction(act,v)||studyAction(act,v))return;
  if(act==='more')return morePages();
  if(act==='filters'){
   filtersOpen=!filtersOpen;

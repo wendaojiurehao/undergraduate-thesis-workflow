@@ -15,6 +15,19 @@ const extraSkills={
 };
 const isBacktest=()=>state.major===1&&state.kind===1&&state.backtest;
 const researchHint=()=>isBacktest()?t('核对数据可见时点、退市样本、滚动验证与交易成本。','Check availability dates, delistings, walk-forward testing and costs.'):methods[state.kind][2+Number(english)];
+function skillPreferences(){
+ return '<details class="skill-options" '+(state.preferences.length?'open':'')+'><summary>'+t('按数据、方法与工具补充推荐','More by data, method and tool')+' · '+state.preferences.length+'</summary>'+
+ '<div class="row">'+optionsForSkills.map(([k,zh,en])=>'<label class="tick"><input type="checkbox" data-pref="'+k+'" '+(state.preferences.includes(k)?'checked':'')+'>'+t(zh,en)+'</label>').join('')+'</div>'+
+ button('clearPrefs',t('重置偏好','Reset preferences'))+'</details>'
+}
+document.addEventListener('change',e=>{
+ const key=e.target.dataset.pref;
+ if(!key)return;
+ state.preferences=e.target.checked?unique([...state.preferences,key]):state.preferences.filter(k=>k!==key);
+ save();render();
+ document.querySelector('.skill-options').open=true;
+ document.querySelector('[data-pref="'+key+'"]').focus({preventScroll:true})
+});
 function suggested(){
  const {stage,kind,major}=state,m=methods[kind],rows=new Map();
  function add(ids,why){
@@ -26,7 +39,13 @@ function suggested(){
   add(extra,label(majors[major]));
   add(m[0],label(steps[stage]))
  }else add(steps[stage][4],label(steps[stage]));
- if(stage===1&&kind===4)add([4,24],label(kinds[kind]));
+ if([2,6,7].includes(stage))add([11],t('核对引文与论断','Check citation support'));
+ if(stage===5&&[1,4].includes(kind))add([36,44],label(kinds[kind]));
+ if(stage===6)add([48,...([1,3,4].includes(kind)?[37]:[])],label(steps[stage]));
+ for(const [key,zh,en,ids] of optionsForSkills)if(state.preferences.includes(key))add(ids,t(zh,en));
+ if(stage===1&&kind===4)add([4,24,66],label(kinds[kind]));
+ if(stage===3&&kind===4)add([67],label(kinds[kind]));
+ if(stage===2)add([64],label(steps[stage]));
  if(stage===7)add([50,52],label(steps[stage]));
  add(kinds[kind][2],label(kinds[kind]));
  add(majors[major][4],label(majors[major]));

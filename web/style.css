@@ -503,3 +503,16 @@ button:disabled{cursor:not-allowed;opacity:.5}
  .method summary{display:block;line-height:1.6}
 }
 @media(max-width:400px){#entry .fields{grid-template-columns:1fr}}
+
+#storageStatus:empty{display:none}
+.workspace-info,.skill-options{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;overflow-wrap:anywhere}
+.workspace-info summary,.skill-options summary{cursor:pointer;font-weight:650;line-height:1.6;padding:6px 0}
+.skill-options .row{gap:6px 18px;margin:10px 0}
+.skill-options .tick{margin:0}
+.draft-status{font-size:.92rem;overflow-wrap:anywhere;max-height:16dvh;overflow:auto;margin:5px 0}
+.draft-status+button[hidden]{display:none}
+.draft-status+button{align-self:flex-start;margin:4px 0}
+.workspace-info[open]>summary,.skill-options[open]>summary{color:var(--sea)}
+#entry:has(.draft-status){overflow:auto}
+@media(max-height:500px){#entry form{max-height:none}}
+#alerts li{margin-block:8px;overflow-wrap:anywhere}
