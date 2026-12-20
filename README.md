@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/"><strong>打开工作台 ↗</strong></a>　·　<a href="#网站使用教程">图解教程</a>　·　<a href="docs/workflow.md">十步指南</a>　·　<a href="templates/">模板下载</a>　·　<a href="examples/">教学案例</a>　·　<a href="https://github.com/wendaojiurehao/undergraduate-thesis-workflow/archive/refs/heads/main.zip">下载项目 ZIP ↓</a>
+  <a href="https://wendaojiurehao.github.io/undergraduate-thesis-workflow/"><strong>打开工作台 ↗</strong></a>　·　<a href="#网站使用教程">基础教程</a>　·　<a href="#新版功能图解">新版功能图解</a>　·　<a href="docs/workflow.md">十步指南</a>　·　<a href="templates/">模板下载</a>　·　<a href="examples/">教学案例</a>　·　<a href="https://github.com/wendaojiurehao/undergraduate-thesis-workflow/archive/refs/heads/main.zip">下载项目 ZIP ↓</a>
 </p>
 
 ## 网站使用教程
@@ -22,7 +22,7 @@
 
 **v1.2.0 离线工作台**　[下载单文件 HTML](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/download/v1.2.0/Thesis-Desk-v1.2.0.html) 后用支持本地 JavaScript 的浏览器打开，或[下载 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/download/v1.2.0/Thesis-Desk-v1.2.0.zip) 完整解压后打开 `index.html`。两种版本都包含新版手机界面。部分手机的文件预览器不运行脚本，请改用浏览器。浏览上游资料、安装第三方技能仍需联网。
 
-**换设备或离线使用**　在项目生成器中点「备份全部论文」，或对当前论文点「导出 JSON 备份」，在另一台设备点「从 JSON 恢复」并确认。恢复会新增副本。若旧备份中有失效角色或收藏，先核对提示中的跳过清单，再确认恢复。备份含题目、任务、日期、设置、团队和收藏，请私下保管。实际论文文件需另行备份。旧版如在切换后显示空白，请勿覆盖原备份。在原浏览器、原站点打开新版并核对各篇论文。新版接受 v1.1.x 的 JSON，旧版无法导入新版备份。[下载完整离线工作台 ↓](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/latest)
+**换设备或离线使用**　先看[新版功能图解第 10 节](#新版功能图解)，用 JSON 备份迁移论文记录。新版可导入 v1.1.x 备份，旧版无法读取新版备份。旧版切换后如显示空白，请保留原备份，在原浏览器、原站点打开新版核对记录。
 
 电脑上按 `Ctrl + K`（Mac 用 `⌘ + K`）搜索工具、技能或角色。手机竖屏时，点底部「工作台」「技能」「进度」「项目」快速切换，点「更多」查看全部工具。技能库可按「筛选」展开分类和来源。向下浏览长列表后，点左上角箭头返回顶部。较宽的屏幕仍使用侧栏或左上角菜单。**点击下方步骤展开操作说明和截图。**
 
@@ -113,19 +113,111 @@
 
 </details>
 
+## 新版功能图解
+
+**第一次用 v1.2.0**　先到[论文检查](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#study)填写答辩日，看看本周要补哪些材料。手机上点底部「更多」→「论文检查」。下面用两篇虚构论文演示，点标题展开步骤。
+
 <details>
-<summary><strong>06　倒排日期、检查材料、跟踪导师意见与复盘</strong></summary>
+<summary><strong>06　填入院校要求，倒排十个阶段的日期</strong></summary>
 
-1. 到[技能推荐](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#recommend)展开「研究方法助手」，按手头材料查看建议，确认后应用论文类型。首次导出前可保留默认角色或采用推荐团队。
-2. 打开[论文检查](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#study)，填写答辩日期。工作台从答辩前 16 周排到答辩后 1 周。学校另有截止日时，填写对应节点即可覆盖估算。
-3. 填写最低字数、参考文献数量、格式与提交要求。当前字数、已有文献和待核引文需要自己录入。展开各阶段，按材料与证据勾选验收项。量化研究另有样本、泄漏、验证与费用检查。
-4. 记录导师意见、位置、修改依据、期限和完成情况。答辩演练后，给自己打 1–5 分并记下改进方向。用「导出检查记录」保存 Markdown，完整项目 ZIP 中也有 `STUDY.md`。
+1. 在[论文检查](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#study)点「设置院校要求与日期」，按学院通知填写最低字数、最低文献数、格式和提交方式。当前字数、已有文献数、待核引文数都要自己填写，工作台不会读取原稿。
+2. 滚到「节点日期」，填入答辩日。学校已公布的日期可以逐项指定，其余留空。点「保存」后，工作台从答辩前 16 周排到答辩后 1 周。
+3. 例如答辩定在 **2027 年 6 月 10 日**，送审和归档留空，就会得到 **6 月 3 日送审、6 月 17 日归档** 的建议日期。学校另有通知时，点「编辑要求」改成实际日期。
 
-![倒排计划、验收、字数提醒和导师意见示例](assets/screenshots/desktop/study.png)
+<p align="center">
+  <img src="assets/screenshots/desktop/requirements.png" width="49%" alt="电脑端院校要求表单，最低字数 8000、当前 7200，指定开题和答辩日期">
+  <img src="assets/screenshots/mobile/study.png" width="41%" alt="手机端保存后显示字数、文献数量提醒和倒排日期">
+</p>
 
-<img src="assets/screenshots/mobile/study.png" width="300" alt="手机端论文检查与风险提醒">
+**读懂提醒**　示例中还差 800 字、3 篇参考文献。补齐后要更新当前数字。每个阶段的 `1/2` 表示两项验收中已勾选一项。展开「03 · 文献」，确认有检索记录和文献矩阵后，再核对关键主张能否追溯到原文页码。验收与[进度管理](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#plan)里的任务完成状态分开记录。
 
-删除自定义任务前有确认提示。本次打开页面期间，可撤销该论文最近一次任务移除。新建时勾选「任务、阶段验收与答辩日期」会复制阶段、任务、完成状态、阶段验收和答辩日。院校要求、导师意见和复盘仍单独管理。
+![十个阶段的日期和验收状态，右侧显示待核材料、院校要求和导师意见](assets/screenshots/desktop/study.png)
+
+</details>
+
+<details>
+<summary><strong>07　记录导师意见，跟踪修改，撤销误删任务</strong></summary>
+
+1. 在[论文检查](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#study)找到「导师意见」→「记录意见」。把“第二章要加强”拆成能核对的行动，例如补充需求分析的文献依据，并对比三种方案。
+2. 填好章节、修改内容与依据、截止日期，点「保存」。到期后仍未完成的意见会出现在「论文提醒」中。
+3. 修改后点这条意见下的「编辑」，补记页码和证据位置，勾选「已完成」再保存。
+
+![导师意见表单，按第二章、三种方案和截止日期记录本次修改](assets/screenshots/desktop/feedback.png)
+
+**误删了任务怎么办？**　在[进度管理](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#plan)移除自定义任务时会先要求确认。确认后仍可点任务清单上方的「撤销移除」，恢复任务和原勾选状态。每篇论文只保留最近一次移除，请在刷新或关闭页面前撤销。
+
+![手机端任务清单中的撤销移除按钮](assets/screenshots/mobile/undo.png)
+
+</details>
+
+<details>
+<summary><strong>08　从数据选择研究方法，核对团队与量化研究清单</strong></summary>
+
+以[下一交易日方向预测](examples/quant.md)为例。在[技能推荐](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#recommend)选「金融经济」和「研究」阶段，展开「研究方法助手」。手里有历史行情，选「问卷量表或观测数据」，读完建议后点「采用此论文类型」，页面会切换到「量化实证」。
+
+![研究方法助手根据观测数据建议量化实证，提示先定义变量与样本](assets/screenshots/desktop/method.png)
+
+**核对角色**　如果出现「按当前路线核对团队」，先看新增和移出的成员。想让统计分析师和数据与图表复核员加入，就点「更新为推荐团队」。想沿用已定分工，点「保留当前团队」。处理完提示再到[团队生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#team)下载配置。
+
+![量化路线的团队差异，显示建议加入的角色、移出成员和交接顺序](assets/screenshots/desktop/team-review.png)
+
+**核对证据**　进入[论文检查](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#study)的「量化研究自查」，只勾选已有证据支持的适用项。例如要确认“预测变量在决策时已可得”，先对照原始数据发布时间和信号生成时间。若还要做交易回测，在推荐页勾选「包含量化策略回测」，再检查停牌、成交时点、佣金与滑点。
+
+![量化研究自查的六项检查，示例已完成样本、可得时间和样本划分三项](assets/screenshots/desktop/quant-review.png)
+
+</details>
+
+<details>
+<summary><strong>09　给答辩演练打分，保存下一次要补的证据</strong></summary>
+
+在[答辩准备](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#defense)选一道问题，计时回答后，到「答辩评分与复盘」点「记录本次演练」。可以改写问题，按 1–5 分自评，再写一条具体的改进动作。
+
+例如，老师问“如何证明同一个座位不会被重复预约？”如果目前只能解释设计思路，可先记 **3/5**，下一步补上两人同时提交预约的测试记录。分数由自己填写，仅用于比较多次练习。
+
+<p align="center">
+  <img src="assets/screenshots/mobile/reflection.png" width="45%" alt="手机端填写答辩问题、自评 3 分和下一步要补的测试记录">
+  <img src="assets/screenshots/mobile/review-log.png" width="43%" alt="保存后的答辩复盘记录，可编辑或删除">
+</p>
+
+保存后，在「答辩准备」和「论文检查」都能看到这条记录。下次练习点「记录本次演练」新增一条，保留前一次回答的评分。点「导出检查记录」可把复盘与导师意见一起保存为 Markdown。
+
+</details>
+
+<details>
+<summary><strong>10　复制论文进度，备份全部论文，换设备恢复</strong></summary>
+
+**从旧进度开始修改稿**　在[项目生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project)选中原论文，点「新建论文」。勾选「任务、阶段验收与答辩日期」会一起复制当前阶段、任务和完成状态。团队和收藏可以分别勾选。院校要求、导师意见和复盘需要在新论文中单独管理。
+
+![新建修改稿时复制任务与团队，保留独立的技能收藏](assets/screenshots/desktop/copy-options.png)
+
+**换电脑或迁移到离线版**
+
+1. 先把草稿任务点「添加」，保存正在填写的表单。要迁移单篇，先核对题目，再点「导出 JSON 备份」。要迁移所有论文，点「备份全部论文」。
+2. 在目标浏览器打开工作台，进入「项目生成器」→「从 JSON 恢复」，选中备份。确认前逐篇核对题目、任务、角色和收藏数量。若有失效项，先看清将跳过哪些内容。
+3. 确认后用「切换论文」逐篇检查。已有论文会保留，同名记录会加上「副本 1」等标记。下图演示在同一浏览器恢复两篇论文后的结果。
+
+![我的论文面板，展示单篇备份、全部备份、从 JSON 恢复和重名副本](assets/screenshots/desktop/backup-restore.png)
+
+| 要做的事 | 使用的文件 |
+| --- | --- |
+| 恢复工作台里的记录 | `thesis-backup-*.json` |
+| 阅读或打印检查与复盘记录 | `study-records.md`，或项目 ZIP 中的 `STUDY.md` |
+| 带走模板、计划、技能清单与团队配置 | `thesis-project.zip` |
+
+JSON 不包含你的 Word 原稿、数据集和附件，请另行备份。文件名可能带论文题目，备份请私下保管。
+
+</details>
+
+<details>
+<summary><strong>11　跨语言找角色，查看技能的版本与许可变化</strong></summary>
+
+点顶部放大镜或按 `Ctrl + K`（Mac 用 `⌘ + K`）。即使界面切成英文，也能输入中文角色名。搜索「统计分析师」并点 `Statistician`，即可定位到[角色中心](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#roles)的对应卡片。
+
+![在英文界面用中文搜索统计分析师，命中 Statistician](assets/screenshots/desktop/role-search.png)
+
+在网页版打开[更新与社区](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#community)，先看「技能核查汇总」，再到下方找对应编号的卡片。定义更新时可比较原文与新版本。路径、名称或许可变化时，先回到来源仓库核实。「未能核查」表示本次没有取得结果。离线版需要联网打开核查链接才能查看最新情况。
+
+![技能核查汇总示例，分别列出定义更新、路径或名称变化、许可变化和未能核查的数量](assets/screenshots/desktop/skill-updates.png)
 
 </details>
 
