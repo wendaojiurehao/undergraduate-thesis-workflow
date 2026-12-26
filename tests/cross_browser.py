@@ -34,6 +34,21 @@ def check(driver, url):
         assert driver.execute_script("return JSON.parse(backup()).project.topic") == title
     driver.refresh()
     assert element("#topic").get_attribute("value") == "Second"
+    # Inspect blobs without invoking the operating system's download dialog.
+    driver.execute_script("""
+        window.wordDownloads = [];
+        window.originalDownload = download;
+        download = (name, blob) => wordDownloads.push([name, blob.type, blob.size]);
+    """)
+    try:
+        for kind in ("plan", "proposal", "feedback", "defense"):
+            element(f'[data-act="wordExport"][data-val="{kind}"]').click()
+            name, mime, size = driver.execute_script("return window.wordDownloads.pop()")
+            assert name == f"thesis-{kind}.docx"
+            assert mime == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            assert size > 0
+    finally:
+        driver.execute_script("download = window.originalDownload")
     driver.get(url + "#study")
     element('.phase[open] input').click()
     assert driver.execute_script("return JSON.parse(backup()).project.gates.length") == 1

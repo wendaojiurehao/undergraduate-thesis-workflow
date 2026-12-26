@@ -280,10 +280,15 @@ function tracker(){
  gantt()+panel(t('任务清单','Checklist'),undoControl()+milestones().map((x,i)=>`<div class="spread task"><label><input type="checkbox" data-task="${i}" ${state.done.includes(i)?'checked':''}> ${i<10?'<b>'+label(steps[i])+'</b> · ':''}${esc(x)}</label>${i>=10?button('remove',t('移除','Remove'),i).replace('<button','<button aria-label="'+esc(t('移除任务 ','Remove task ')+x)+'"'):''}</div>`).join('')+`<div class="row"><input id="newTask" value="${esc(tabRead(draftKey(active))||'')}" maxlength="160" aria-label="${t('添加自定义任务','Custom task')}" placeholder="${t('添加自定义任务','Custom task')}">${button('add',t('添加','Add'),'','primary')}</div><small id="draftHint" ${tabRead(draftKey(active))?'':'hidden'}>${t('草稿暂存在此标签页，添加后才会写入计划和备份。','Draft saved in this tab only. Add it to include it in plans and backups.')}</small>`)
 }
 const listText=rows=>rows.map(s=>`- [${title(s)}](${s.url}) · ${s.repo} · ${licenseText(s)}${s.licenseStatus==='review'?t(' · 许可待复核',' · Review license'):''}`).join('\n');
+function wordExportPanel(){
+ return panel(t('导出 Word 文档','Word export'),`<p>${t('按当前论文生成可编辑的 Word 文档（.docx）：进度计划、开题准备页、导师意见和答辩提纲。','Generate editable Word documents (.docx) from the current thesis: plan, proposal prep sheet, supervisor feedback and defense outline.')}</p>
+ <div class="row">${button('wordExport',t('下载进度计划','Download plan'),'plan','primary')}${button('wordExport',t('下载开题准备页','Download proposal prep'),'proposal')}${button('wordExport',t('下载导师意见','Download feedback'),'feedback')}${button('wordExport',t('下载答辩提纲','Download defense outline'),'defense')}</div>
+ <p>${t('文件仅在本机生成，不含其他论文、未提交草稿或原始材料；英文界面的开题准备页保留中文原题。请核对后私下保存。','Files are generated on this device only and exclude other theses, unsubmitted drafts and source material; the English-view proposal sheet keeps the original Chinese questions. Check and keep them private.')}</p>`)
+}
 function project(){
  return projectManager()+panel(t('生成我的论文目录','Build a project folder'),field('topic',t('当前论文题目（改名会保留记录）','Title (renaming keeps records)'))+choices()+'<div class="fields">'+client()+configLanguage()+'</div>'+intro()+`<p>${t(Object.keys(DB.templates).length+' 份中文模板、计划、检查与复盘记录、专业建议、技能清单及团队配置。解压到空目录，避免覆盖原稿。','Includes '+Object.keys(DB.templates).length+' Chinese templates, plan, review notes, recommendations, favorites and selected team configuration. Extract into an empty folder.')}</p>
  <p>${t('本次导出','Export preview')} · ${state.done.length} / ${milestones().length} ${t('任务已完成','tasks done')} · ${fav.size} ${t('项收藏','favorites')} · ${state.team.length} ${t('个角色','roles')}</p>
- <p>${state.team.map(id=>roleName(id)).join(' · ')||t('尚未选角色','No roles')}</p><div class="row">${button('projectZip',t('生成并下载 ZIP','Download project ZIP'),'','primary')}${go('team')}</div>`)+panel(t('单独下载中文模板','Individual Chinese templates'),`<div class="row">${Object.keys(DB.templates).map(x=>button('template',x.slice(0,-3)+' ↓',x.slice(0,-3))).join('')}</div>`)
+ <p>${state.team.map(id=>roleName(id)).join(' · ')||t('尚未选角色','No roles')}</p><div class="row">${button('projectZip',t('生成并下载 ZIP','Download project ZIP'),'','primary')}${go('team')}</div>`)+wordExportPanel()+panel(t('单独下载中文模板','Individual Chinese templates'),`<div class="row">${Object.keys(DB.templates).map(x=>button('template',x.slice(0,-3)+' ↓',x.slice(0,-3))).join('')}</div>`)
 }
 function projectFiles(){
  const files=state.team.length?teamFiles():{};
@@ -591,6 +596,21 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const {act,val:v}=b.dataset,n=Number(v),s=skillById.get(n);
  const focused=document.activeElement;
+ if(act==='wordExport'){
+  if(!['plan','proposal','feedback','defense'].includes(v))return;
+  try{
+   const blocks=wordBlocks(v);
+   if(!Array.isArray(blocks)||!blocks.length)throw Error('empty');
+   const file=wordDocument(blocks);
+   if(!(file instanceof Blob)||!file.size)throw Error('empty');
+   download('thesis-'+v+'.docx',file);
+  }catch(error){
+   notice(error?.code==='word-proposal-template'?
+    t('开题模板格式已变化，未生成文件；请核对《开题提纲》模板。','Proposal template format changed; no file was created. Check the 开题提纲 template.'):
+    t('导出失败，未生成文件，请重试。','Export failed; no file was created. Try again.'));
+  }
+  return
+ }
  if(act==='toTasks'){
   const task=document.querySelector('[data-task]:not(:checked)')||document.querySelector('[data-task]');
   task.scrollIntoView({block:'center'});task.focus({preventScroll:true});return

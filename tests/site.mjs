@@ -3,7 +3,7 @@ import {spawnSync} from 'node:child_process';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
-const src = ['data','content','zip','study','workspace','guidance','app'].map(f=>fs.readFileSync('site/'+f+'.js','utf8')).join('\n');
+const src = ['data','content','zip','docx','study','workspace','guidance','word-content','app'].map(f=>fs.readFileSync('site/'+f+'.js','utf8')).join('\n');
 function browser(store=new Map()){
  const ctx=vm.createContext({
   Blob, TextEncoder, crypto, structuredClone, setInterval:()=>{}, document:{addEventListener(){}},
@@ -247,4 +247,215 @@ assert.ok(batch(`for(let i=0;i<20;i++){
  localStorage.key=i=>{if(i===0)scans++;return getKey(i)};
  const restored=parseBatch(backup(true));
  restored.length===21&&restored.some(r=>r.project.topic==="Title 19")&&scans===1`));
-console.log('Passed snapshot rotation, date bounds, damaged records, 540 routes, method checks, roadmap, roles, 3 clients, ZIP, conflicts, migration, multi-tab changes, backup and project isolation.');
+// Word exports: validate actual DOCX Blobs, OOXML parts/XML and content isolation.
+const docxMime='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const wordKinds=['plan','proposal','feedback','defense'];
+function inspectDocx(cases){
+ const payload={cases:cases.map(({name,bytes,forbid=[]})=>({name,docx:Buffer.from(bytes).toString('base64'),forbid}))};
+ const check=spawnSync(process.argv[2]||'python',['tests/word_export.py'],{
+  input:JSON.stringify(payload),encoding:'utf8',maxBuffer:16*1024*1024
+ });
+ if(check.error)throw check.error;
+ assert.equal(check.status,0,check.stderr);
+ const parsed=JSON.parse(check.stdout);
+ assert.ok(parsed&&Array.isArray(parsed.results));
+ assert.equal(parsed.results.length,cases.length);
+ return new Map(parsed.results.map(row=>[row.name,row]));
+}
+async function docxBytes(run,expression){
+ const blob=run(expression);
+ assert.ok(blob instanceof Blob,'DOCX export must return a Blob');
+ assert.equal(blob.type,docxMime);
+ assert.ok(blob.size>0,'DOCX Blob must not be empty');
+ return new Uint8Array(await blob.arrayBuffer());
+}
+async function exportAll(run,prefix,forbid=[]){
+ const cases=[];
+ for(const kind of wordKinds){
+  cases.push({name:prefix+'-'+kind,bytes:await docxBytes(run,`wordDocument(wordBlocks(${JSON.stringify(kind)}))`),forbid});
+ }
+ return inspectDocx(cases);
+}
+function assertBlockTypes(run){
+ for(const kind of wordKinds){
+  const blocks=run(`wordBlocks(${JSON.stringify(kind)})`);
+  assert.ok(Array.isArray(blocks)&&blocks.length>0,kind+' should return blocks');
+  for(const block of blocks){
+   assert.ok(block&&typeof block==='object',kind+' block must be an object');
+   assert.ok(['title','heading','text'].includes(block.type),kind+' has invalid block type: '+block.type);
+   assert.equal(typeof block.text,'string',kind+' block text must be a string');
+  }
+ }
+}
+function proposalNumbers(text){
+ return text.replace(/\r/g,'').split('\n').map(line=>line.trim()).filter(Boolean).flatMap(line=>{
+  const match=line.match(/^(?:[（(]([1-8])[)）]|([1-8])[.、)）．])\s*\S/);
+  return match?[match[1]||match[2]]:[];
+ });
+}
+function assertEightQuestions(report,label){
+ assert.deepEqual(proposalNumbers(report.text),['1','2','3','4','5','6','7','8'],label+' should contain 8 numbered proposal questions');
+ assert.ok(report.paragraphs.filter(p=>p.text.trim()).length>=8,label+' proposal questions must be rendered');
+}
+function assertEnglishProposal(report,label){
+ assertEightQuestions(report,label);
+ const itemLines=report.text.replace(/\r/g,'').split('\n').map(line=>line.trim())
+  .filter(line=>/^(?:[（(][1-8][)）]|[1-8][.、)）．])\s*\S/.test(line));
+ assert.equal(itemLines.length,8,label+' must keep 8 numbered proposal headings');
+ assert.ok(itemLines.every(line=>/[A-Za-z]{2,}/.test(line)),label+' proposal headings must be in English');
+}
+function assertCleanText(report,label){
+ assert.ok(report.paragraphs.length>=2,label+' should contain paragraphs');
+ assert.ok(report.paragraphs.filter(p=>p.text.trim()).length>=2,label+' should have body text');
+ assert.ok(!/\bundefined\b|\bNaN\b|\[object Object\]/.test(report.text),label+' contains an unexpanded value');
+}
+const wordZh=browser();
+const zhTopic='中文题目 A&B <系统> "引号"';
+const zhTasks=['TASK-ZH-ONE 整理访谈记录','TASK-ZH-TWO 复算统计表'];
+const zhFeedback=[
+ {id:'fb-zh-1',note:'FEEDBACK-ZH-ONE 补充样本筛选说明',where:'第 3 章 方法',action:'ACTION-ZH-ONE 增加纳入排除表',due:'2028-01-10',done:false},
+ {id:'fb-zh-2',note:'FEEDBACK-ZH-TWO 核对引文页码',where:'参考文献',action:'ACTION-ZH-TWO 逐条回查原文',due:'',done:true}
+];
+wordZh(`english=false;Object.assign(state,{
+ topic:${JSON.stringify(zhTopic)},stage:4,minutes:12,date:'2028-03-07',done:[0],
+ tasks:${JSON.stringify(zhTasks)},taskIds:['task-zh-1','task-zh-2'],feedback:${JSON.stringify(zhFeedback)},
+ school:{...state.school,words:12000,actual:8000,refs:40,cited:12,pending:3,format:'FORMAT-ZH',submit:'SUBMIT-ZH',due:['2027-11-15','','2027-12-20','','','','','','','']}
+});save()`);
+assertBlockTypes(wordZh);
+const zhSnapshot=wordZh('backup()'),zhActive=wordZh('active');
+const zhDocs=await exportAll(wordZh,'zh');
+assert.equal(wordZh('active'),zhActive);
+assert.equal(wordZh('backup()'),zhSnapshot);
+for(const kind of wordKinds){
+ const report=zhDocs.get('zh-'+kind);
+ assert.ok(report.text.includes(zhTopic),'zh '+kind+' must include the current topic');
+ assertCleanText(report,'zh '+kind);
+}
+const zhPlan=zhDocs.get('zh-plan').text;
+for(const task of zhTasks)assert.ok(zhPlan.includes(task),'plan must include task: '+task);
+const zhDates=Array.from(wordZh('schedule()'));
+assert.equal(zhDates.length,10);
+assert.ok(zhDates.every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)));
+for(const date of zhDates)assert.ok(zhPlan.includes(date),'plan must include stage date '+date);
+assert.ok(zhPlan.includes('2027-11-15')&&zhPlan.includes('2027-12-20'));
+assertEightQuestions(zhDocs.get('zh-proposal'),'zh');
+const zhFeedbackText=zhDocs.get('zh-feedback').text;
+for(const marker of ['FEEDBACK-ZH-ONE','FEEDBACK-ZH-TWO','第 3 章 方法','ACTION-ZH-ONE','ACTION-ZH-TWO','2028-01-10']){
+ assert.ok(zhFeedbackText.includes(marker),'feedback document must include '+marker);
+}
+assert.ok(zhFeedbackText.indexOf('FEEDBACK-ZH-ONE')<zhFeedbackText.indexOf('FEEDBACK-ZH-TWO'));
+const zhOutline=Array.from(wordZh('outline()'));
+assert.ok(zhOutline.length>=5);
+for(const line of zhOutline)assert.ok(zhDocs.get('zh-defense').text.includes(line),'defense must include outline line: '+line);
+const wordEn=browser();
+const enTopic='ENGLISH THESIS ALPHA & <TEST>';
+const enTasks=['ENGLISH TASK ALPHA','ENGLISH TASK BETA'];
+const enFeedback=[{id:'en-fb-1',note:'ENGLISH FEEDBACK ALPHA',where:'Chapter 2',action:'ENGLISH ACTION ALPHA',due:'2028-03-01',done:false}];
+wordEn(`english=true;Object.assign(state,{
+ topic:${JSON.stringify(enTopic)},stage:2,minutes:8,date:'2028-04-10',done:[0],
+ tasks:${JSON.stringify(enTasks)},taskIds:['task-en-1','task-en-2'],feedback:${JSON.stringify(enFeedback)},
+ school:{...state.school,format:'FORMAT-EN',submit:'SUBMIT-EN',due:Array(10).fill('')}
+});save()`);
+assertBlockTypes(wordEn);
+const enDocs=await exportAll(wordEn,'en');
+for(const kind of wordKinds){
+ const report=enDocs.get('en-'+kind);
+ assert.ok(report.text.includes(enTopic),'en '+kind+' must include the current topic');
+ assertCleanText(report,'en '+kind);
+ if(kind==='proposal')assertEnglishProposal(report,'en');
+ else assert.ok(!/[\u3400-\u9fff]/.test(report.text),'en '+kind+' must not contain Chinese UI text');
+}
+const enPlan=enDocs.get('en-plan').text;
+for(const task of enTasks)assert.ok(enPlan.includes(task),'English plan must include task: '+task);
+const enDates=Array.from(wordEn('schedule()'));
+assert.equal(enDates.length,10);
+for(const date of enDates)assert.ok(enPlan.includes(date),'English plan must include stage date '+date);
+const enFeedbackText=enDocs.get('en-feedback').text;
+for(const marker of ['ENGLISH FEEDBACK ALPHA','Chapter 2','ENGLISH ACTION ALPHA','2028-03-01']){
+ assert.ok(enFeedbackText.includes(marker),'English feedback document must include '+marker);
+}
+const enOutline=Array.from(wordEn('outline()'));
+assert.ok(enOutline.length>=5);
+for(const line of enOutline)assert.ok(enDocs.get('en-defense').text.includes(line),'English defense must include outline line: '+line);
+const wordEmpty=browser();
+assertBlockTypes(wordEmpty);
+const emptyZh=await exportAll(wordEmpty,'empty-zh');
+for(const kind of wordKinds){
+ const report=emptyZh.get('empty-zh-'+kind);
+ assert.ok(report.text.includes('未命名论文'),'empty zh '+kind+' should show the untitled placeholder');
+ assertCleanText(report,'empty zh '+kind);
+}
+assertEightQuestions(emptyZh.get('empty-zh-proposal'),'empty zh');
+wordEmpty('english=true');
+const emptyEn=await exportAll(wordEmpty,'empty-en');
+for(const kind of wordKinds){
+ const report=emptyEn.get('empty-en-'+kind);
+ assert.ok(report.text.includes('Untitled thesis'),'empty en '+kind+' should show the untitled placeholder');
+ assertCleanText(report,'empty en '+kind);
+ if(kind==='proposal')assertEnglishProposal(report,'empty en');
+ else assert.ok(!/[\u3400-\u9fff]/.test(report.text),'empty en '+kind+' must not contain Chinese UI text');
+}
+const emptyBlocks=await docxBytes(wordEmpty,'wordDocument([])');
+const emptyBlocksReport=inspectDocx([{name:'empty-blocks',bytes:emptyBlocks,forbid:['Untitled thesis','未命名论文']}]).get('empty-blocks');
+assert.ok(Array.isArray(emptyBlocksReport.paragraphs));
+// Two saved projects plus block-only generation must not cross the privacy boundary.
+const wordPrivate=browser();
+const alpha={topic:'PRIVATE-ALPHA-TOPIC',task:'PRIVATE-ALPHA-TASK',note:'PRIVATE-ALPHA-FEEDBACK',where:'PRIVATE-ALPHA-WHERE',
+ action:'PRIVATE-ALPHA-ACTION',format:'PRIVATE-ALPHA-FORMAT',submit:'PRIVATE-ALPHA-SUBMIT',prompt:'PRIVATE-ALPHA-PROMPT',next:'PRIVATE-ALPHA-NEXT',date:'2031-11-23'};
+const beta={topic:'PRIVATE-BETA-TOPIC',task:'PRIVATE-BETA-TASK',note:'PRIVATE-BETA-FEEDBACK',where:'PRIVATE-BETA-WHERE',
+ action:'PRIVATE-BETA-ACTION',format:'PRIVATE-BETA-FORMAT',submit:'PRIVATE-BETA-SUBMIT',date:'2028-06-15'};
+wordPrivate(`Object.assign(state,{
+ topic:${JSON.stringify(alpha.topic)},date:${JSON.stringify(alpha.date)},minutes:8,
+ tasks:[${JSON.stringify(alpha.task)}],taskIds:['priv-alpha-task'],
+ feedback:[{id:'priv-alpha-fb',note:${JSON.stringify(alpha.note)},where:${JSON.stringify(alpha.where)},action:${JSON.stringify(alpha.action)},due:'2031-10-01',done:false}],
+ practice:[{id:'priv-alpha-practice',day:'2031-09-01',prompt:${JSON.stringify(alpha.prompt)},next:${JSON.stringify(alpha.next)},score:4}],
+ school:{...state.school,format:${JSON.stringify(alpha.format)},submit:${JSON.stringify(alpha.submit)},due:Array(10).fill('')}
+});save()`);
+wordPrivate(`newProject(${JSON.stringify(beta.topic)});Object.assign(state,{
+ date:${JSON.stringify(beta.date)},minutes:10,
+ tasks:[${JSON.stringify(beta.task)}],taskIds:['priv-beta-task'],
+ feedback:[{id:'priv-beta-fb',note:${JSON.stringify(beta.note)},where:${JSON.stringify(beta.where)},action:${JSON.stringify(beta.action)},due:'2028-05-01',done:false}],
+ school:{...state.school,format:${JSON.stringify(beta.format)},submit:${JSON.stringify(beta.submit)},due:Array(10).fill('')}
+});save()`);
+const privateForbid=Object.values(alpha);
+const privateDocs=await exportAll(wordPrivate,'private',privateForbid);
+for(const kind of wordKinds){
+ const report=privateDocs.get('private-'+kind);
+ assert.ok(report.text.includes(beta.topic),'private '+kind+' must use the active project topic');
+ for(const value of privateForbid)assert.ok(!report.text.includes(value),'private '+kind+' leaked another project value: '+value);
+}
+assert.ok(privateDocs.get('private-plan').text.includes(beta.task));
+assert.ok(privateDocs.get('private-feedback').text.includes(beta.note));
+for(const line of Array.from(wordPrivate('outline()')))assert.ok(privateDocs.get('private-defense').text.includes(line));
+const generic=inspectDocx([{
+ name:'generic',
+ bytes:await docxBytes(wordPrivate,`wordDocument([{type:'text',text:'GENERIC-ISOLATED-BLOCK'}])`),
+ forbid:[...Object.values(alpha),...Object.values(beta)]
+}]).get('generic');
+assert.ok(generic.text.includes('GENERIC-ISOLATED-BLOCK'));
+// XML escaping and line breaks survive the DOCX round trip.
+const specialBlocks=[
+ {type:'title',text:'标题 A & B <C> "D" \'E\''},
+ {type:'heading',text:'小节 <script>alert(1)</script> & 2 < 3'},
+ {type:'text',text:'第一行\n第二行\n\n第四行 & < >'},
+ {type:'text',text:'Emoji 📚 与中文 \'单引号\' "双引号"'},
+ {type:'text',text:'控制\x00\x01\x07\x08\x0b\x0c\x1f字符\t制表\uD800孤立\uDC00代理\uFFFE\uFFFF与😀尾'},
+ {type:'text',text:''}
+];
+const special=inspectDocx([{
+ name:'special',
+ bytes:await docxBytes(wordPrivate,`wordDocument(${JSON.stringify(specialBlocks)})`),
+ forbid:[...Object.values(alpha),...Object.values(beta)]
+}]).get('special');
+const specialFlat=special.paragraphs.map(p=>p.text).join('\n');
+assert.ok(specialFlat.includes('标题 A & B <C> "D" \'E\''));
+assert.ok(specialFlat.includes('小节 <script>alert(1)</script> & 2 < 3'));
+assert.ok(specialFlat.includes('Emoji 📚 与中文 \'单引号\' "双引号"'));
+assert.ok(specialFlat.includes('第一行\n第二行'),'single newlines in a text block must survive');
+assert.ok(/第二行\n+第四行/.test(specialFlat),'later lines in a text block must stay separated');
+assert.ok(specialFlat.indexOf('第一行')<specialFlat.indexOf('第二行')&&specialFlat.indexOf('第二行')<specialFlat.indexOf('第四行'));
+assert.ok(specialFlat.includes('控制字符\t制表孤立代理与😀尾'),'invalid controls and lone surrogates must be cleaned while tabs survive');
+assert.ok(!/[\x00-\x08\x0b\x0c\x0e-\x1f\uFFFE\uFFFF]/.test(specialFlat));
+assert.ok(!specialFlat.includes('\uD800')&&!specialFlat.includes('\uDC00'));
+assert.ok(special.paragraphs.filter(p=>p.text.trim()).length>=4);
+console.log('Passed snapshot rotation, date bounds, damaged records, 540 routes, method checks, roadmap, roles, 3 clients, ZIP, conflicts, migration, multi-tab changes, backup, project isolation and DOCX word exports.');
