@@ -12,7 +12,7 @@
 
 **管理多篇论文**　进入[项目生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project)，在「我的论文」中切换、新建、重命名或删除论文。编辑题目会保留原有进度。新建论文默认不复制旧记录，可以分别勾选任务与进度、团队配置和技能收藏。
 
-**v1.4.0 离线工作台**　[下载单文件 HTML](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/download/v1.4.0/Thesis-Desk-v1.4.0.html) 后用支持本地 JavaScript 的浏览器打开，或[下载 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/download/v1.4.0/Thesis-Desk-v1.4.0.zip) 完整解压后打开 `index.html`。两种版本都包含新版手机界面。部分手机的文件预览器不运行脚本，请改用浏览器。浏览上游资料、安装第三方技能仍需联网。
+**v1.4.1 离线工作台**　[下载单文件 HTML](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/download/v1.4.1/Thesis-Desk-v1.4.1.html) 后用支持本地 JavaScript 的浏览器打开，或[下载 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/download/v1.4.1/Thesis-Desk-v1.4.1.zip) 完整解压后打开 `index.html`。两种版本都包含新版手机界面。部分手机的文件预览器不运行脚本，请改用浏览器。浏览上游资料、安装第三方技能仍需联网。
 
 **换设备或离线使用**　先看[新版功能图解第 10 节](#新版功能图解)，用 JSON 备份迁移论文记录。新版可导入 v1.1.x、v1.2.0 和 v1.3.0 的 JSON 备份（格式 2–4），新版导出格式 5，旧版无法读取新版备份。v1.2.0 表单把未填数字也记作 0，升级后这类数字按未填写处理。请核对院校要求，确认为零的项目请重新输入 0。
 
@@ -107,7 +107,7 @@
 
 ## 新版功能图解
 
-**第一次用 v1.4.0**　先到[论文检查](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#study)填写答辩日，看看本周要补哪些材料。手机上点底部「更多」→「论文检查」。下面用两篇虚构论文演示，点标题展开步骤。
+**第一次用 v1.4.1**　先到[论文检查](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#study)填写答辩日，看看本周要补哪些材料。手机上点底部「更多」→「论文检查」。下面用两篇虚构论文演示，点标题展开步骤。
 
 <details>
 <summary><strong>06　填入院校要求，倒排十个阶段的日期</strong></summary>
