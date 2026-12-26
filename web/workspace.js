@@ -83,57 +83,83 @@ function migrateLegacy(raw){
  return p
 }
 const checkIds=p=>steps.map((_,i)=>'stage-'+i).concat(p.taskIds.map(id=>'custom-'+id));
-function readProject(id){
+// Group overrides once per operation. Never cache across edits or storage events.
+function readProjects(all=true){
+ const groups=new Map(),ids=[];
+ for(const key of keys()){
+  const [id,part]=key.slice(prefix.length).split('.');
+  if(!itemId.test(id)||(!all&&id!==active))continue;
+  if(part===undefined)ids.push(id);
+  else{
+   if(!groups.has(id))groups.set(id,[]);
+   groups.get(id).push(key)
+  }
+ }
+ return new Map(ids.sort().map(id=>[id,readProject(id,groups.get(id)||[])]))
+}
+function readProject(id,overrides){
  const previous=repaired;
  repaired=false;
- try{return readFields(id)}
+ try{return readFields(id,overrides)}
  finally{
   if(repaired)damaged.add(id);else damaged.delete(id);
   repaired=repaired||previous
  }
 }
-function readFields(id){
+function readFields(id,overrides){
  const key=prefix+id,base=read(key),source=base?.preferences?base:migrateLegacy(base),p=normalize(source);
- if(!source||!same({...p,...source},p))repaired=true;
+ if(!source||!Array.isArray(source.tasks)||!Array.isArray(source.team)||!same({...p,...source},p))repaired=true;
  const tasks=new Map(p.taskIds.map((k,i)=>[k,p.tasks[i]]));
  const initialIds=checkIds(p);
  const checked=new Set(p.done.map(i=>initialIds[i])),saved=new Set(p.favorites);
- for(const k of keys().filter(k=>k.startsWith(key+'.')).sort()){
-  const [part,token]=k.slice(key.length+1).split('.'),v=read(k);
+ for(const k of (overrides??keys().filter(k=>k.startsWith(key+'.'))).sort()){
+  const [part,token,extra]=k.slice(key.length+1).split('.'),v=read(k);
+  if(extra!==undefined||token===''||
+    (token!==undefined&&!collections.includes(part)&&!['task','check','star','version'].includes(part))){
+   repaired=true;continue
+  }
   if(collections.includes(part)){
-   if(!token){
+   if(token===undefined){
     // Read the old whole-array override before applying individual edits.
     const rows=migrateLegacy({[part]:v})[part];
-    p[part]=cleanStudy({[part]:rows})[part];
-    if(!same(rows,p[part]))repaired=true
-   }else{
+    const validRows=cleanStudy({[part]:rows})[part];
+    if(!same(rows,validRows))repaired=true;
+    if(Array.isArray(rows))p[part]=validRows
+   }else if(!itemId.test(token))repaired=true;
+   else{
     const i=p[part].findIndex(r=>r.id===token);
     if(v===false){if(i>=0)p[part].splice(i,1)}
     else if(v?.id===token&&same(v,cleanStudy({[part]:[v]})[part][0])){
      if(i<0)p[part].push(v);else p[part][i]=v
     }else repaired=true
    }
-  }else if(part==='school'){
-   const school=migrateLegacy({school:v}).school;
-   p.school=cleanStudy({school}).school;
-   if(!same(school,p.school))repaired=true
-  }else if(part==='schoolV4'){
-   p.school=cleanStudy({school:v}).school;
-   if(!same(v,p.school))repaired=true
+  }else if(part==='school'||part==='schoolV4'){
+   const school=part==='school'?migrateLegacy({school:v}).school:v;
+   const clean=cleanStudy({school}).school;
+   if(!same(school,clean))repaired=true;
+   else p.school=clean
   }else if(part==='timeline'){
    const school=cleanStudy({school:v?.school}).school;
    if(!validDate(v?.date)||!same(school,v?.school))repaired=true;
    else {p.school=school;p.date=v.date}
-  }else if(part==='task'&&itemId.test(token)){
-   if(v===false)tasks.delete(token);else if(typeof v==='string'&&v.trim())tasks.set(token,v.slice(0,160));
+  }else if(part==='task'){
+   if(!token||!itemId.test(token))repaired=true;
+   else if(v===false)tasks.delete(token);
+   else if(typeof v==='string'&&v.trim()&&v.length<=160)tasks.set(token,v);
    else repaired=true
-  }else if((part==='check'||part==='star')&&typeof v==='boolean'){
+  }else if(part==='check'||part==='star'){
+   const valid=part==='star'?favoriteIds.has(token):
+    /^stage-[0-9]$/.test(token)||(token?.startsWith('custom-')&&itemId.test(token.slice(7)));
+   if(!valid||typeof v!=='boolean'){repaired=true;continue}
    const set=part==='check'?checked:saved;
    if(v)set.add(token);else set.delete(token)
   }else if(scalar.includes(part)){
    const value=normalize({[part]:v})[part];
-   if(!same(v,value))repaired=true;
-   p[part]=value
+   if(!same(v,value)){
+    repaired=true;
+    // Keep valid entries in a partially readable list.
+    if(Array.isArray(v)&&Array.isArray(value))p[part]=value
+   }else p[part]=value
   }
  }
  if(p.extraAudit&&!Array.isArray(base?.modes)&&read(key+'.modes')===null)p.modes=[p.kind+':quant'];
@@ -355,32 +381,31 @@ function deleteCurrent(){
  changeProject(next)
 }
 const singleBackup=project=>JSON.stringify({format:'thesis-desk',version:5,project:normalize(project)});
-function backup(all=false){
- const ids=all?projectIds():[active];
- if(!ids.length||!ids.every(id=>projectIds().includes(id)&&read(prefix+id)))throw Error('missing');
- const rows=ids.map(readProject);
+function backup(all=false,projects=readProjects(all)){
+ if(!projects.size||[...projects.keys()].some(id=>damaged.has(id)))throw Error('missing or damaged');
+ const rows=[...projects.values()];
  return JSON.stringify({format:'thesis-desk',version:5,...(all?{projects:rows}:{project:rows[0]})})
 }
 function exportBackup(all){
  try{
-  const ids=all?projectIds():[active];
-  for(const id of ids)readProject(id);
+  const projects=readProjects(all),ids=[...projects.keys()];
   const bad=ids.filter(id=>damaged.has(id));
   const healthy=ids.filter(id=>!damaged.has(id));
   if(bad.length){
    if(!healthy.length)return notice(t('请在数据健康检查中分开导出原始与可恢复内容。','Use Storage health to recover data.'));
    if(!window.confirm(t('有 '+bad.length+' 篇异常。只备份其余 '+healthy.length+' 篇？异常内容请另行导出。','Skip '+bad.length+' damaged theses and back up '+healthy.length+' healthy ones?')))return;
-   download('thesis-backup-partial-'+Date.now()+'.json',JSON.stringify({format:'thesis-desk',version:5,projects:healthy.map(readProject)}));
+   for(const id of bad)projects.delete(id);
+   download('thesis-backup-partial-'+Date.now()+'.json',backup(true,projects));
    const now=Date.now();
    for(const id of healthy)writable(prefix+id+'.exported',now);
    render();notice(t('已发起部分备份，请另行抢救异常记录。','Partial backup requested. Recover damaged entries separately.'));return
   }
-  const content=backup(all);
+  const content=backup(all,projects);
   const name=all?'all':projectName(state).replace(/[^\p{L}\p{N}_-]/gu,'_').slice(0,32);
   const stamp=new Date().toISOString().replace(/[-:.]/g,'');
   download('thesis-backup-'+name+'-'+(all?'':active.slice(-6)+'-')+stamp+'.json',content);
   const now=Date.now();
-  for(const id of all?projectIds():[active])writable(prefix+id+'.exported',now);
+  for(const id of ids)writable(prefix+id+'.exported',now);
   if(all)writable('thesis.lastBatch',now);
   render()
  }catch{notice(t('无法读取论文，请刷新后核对。','Cannot read project. Reload and check.'))}
@@ -432,14 +457,15 @@ function storageWarning(){
  repaired?panel(t('检测到异常记录','Incompatible records detected'),t('已跳过异常内容，原始数据未修复。请到项目生成器的数据健康检查导出原始记录与可恢复内容。','Invalid values skipped. Use Storage health in Project kit to export original and recoverable data.')):''
 }
 function projectManager(){
- const options=projectIds().map((id,i)=>[id,(i+1)+' · '+projectName(readProject(id))]);
+ const projects=readProjects();
+ const options=[...projects].map(([id,p],i)=>[id,(i+1)+' · '+projectName(p)]);
  return panel(t('我的论文','My theses'),`<div class="fields">
  ${select('projectId',t('切换论文','Switch project'),options,active)}
  ${button('create',t('新建论文','New thesis'),'','primary')}${button('rename',t('重命名','Rename'))}
  ${button('duplicate',t('完整复制为修改稿','Duplicate for revision'))}${button('delete',t('删除','Delete'),'','danger')}</div>
  <div class="row">${button('backup',t('导出 JSON 备份','Export JSON'))}${button('backupAll',t('备份全部论文','Back up all'))}${button('restore',t('从 JSON 恢复','Import JSON'))}
  <input type="file" hidden accept=".json,application/json" id="backupFile"></div>
- <p>${t('可备份当前论文或全部论文，含进度、团队、收藏和复盘记录。文件名可能包含题目，请私下保管。恢复前可预览，确认后另存副本。','Back up one or all projects, including progress, roles, favorites and reviews. Filenames may contain the title. Keep files private. Preview before importing copies.')}</p>${importStatus()}${healthPanel()}${historyPanel()}`)
+  <p>${t('可备份当前论文或全部论文，含进度、团队、收藏和复盘记录。文件名可能包含题目，请私下保管。恢复前可预览，确认后另存副本。','Back up one or all projects, including progress, roles, favorites and reviews. Filenames may contain the title. Keep files private. Preview before importing copies.')}</p>${importStatus()}${healthPanel(projects)}${historyPanel()}`)
 }
 let creationDraft;
 function refreshManager(section){
@@ -559,7 +585,7 @@ window.addEventListener('storage',e=>{
  if(!e.key||e.key.startsWith(prefix))syncProject()
 });
 
-function projectNames(){return new Set(projectIds().map(id=>projectName(readProject(id))))}
+function projectNames(){return new Set([...readProjects().values()].map(projectName))}
 function namedCopy(source,names,revision=false){
  const p=structuredClone(source),base=projectName(p);
  for(let i=1;revision||names.has(projectName(p));i++){
@@ -570,7 +596,10 @@ function namedCopy(source,names,revision=false){
  names.add(projectName(p));
  return p
 }
-function duplicate(source){createProject(namedCopy(source,projectNames(),true))}
+function duplicate(source){
+ if(!createProject(namedCopy(source,projectNames(),true),true))
+  notice(t('修改稿未保存，仍在原论文。请检查存储空间后重试。','Revision not saved. Still on the original thesis. Check storage and retry.'))
+}
 let importRows=[],healthResult=null;
 function restoreRows(rows){
  const names=projectNames();
@@ -596,7 +625,7 @@ function importStatus(){
 function stamp(ms){
  return Number.isFinite(ms)?new Date(ms).toLocaleString(t('zh-CN','en')):t('暂无','None')
 }
-function healthPanel(){
+function healthPanel(projects=readProjects()){
  let size=0,bad=0;
  for(const k of keys()){
   try{
@@ -604,8 +633,7 @@ function healthPanel(){
    if(raw!==null){size+=k.length+raw.length;JSON.parse(raw)}
   }catch{bad++}
  }
- const issues=projectIds().flatMap(id=>{
-  const p=readProject(id);
+ const issues=[...projects].flatMap(([id,p])=>{
   if(!damaged.has(id))return [];
   return ['<div class="record">'+esc(projectName(p))+' · '+esc(id)+'<div class="row">'+
    button('rawData',t('导出原始记录','Export raw data'),id)+button('salvage',t('导出可恢复内容','Export recoverable data'),id)+'</div></div>']

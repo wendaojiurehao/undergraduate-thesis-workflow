@@ -263,7 +263,7 @@ el('export').onclick=()=>{
   const lines=chosen().map(d=>'## '+d.title+'\n\n['+d.name+']('+d.url+') · '+d.repo+' · '+licenseInfo(d)+'\n\n'+d.desc);
   const link=make('a','');
   link.href=URL.createObjectURL(new Blob(['# 我的论文技能清单\n\n'+lines.join('\n\n')+'\n'],{type:'text/markdown;charset=utf-8'}));
-  link.download='论文技能清单.md';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  link.download='论文技能清单.md';link.hidden=true;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 };
 render();
 </script>

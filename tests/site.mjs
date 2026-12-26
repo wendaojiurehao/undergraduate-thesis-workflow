@@ -175,4 +175,34 @@ assert.ok(v5(`for(let i=0;i<5;i++)saveVersion(readProject(active),"manual"+i);
  for(let i=0;i<7;i++){saveVersion(readProject(active),"manual-new"+i);saveVersion(readProject(active),"")}
  versions().length===10&&versions().filter(x=>x.name).length===5&&versions().some(x=>x.name==="manual0"&&x.locked)`));
 assert.ok(v5('parseBackup(singleBackup(versions()[0].project)).project.kind===1'));
+// A failed revision must not switch to a copy that disappears on reload.
+const quota=browser();
+assert.ok(quota(`const original=active;
+ localStorage.setItem=()=>{throw Error("quota")};
+ projectAction("duplicate");
+ active===original&&projectIds().length===1&&!volatile`));
+const recovery=browser();
+assert.ok(recovery(`const base={...defaults(),topic:"Original",stage:4};
+ base.school.words=8000;
+ write(prefix+"recover",base);
+ write(prefix+"recover.topic",42);write(prefix+"recover.stage",99);
+ write(prefix+"recover.schoolV4","bad");
+ const recovered=readProject("recover");
+ damaged.has("recover")&&same(recovered,base)`));
+assert.throws(()=>recovery('backup(true)'),/damaged/);
+assert.ok(recovery('same(parseBackup(singleBackup(recovered)).project,base)'));
+for(const [suffix,value] of [['task','stray'],['task.x.extra','stray'],['star.01',1],['check.stage-1','yes'],['feedback.',[]]]){
+ assert.ok(recovery(`write(prefix+"test",base);
+ write(prefix+"test.${suffix}",${JSON.stringify(value)});
+ readProject("test").tasks.length===0&&damaged.has("test")`),suffix);
+ recovery(`write(prefix+"test.${suffix}",null)`);
+}
+const batch=browser();
+assert.ok(batch(`for(let i=0;i<20;i++){
+ write(prefix+"p"+i,defaults());write(prefix+"p"+i+".topic","Title "+i)
+}
+ const getKey=localStorage.key;let scans=0;
+ localStorage.key=i=>{if(i===0)scans++;return getKey(i)};
+ const restored=parseBatch(backup(true));
+ restored.length===21&&restored.some(r=>r.project.topic==="Title 19")&&scans===1`));
 console.log('Passed snapshot rotation, date bounds, damaged records, 540 routes, method checks, roadmap, roles, 3 clients, ZIP, conflicts, migration, multi-tab changes, backup and project isolation.');
