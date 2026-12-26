@@ -121,6 +121,65 @@ function schedule(){
   return localDay(d)
  })
 }
+// Only deadlines are stored. Infer a work window from adjacent dates, never
+// from a missing or reversed deadline. Calendar days avoid DST offsets.
+function ganttRows(today=localDay()){
+ const dates=schedule();
+ let latest='';
+ return steps.map((step,i)=>{
+  const due=dates[i],previous=dates[i-1];
+  const conflict=!!due&&due<latest;
+  const start=due&&previous&&previous<due&&!conflict&&previous===latest?
+   new Date(Date.parse(previous)+86400000).toISOString().slice(0,10):'';
+  if(due>latest)latest=due;
+  const status=state.done.includes(i)?'done':!due?'unset':due<today?'late':due===today?'today':'pending';
+  const text={done:t('已完成','Done'),unset:t('未排期','Unscheduled'),late:t('已逾期','Overdue'),
+   today:t('今日到期','Due today'),pending:t('待完成','Pending')}[status];
+  const source=!due?'':i===8?t('答辩日','Defense date'):state.school.due[i]?t('手动','Manual'):t('估算','Estimated');
+  return {name:label(step),start,due,source,status,text,conflict}
+ })
+}
+function ganttBody(){
+ const today=localDay(),rows=ganttRows(today);
+ const dates=rows.map(r=>r.due).filter(Boolean).sort();
+ if(!dates.length)return `<p>${t('填写上方答辩日期，自动倒排十个阶段。也可以单独设置已知的截止日期。','Enter a defense date above to schedule all ten stages, or set individual deadlines.')}</p>`;
+ const first=dates[0],last=dates.at(-1);
+ const day=d=>Math.round((Date.parse(d)-Date.parse(first))/86400000);
+ const span=day(last)+1;
+ const position=d=>(day(d)+0.5)*100/span;
+ const inRange=today>=first&&today<=last;
+ const late=rows.filter(r=>r.status==='late').length;
+ const done=rows.filter(r=>r.status==='done').length;
+ const summary=t(`完成 ${done} / ${steps.length} 阶段`,`${done} of ${steps.length} stages done`);
+ const axis=first===last?first:`<span>${first}</span><span>${last}</span>`;
+ return `<div class="gantt-summary"><strong>${summary}</strong>
+  <span class="${late?'late':''}">${t('逾期 ','Overdue: ')}${late}</span>
+  <span class="${inRange?'today-key':''}">${t('今天 ','Today ')}${today}</span></div>
+  <p>${t('横条从上一阶段截止日的次日算起，圆点表示截止日。区间仅供规划，完成情况来自下方任务清单。','Bars start the day after the previous deadline. Dots mark deadlines. These are planning estimates; completion comes from the checklist below.')}</p>
+  ${rows.some(r=>r.conflict)?`<p class="late">${t('有截止日早于先前阶段，请核对标记的日期。','A deadline precedes an earlier stage. Check the flagged dates.')}</p>`:''}
+  <div class="gantt-axis" aria-hidden="true"><div>${axis}</div></div>
+  <ol class="gantt-list">${rows.map((r,i)=>{
+   const x=r.due?position(r.due):0;
+   const from=r.start?day(r.start)*100/span:0;
+   const range=r.start?`${r.start} – ${r.due}`:r.due||'—';
+   return `<li class="gantt-row ${r.status}" ${i===state.stage?'aria-current="step"':''}>
+    <strong>${String(i+1).padStart(2,'0')} · ${r.name}</strong>
+    <span class="gantt-status">${r.text}</span>
+    <span class="gantt-range">${range}${r.source?' · '+r.source:''}${r.conflict?` <b class="late">${t('核对日期','Check date')}</b>`:''}</span>
+    <svg class="gantt-track" aria-hidden="true" width="100%" height="20">
+     <rect y="7" width="100%" height="6" rx="3" fill="#e7ede9"/>
+     ${r.start?`<rect x="${from}%" y="5" width="${(day(r.due)-day(r.start)+1)*100/span}%" height="10" rx="4" fill="currentColor"/>`:''}
+     ${inRange?`<line x1="${position(today)}%" x2="${position(today)}%" y2="20" stroke="#835517" stroke-width="2" stroke-dasharray="3 2"/>`:''}
+     ${r.due?`<circle cx="${x}%" cy="10" r="5" fill="currentColor" stroke="white" stroke-width="1.5"/>`:''}
+    </svg></li>`
+  }).join('')}</ol>`
+}
+function gantt(){
+ return `<section class="panel gantt" aria-labelledby="ganttTitle">
+  <div class="spread"><h2 id="ganttTitle">${t('论文进度甘特图','Thesis Gantt chart')}</h2>
+  <div class="gantt-actions">${button('school',t('调整阶段日期','Edit deadlines'))}${button('toTasks',t('跳到任务','Go to tasks'))}</div></div>
+  <div id="ganttBody">${ganttBody()}</div></section>`
+}
 function risks(){
  const rows=[],today=localDay(),s=state.school,dates=schedule();
  if(!state.date)rows.push(t('请设置答辩日以生成倒排计划','Set a defense date to generate the timeline'));

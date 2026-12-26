@@ -154,6 +154,21 @@ assert.throws(()=>c('parseBatch(JSON.stringify({format:"thesis-desk",version:3,p
 assert.ok(c('parseBatch(backup(true)).length===2'));
 assert.throws(()=>c('const broken=JSON.parse(snapshot);broken.project.practice=[{score:99}];parseBackup(JSON.stringify(broken))'));
 assert.ok(c('state.date="2028-03-07";schedule()[7]==="2028-02-29"'));
+const timeline=browser();
+assert.ok(timeline('ganttRows().every(r=>!r.due&&r.status==="unset")&&!ganttBody().includes("<svg")'));
+assert.ok(timeline(`state.date="2028-03-07";state.done=[0,10];
+ const leap=ganttRows("2028-02-29");
+ leap.length===10&&leap[0].status==="done"&&!leap[0].start&&leap[1].status==="late"&&
+ leap[7].status==="today"&&leap[8].start==="2028-03-01"&&leap[9].due==="2028-03-14"`));
+assert.ok(timeline(`state.school.due[7]="2028-03-08";
+ const conflict=ganttRows();
+ conflict[8].conflict&&!conflict[8].start&&!conflict[9].start&&planText().includes("核对日期")`));
+assert.ok(timeline(`english=true;state.date="";
+ state.school.due[5]="2028-03-08";state.school.due[6]="2028-03-08";
+ const partialRows=ganttRows();
+ partialRows.every(r=>!r.start)&&partialRows[7].source==="Manual"&&
+ !/NaN|Infinity/.test(ganttBody())&&projectFiles()["PLAN.md"].includes("2028-03-08 Manual")`));
+assert.ok(timeline(`state.school.due[6]="";state.school.due[7]="2028-04-01";!ganttRows()[7].start`));
 assert.ok(c('state.school.pending=3;risks().some(x=>x.includes("引文"))'));
 c('const reordered=JSON.parse(backup());reordered.project.school=Object.fromEntries(Object.entries(reordered.project.school).reverse())');
 assert.ok(c('same(parseBackup(JSON.stringify(reordered)).project,readProject(active))'));

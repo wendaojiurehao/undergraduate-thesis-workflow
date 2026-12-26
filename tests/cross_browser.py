@@ -42,6 +42,16 @@ def check(driver, url):
     element('#recordForm [type="submit"]').click()
     assert "Review figures" in element(".record").text
     driver.get(url + "#plan")
+    element("#date")
+    driver.execute_script("""
+        const date = document.getElementById('date');
+        date.value = '2028-03-07';
+        date.dispatchEvent(new Event('change', {bubbles: true}));
+    """)
+    assert len(driver.find_elements(By.CSS_SELECTOR, ".gantt-track circle")) == 10
+    assert "2028-02-29" in element("#ganttBody").text
+    element('[data-task="0"]').click()
+    assert len(driver.find_elements(By.CSS_SELECTOR, ".gantt-row.done")) == 1
     element("#newTask").send_keys("Check notes")
     click("add")
     assert "Check notes" in element("#view").text
