@@ -18,6 +18,22 @@ function browser(store=new Map()){
  return run
 }
 const get=browser();
+for(const en of [false,true]){
+ const demo=browser();
+ demo(`english=${en};state.topic="Original";save();const original=active,originalData=backup();openSample()`);
+ assert.ok(demo('isSample(active)&&state.tasks.length===3&&state.feedback.length===1&&same(state,parseBackup(backup()).project)'));
+ assert.ok(demo('state.topic.includes(english?"Sample":"示例")&&state.roleLang===(english?"en":"zh")&&validDate(state.date)&&state.date>localDay()'));
+ assert.ok(demo('const sampleId=active;openSample();projectIds().length===2&&active===sampleId'));
+ assert.ok(demo(`state.topic="Practice";state.feedback[0].done=true;save();
+  projectAction("returnFromSample");active===original&&backup()===originalData`));
+ assert.ok(demo('openSample();active===sampleId&&state.feedback[0].done&&parseBatch(backup(true)).length===2'));
+ assert.ok(demo('deleteCurrent();active===original&&backup()===originalData'));
+ assert.ok(demo('openSample();active!==sampleId&&!state.feedback[0].done'));
+}
+const sampleQuota=browser();
+assert.ok(sampleQuota(`const beforeSample=backup(),priorId=active;
+ localStorage.setItem=()=>{throw Error("quota")};openSample();
+ active===priorId&&backup()===beforeSample&&projectIds().length===1&&!volatile`));
 const release=get('releaseVersion');
 for(const en of [false,true]){
  const html=get('english='+en+';home()');

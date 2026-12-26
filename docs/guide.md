@@ -10,6 +10,14 @@
 
 ![工作台全景。左侧为功能导航，右侧依次为论文路线、进度与常用工具](../assets/screenshots/desktop/home.png)
 
+**先用示例练习（在线版）**　在首页展开「第一次使用？三步入门，试用示例论文」，点「打开示例论文」。虚构的「自习室座位预约系统」已进入研究阶段，答辩日设在创建示例的 8 周后。
+
+1. 点「查看任务」，勾选「设计两人同时预约同一座位的测试」。
+2. 点「导师意见」，查看如何验证只有一人预约成功，试着编辑「修改内容与依据」。
+3. 点「返回原论文」。示例会保留进度；没有返回入口时，可到「项目生成器」切换论文。
+
+示例内容使用创建时的界面语言，切换语言不会重写已保存的文字。示例会随「备份全部论文」导出，恢复后作为普通副本管理。要重新练习，可在「项目生成器」确认当前选中示例，删除它，再从首页打开新示例。
+
 **管理多篇论文**　进入[项目生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project)，在「我的论文」中切换、新建、重命名或删除论文。编辑题目会保留原有进度。新建论文默认不复制旧记录，可以分别勾选任务与进度、团队配置和技能收藏。
 
 **v1.4.1 离线工作台**　[下载单文件 HTML](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/download/v1.4.1/Thesis-Desk-v1.4.1.html) 后用支持本地 JavaScript 的浏览器打开，或[下载 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/download/v1.4.1/Thesis-Desk-v1.4.1.zip) 完整解压后打开 `index.html`。两种版本都包含新版手机界面。部分手机的文件预览器不运行脚本，请改用浏览器。浏览上游资料、安装第三方技能仍需联网。

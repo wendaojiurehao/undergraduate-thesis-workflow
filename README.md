@@ -14,6 +14,8 @@
 
 ## 使用教程
 
+**想先试一遍？** 在在线工作台首页展开「第一次使用？三步入门，试用示例论文」，点「打开示例论文」。试着勾选一条测试任务，再点「返回原论文」。示例独立保存，不会改动原论文。
+
 打开[在线工作台](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/)，不用注册。在「我的论文路线」选择专业、论文类型和当前阶段，就能看到推荐的技能、角色和下一步任务。电脑端按 `Ctrl + K`（Mac 用 `⌘ + K`）搜索工具、技能和角色；手机端用底部导航切换。**只想拿模板**，可以直接去[项目生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project)单独下载，不用配置 AI 工具。
 
 ![工作台全景。左侧为功能导航，右侧依次为论文路线、进度与常用工具](assets/screenshots/desktop/home.png)
