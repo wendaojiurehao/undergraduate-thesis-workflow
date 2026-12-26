@@ -104,6 +104,29 @@ function offlineDownloads(){
   ${option('zip',t('完整 ZIP','ZIP package'),t('解压后打开 index.html','Extract and open index.html'))}
  </section>`
 }
+function quickStart(){
+ if(isSample(active))return '';
+ return `<details class="quick-start" id="quickStart">
+  <summary>${t('第一次使用？三步入门，试用示例论文','New here? Three steps and a sample thesis')}</summary>
+  <ol>
+   <li><a href="#recommend">${t('选论文路线','Choose your path')}</a> · ${t('选择专业、论文类型和当前阶段，查看建议交付的材料。','Select your discipline, design and stage to see what to prepare.')}</li>
+   <li><a href="#plan">${t('制定计划','Plan your work')}</a> · ${t('填写答辩日期，添加一件本周能完成的任务。','Set a defense date and add one task for this week.')}</li>
+   <li><a href="#project">${t('保存备份','Back up your work')}</a> · ${t('给论文命名，导出 JSON。清除浏览器数据前请先备份。','Name your thesis and export JSON before clearing browser data.')}</li>
+  </ol>
+  <p>${t('想先练习？示例「自习室座位预约系统」使用虚构材料，独立保存并计入全部备份。再次打开会保留练习进度。','Practice with a fictional study room booking system. It saves separately, keeps your edits and is included in full backups.')}</p>
+  ${button('openSample',t('打开示例论文','Open sample thesis'),'','primary')}
+ </details>`
+}
+function sampleBanner(){
+ if(!isSample(active))return '';
+ const previous=tabRead(sampleReturnKey);
+ return `<aside id="sampleBanner" class="quick-start" tabindex="-1">
+  <strong>${t('示例论文 · 仅供练习','Sample thesis · Practice only')}</strong>
+  <p>${t('试着勾选一项预约测试任务，再处理一条导师意见。返回后练习进度会保留。','Check off a booking test and address a supervisor comment. Your practice edits are saved separately.')}</p>
+  <div class="row"><a href="#plan">${t('查看任务','Tasks')}</a><a href="#study">${t('导师意见','Feedback')}</a>
+  ${previous&&projectIds().includes(previous)?button('returnFromSample',t('返回原论文','Return to my thesis')):`<a href="#project">${t('切换或新建论文','Switch or create a thesis')}</a>`}</div>
+ </aside>`
+}
 function home(){
  const count=milestones().length,done=state.done.length,pct=Math.round(100*done/count);
  const next=milestones().find((_,i)=>!state.done.includes(i));
@@ -113,7 +136,8 @@ function home(){
  <p>${t('按专业和写作阶段，规划你的毕业论文。','Plan your next step by discipline and milestone.')}</p>
  <div class="hero-links"><a class="btn bright" href="#recommend">${t('查看我的推荐','My recommendations')}${pict('arrow')}</a>
  <a href="#flow">${pict('resources')}${t('十步指南','Roadmap')}</a></div></div></section>
- ${offlineDownloads()}
+  ${quickStart()}
+  ${offlineDownloads()}
  <div class="split overview">
  <section class="panel path"><div class="spread"><h2>${pict('flow')}${t('我的论文路线','My thesis path')}</h2>
  <a href="#project">${t('生成项目','Project kit')}${pict('north')}</a></div>
@@ -471,7 +495,7 @@ function render(){
  shell(k);mobileNav(k);
  by('view').dataset.route=k;
  const checkTeam=['project','team','recommend'].includes(k)?teamReview():'';
- by('view').innerHTML=(k==='home'?'':'<h1 class="sr-only">'+esc(heading(k))+'</h1>')+'<div id="storageStatus">'+storageWarning()+'</div>'+recoveryPanel()+checkTeam+pages[k]()+'<div id="modal"></div>';
+ by('view').innerHTML=(k==='home'?'':'<h1 class="sr-only">'+esc(heading(k))+'</h1>')+'<div id="storageStatus">'+storageWarning()+'</div>'+recoveryPanel()+sampleBanner()+checkTeam+pages[k]()+'<div id="modal"></div>';
  by('foot').textContent=t('仅在当前浏览器保存设置和进度。请及时导出，不要填写敏感信息。本站不调用 AI。','Settings and progress stay in this browser. Export regularly. No model calls. Original templates and source material remain in Chinese.');
  if(by('results'))results();
  else styleStars();
@@ -529,13 +553,32 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-skip]')){e.preventDefault();by('view').focus();return}
+ const practiceLink=e.target.closest('#sampleBanner a');
+ if(practiceLink&&practiceLink.hash!=='#project'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+  const focusExercise=()=>{
+   if(location.hash!==practiceLink.hash||!isSample(active))return;
+   const index=state.taskIds.indexOf('concurrency');
+   const target=practiceLink.hash==='#study'?document.querySelector('[data-act=feedback]'):
+    index<0?by('newTask'):document.querySelector(`[data-task="${steps.length+index}"]`);
+   target?.scrollIntoView({block:'center'});
+   target?.focus({preventScroll:true})
+  };
+  if(location.hash===practiceLink.hash)focusExercise();
+  else window.addEventListener('hashchange',focusExercise,{once:true});
+  return
+ }
  const shortcut=e.target.closest('#dock a,#morePages a,.phone-brand');
  if(shortcut&&shortcut.hash==='#'+page())window.scrollTo(0,0);
  if(e.target.closest('a')&&document.body.classList.contains('open'))drawer(false);
  const b=e.target.closest('[data-act]');if(!b)return;
  const {act,val:v}=b.dataset,n=Number(v),s=skillById.get(n);
  if(act==='clearPrefs'){state.preferences=[];save();render();return}
- if(projectAction(act,v)||studyAction(act,v))return;
+ if(projectAction(act,v)){
+  if(act==='openSample'&&isSample(active)){window.scrollTo(0,0);by('sampleBanner').focus({preventScroll:true})}
+  if(act==='returnFromSample')by('view').focus();
+  return
+ }
+ if(studyAction(act,v))return;
  if(act==='more')return morePages();
  if(act==='filters'){
   filtersOpen=!filtersOpen;

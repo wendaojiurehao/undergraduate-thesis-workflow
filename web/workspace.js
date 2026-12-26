@@ -177,7 +177,7 @@ function tabRead(k){
 function tabWrite(k,v){
  tabCache.set(k,v);
  try{if(v)sessionStorage.setItem(k,v);else sessionStorage.removeItem(k);return true}catch{
-  if(k!==tabKey&&v)notice(t('草稿仅在本页暂存，刷新前请提交。','Submit this draft before reloading.'))
+  if(k.startsWith('thesis-desk.draft.')&&v)notice(t('草稿仅在本页暂存，刷新前请提交。','Submit this draft before reloading.'))
  }
 }
 function draftPaths(){
@@ -322,9 +322,38 @@ function save(requireDisk=false){
  }
  return true
 }
+// Sample identity stays local. Renaming it never changes which project we reopen.
+const sampleReturnKey='thesis-desk.sampleReturn';
+const isSample=id=>id.startsWith('sample-');
+function sampleProject(){
+ const defense=new Date();
+ defense.setDate(defense.getDate()+56);
+ return {...defaults(),topic:t('【示例】自习室座位预约系统','[Sample] Study room booking system'),
+  major:0,kind:3,roleLang:t('zh','en'),
+  stage:3,date:localDay(defense),done:[0,1,2,steps.length],gates:[0,1,2,3,4,5],
+  tasks:[t('列出预约、取消和签到规则','List booking, cancellation and check-in rules'),
+   t('设计两人同时预约同一座位的测试','Design a test for two people booking the same seat'),
+   t('记录取消预约后座位何时重新开放','Document when a cancelled seat becomes available')],
+  taskIds:['rules','concurrency','cancellation'],preferences:['software'],
+  feedback:[{id:'scope',note:t('两位同学同时预约，怎样证明只有一人成功？','How will you show that only one simultaneous booking succeeds?'),
+   where:t('系统测试','System tests'),action:t('对照两次请求的响应与最终预约记录。','Compare both responses with the final booking record.'),due:'',done:false}]
+ }
+}
+function openSample(){
+ if(isSample(active))return;
+ const existing=projectIds().find(isSample);
+ if(existing)return changeProject(existing);
+ const id='sample-'+uid();
+ if(!writable(prefix+id,sampleProject()))
+  return notice(t('示例未保存。请检查浏览器存储空间后重试。','Sample not saved. Check browser storage and retry.'));
+ changeProject(id)
+}
 function changeProject(id){
- if(!projectIds().includes(id))return syncProject();
- adopt(id);tabWrite(tabKey,id);write(lastKey,id);
+ const ids=projectIds();
+ if(!ids.includes(id))return syncProject();
+ if(isSample(id)&&!isSample(active)&&ids.includes(active))tabWrite(sampleReturnKey,active);
+ adopt(id);tabWrite(tabKey,id);
+ if(!isSample(id))write(lastKey,id);
  deadline=0;remaining=state.minutes*60;question=0;render()
 }
 function newProject(topic,inherit={},strict=false){
@@ -474,6 +503,13 @@ function refreshManager(section){
  for(const id of [...opened,section])by(id).open=true
 }
 function projectAction(act,v){
+ if(act==='openSample'){openSample();return true}
+ if(act==='returnFromSample'){
+  const previous=tabRead(sampleReturnKey);
+  if(isSample(active)&&projectIds().includes(previous)&&!isSample(previous))changeProject(previous);
+  else location.hash='project';
+  return true
+ }
  if(act==='copyLost'||act==='discardLost'){
   if(strandedDrafts().includes(v)){
    if(act==='copyLost'){

@@ -21,6 +21,8 @@ Thesis Desk is a static, offline-first workspace for Chinese undergraduate thesi
 
 Open the hosted workspace: <https://wendaojiurehao.github.io/undergraduate-thesis-workflow/>
 
+Expand **New here?** and choose **Open sample thesis**. Try checking off a task for a fictional study room booking system, then choose **Return to my thesis**. The sample keeps its own progress and is included in full backups.
+
 Or use it offline: download the latest release from [Releases](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/latest) and open `Thesis-Desk-vX.Y.Z.html` directly, or extract the ZIP and open `index.html`. Offline builds work without a network; opening third-party skill links still needs one.
 
 To build from source you need **Python 3.10+** and **Node.js 22.20.0+**:

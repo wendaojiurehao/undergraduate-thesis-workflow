@@ -306,7 +306,8 @@ try{
   for(const width of [1440,768,430,390,375,360,320]){
    await layout.send('Emulation.setDeviceMetricsOverride',{width,height:width<681?740:980,deviceScaleFactor:1,mobile:width<681});
    const problems=await layout(`english=${lang};Object.keys(pages).filter(k=>{
-    history.replaceState(null,'','#'+k);render();
+     history.replaceState(null,'','#'+k);render();
+     if(k==='home')by('quickStart').open=true;
     return page()!==k||!by('view').innerText.trim()||document.documentElement.scrollWidth>innerWidth+1
    })`);
    assert.deepEqual(problems,[],width+'px, English='+lang+' '+problems);
@@ -323,6 +324,22 @@ try{
   }
   assert.ok(await layout(`(english=${lang},history.replaceState(null,'','#skills'),render(),by('skipLink').click(),document.activeElement===by('view')&&location.hash==='#skills')`),'skip link focuses main content');
  }
+ const tutorial=await open('home');
+ await tutorial.send('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:1,mobile:true});
+ const originalThesis=await tutorial('[active,backup()]');
+ assert.ok(await tutorial(`by('quickStart').querySelector('summary').click();
+  document.querySelector('[data-act=openSample]').click();
+  isSample(active)&&document.activeElement===by('sampleBanner')&&document.documentElement.scrollWidth<=innerWidth+1`));
+ await tutorial(`document.querySelector('#sampleBanner a[href="#plan"]').click()`);
+ await tutorial.ready('document.activeElement.dataset.task==="11"');
+ await tutorial(`document.querySelector('[data-task="11"]').click();window.tutorialReload=true`);
+ await tutorial.send('Page.reload',{ignoreCache:true});
+ await until(async()=>{try{return await tutorial('!window.tutorialReload&&!!document.getElementById("sampleBanner")')}catch{return false}},'sample reload');
+ assert.ok(await tutorial(`state.done.includes(11)&&!!document.querySelector('[data-act=returnFromSample]')`));
+ await tutorial(`document.querySelector('#sampleBanner a[href="#study"]').click()`);
+ await tutorial.ready('document.activeElement.dataset.act==="feedback"');
+ assert.deepEqual(await tutorial(`document.querySelector('[data-act=returnFromSample]').click();
+  [active,backup()]`),originalThesis);
  await c('location.hash="home"');
  await c.ready('!!document.querySelector(".hero")');
  await c.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
