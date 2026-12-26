@@ -324,6 +324,51 @@ try{
   }
   assert.ok(await layout(`(english=${lang},history.replaceState(null,'','#skills'),render(),by('skipLink').click(),document.activeElement===by('view')&&location.hash==='#skills')`),'skip link focuses main content');
  }
+ // A short visual viewport simulates a form with the on-screen keyboard open.
+ const keyboard=await open('study');
+ await keyboard.send('Page.bringToFront');
+ const viewport=(width,height)=>keyboard.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
+ await viewport(320,240);
+ await keyboard(`english=true;render();studyForm('school','');
+  const words=by('recordForm').elements.namedItem('words');
+  words.value='8000';words.dispatchEvent(new Event('input',{bubbles:true}))`);
+ assert.ok(await keyboard(`by('entry').scrollHeight<=by('entry').clientHeight+1||
+  getComputedStyle(by('entry')).overflowY==='auto'`),'Short forms must scroll instead of clipping controls');
+ assert.ok(await keyboard(`const fields=by('entry').querySelector('.entry-fields');
+  fields.clientHeight>=44`),'Draft controls must leave room for an input');
+ assert.ok(await keyboard(`const submit=by('recordForm').querySelector('[type=submit]');
+  submit.scrollIntoView({block:'center'});const bounds=submit.getBoundingClientRect();
+  bounds.bottom<=innerHeight&&document.elementFromPoint(bounds.x+bounds.width/2,bounds.y+bounds.height/2)===submit`));
+ await keyboard(`by('entry').close();location.hash='plan'`);
+ await keyboard.ready('!!by("newTask")');
+ await viewport(768,720);
+ assert.ok(await keyboard(`document.querySelector('.menu').offsetWidth>=44&&document.querySelector('.menu').offsetHeight>=44`));
+ await keyboard(`document.querySelector('.menu').focus();document.querySelector('.menu').click()`);
+ assert.ok(await keyboard(`by('rail').contains(document.activeElement)&&by('view').inert`),'Drawer takes focus and blocks background controls');
+ await keyboard.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+ assert.ok(await keyboard(`document.activeElement.matches('.menu[aria-expanded=false]')&&!by('view').inert`));
+ await keyboard(`document.querySelector('.menu').click()`);
+ await viewport(375,700);
+ await keyboard.ready(`!document.body.classList.contains('open')&&!by('view').inert`);
+ assert.ok(await keyboard(`const langButton=document.querySelector('[data-act=lang]');
+  langButton.focus();langButton.click();document.activeElement.matches('[data-act=lang]')`));
+ await keyboard(`by('newTask').focus();by('newTask').value='Keyboard task'`);
+ await keyboard.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+ assert.ok(await keyboard(`document.activeElement===by('newTask')&&state.tasks.includes('Keyboard task')`));
+ await keyboard(`location.hash='defense'`);
+ await keyboard.ready('!!by("clock")');
+ assert.ok(await keyboard(`document.activeElement===by('view')&&by('view').getAttribute('aria-label')===heading('defense')`));
+ for(const act of ['timer','restart','next']){
+  assert.ok(await keyboard(`(()=>{
+   const control=document.querySelector('[data-act=${act}]');
+   control.focus();control.click();return document.activeElement.dataset.act==='${act}'
+  })()`),act+' keeps keyboard focus');
+ }
+ await keyboard(`location.hash='roles'`);
+ await keyboard.ready('!!document.querySelector("[data-act=role]")');
+ assert.ok(await keyboard(`const roleButton=document.querySelector('[data-act=role]');
+  roleButton.focus();roleButton.click();
+  document.activeElement.dataset.act==='role'&&document.activeElement.dataset.val===roleButton.dataset.val`));
  const tutorial=await open('home');
  await tutorial.send('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:1,mobile:true});
  const originalThesis=await tutorial('[active,backup()]');
@@ -377,7 +422,7 @@ try{
  await tap('[data-act="create"]');
  await c.ready('!!by("createProject")?.open');
  assert.ok(await c('by("createProject").scrollWidth<=by("createProject").clientWidth'));
- console.log('Passed partial recovery, deleted drafts, IME, failed writes, timer, draft recovery, concurrent edits, midnight, quota, retry, snapshots, project switch, batch restore, checks, schedule, feedback, defense, undo, focus, tab-specific reload, drafts, partial backup, team changes, bilingual search, duplicate commands, both languages at 7 widths and mobile touch interactions.');
+ console.log('Passed tablet drawer, keyboard focus, short forms, sample navigation, partial recovery, deleted drafts, IME, failed writes, timer, draft recovery, concurrent edits, midnight, quota, retry, snapshots, project switch, batch restore, checks, schedule, feedback, defense, undo, tab-specific reload, drafts, partial backup, team changes, bilingual search, duplicate commands, both languages at 7 widths and mobile touch interactions.');
 }finally{
  for(const ws of sockets)ws.close();
  proc.kill();
