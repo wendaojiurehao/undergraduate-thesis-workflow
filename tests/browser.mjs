@@ -228,6 +228,14 @@ try{
  await c.ready('state.practice.length===4');
  assert.ok(await c(`window.beforeCopy=structuredClone(state);clickAct("duplicate");same({...state,topic:beforeCopy.topic},beforeCopy)`));
  assert.ok(await c(`window.prompt=()=>"Before";clickAct("snapshot");by("historyPanel").open&&versions().length===1&&versions()[0].name==="Before"`));
+ assert.ok(await c(`(()=>{
+  const original=active,count=projectIds().length,write=Storage.prototype.setItem;
+  try{
+   Storage.prototype.setItem=()=>{throw new DOMException("Full","QuotaExceededError")};
+   clickAct("duplicate");clickAct("restoreVersion");
+   return active===original&&projectIds().length===count&&versions().length===1&&!volatile
+  }finally{Storage.prototype.setItem=write}
+ })()`));
  assert.ok(await c(`window.prior=active;clickAct("restoreVersion");active!==prior&&versions().length===0`));
  assert.ok(await c('clickAct("checkStorage");by("health").open&&healthResult'));
  // A partial import must not create a phantom thesis or repeat successful rows.
