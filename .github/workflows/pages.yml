@@ -95,6 +95,7 @@ jobs:
         run: |
           python tests/links.py
           python tests/licenses.py
+          python tests/catalog.py
           python scripts/sync_catalog.py --check
           python tests/meta.py
           python tests/scripts.py

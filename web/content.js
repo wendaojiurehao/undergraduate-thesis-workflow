@@ -25,7 +25,7 @@ const optionsForSkills=[
  ['thu','清华学位模板','ThuThesis',[55]],
  ['poster','答辩海报','Posters',[61,62]]
 ];
-const groupsEN=['Proposal','Literature','Methods','Statistics','Quant finance','Writing','Figures','Review','Formatting','Defense'];
+const groupsEN={'选题与开题':'Proposal','检索与引用':'Literature','专业与方法':'Methods','数据与统计':'Statistics','量化与预测':'Quant finance','章节与修订':'Writing','图表与插图':'Figures','审阅与核查':'Review','排版与交付':'Formatting','答辩与展示':'Defense'};
 // Chinese / English label, milestone, relevant skill IDs, roles, linked template.
 const steps=[
  ['选题','Topic','比较两个问题，向导师说明能拿到哪些材料。','Compare two feasible questions and available sources.',[1,2,6],'scope lead','导师沟通'],

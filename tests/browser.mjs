@@ -12,7 +12,8 @@ const profile=fs.mkdtempSync(path.join(os.tmpdir(),'thesis-test-'));
 const url=process.argv[2]||pathToFileURL(path.resolve('site/index.html')).href;
 const offline=url.startsWith('file:');
 const browser=process.env.CHROME_PATH||(process.platform==='win32'?
- 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe':'google-chrome');
+ (['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync)||'msedge.exe')
+ :process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'google-chrome');
 const proc=spawn(browser,['--headless=new','--no-first-run','--disable-extensions','--disable-background-networking',
  '--user-data-dir='+profile,'--remote-debugging-port=0','about:blank'],{stdio:['ignore','ignore','pipe'],windowsHide:true});
 let diagnostics='';
@@ -124,15 +125,20 @@ try{
  await c('switchThesis("Second")');
  await c('showCommands([skillById.get(7),skillById.get(8)])');
  assert.ok(await c('document.querySelector("[data-act=copyCommands]").disabled'));
+ assert.ok(await c('document.querySelectorAll("#client").length===1 && by("installer").getAttribute("aria-labelledby")==="installTitle"'));
  await c(`const choice=document.querySelector('[data-resolve]');choice.selectedIndex=1;choice.dispatchEvent(new Event('change',{bubbles:true}))`);
  assert.equal(await c('by("commands").textContent.split("npx skills add").length'),2);
+ await c(`const cs=by("installClient");cs.value="claude-code";cs.dispatchEvent(new Event("change",{bubbles:true}))`);
+ assert.ok(await c('commandText().includes("--agent claude-code") && state.client==="claude-code" && by("client").value==="codex"'));
  await c('by("installer").close()');
+ await c.ready('by("client").value==="claude-code"');
  await c(`window.pickField=(id,v)=>{by(id).value=v;by(id).dispatchEvent(new Event('change',{bubbles:true}))};
   location.hash='recommend'`);
  await c.ready('!!document.querySelector("[data-act=suggestTeam]")');
  await c(`pickField("major",1);pickField("kind",1);pickField("stage",3);document.querySelector("[data-act=suggestTeam]").click()`);
  await c.ready('!!document.querySelector(".choose")');
  assert.ok(await c('state.team.includes("stats")'));
+ assert.ok(await c('document.querySelector("[data-act=up]").getAttribute("aria-label")?.length>0'));
  await c('location.hash="project"');
  await c.ready('!!by("topic")');
  await c('pickField("major",4);pickField("kind",5)');

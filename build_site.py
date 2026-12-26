@@ -1,5 +1,6 @@
 """Build a standalone static site. Optional update checks use public GitHub metadata."""
 import argparse
+import ast
 import base64
 import concurrent.futures
 import datetime
@@ -14,6 +15,70 @@ from urllib.request import Request, urlopen
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent
+CATALOG_FIELDS = ("id", "group", "title", "name", "desc", "repo", "url", "license", "titleEN", "noteEN")
+
+
+def load_catalog():
+    """Read skills.html and the English group labels from web/content.js."""
+    text = (ROOT / "skills.html").read_text(encoding="utf8")
+    skills = json.loads(text.split('id="catalog" type="application/json">')[1].split("</script>")[0])
+    content = (ROOT / "web" / "content.js").read_text(encoding="utf8")
+    match = re.search(r"const groupsEN=(\{[^}]*\})", content)
+    if not match:
+        raise ValueError("web/content.js must define groupsEN as a group-to-English map")
+    return skills, ast.literal_eval(match[1])
+
+
+def validate_catalog(skills, groups_en):
+    """Reject malformed catalog entries and category drift before building the site."""
+    if not isinstance(skills, list) or not skills:
+        raise ValueError("Skill catalog must be a non-empty list")
+    if not isinstance(groups_en, dict) or not groups_en:
+        raise ValueError("groupsEN must map every catalog group to an English label")
+    if not all(isinstance(k, str) and k.strip() and isinstance(v, str) and v.strip() for k, v in groups_en.items()):
+        raise ValueError("groupsEN keys and labels must be non-empty strings")
+    urls, ids, seen_groups = set(), set(), []
+    for index, skill in enumerate(skills, 1):
+        where = f"Skill entry #{index}"
+        if not isinstance(skill, dict):
+            raise ValueError(f"{where} must be an object")
+        for key in CATALOG_FIELDS:
+            value = skill.get(key)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{where} needs a non-empty string field: {key}")
+        for key, value in skill.items():
+            if isinstance(value, str) and "</script" in value.lower():
+                raise ValueError(f"{where} field {key} must not contain </script")
+        sid = skill["id"]
+        if not re.fullmatch(r"\d{2,3}", sid) or sid != f"{int(sid):02d}":
+            raise ValueError(f"{where} has an invalid id: {sid!r}")
+        if sid in ids:
+            raise ValueError(f"{where} duplicates id {sid}")
+        ids.add(sid)
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", skill["name"]):
+            raise ValueError(f"{where} has an invalid skill name: {skill['name']!r}")
+        repo = skill["repo"]
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
+            raise ValueError(f"{where} has an invalid repository: {repo!r}")
+        url = skill["url"]
+        if not re.fullmatch(r"https://github\.com/" + re.escape(repo) + r"/blob/[0-9a-f]{40}/[A-Za-z0-9_.\-/]+", url):
+            raise ValueError(f"{where} URL must be a commit-pinned GitHub blob link under {repo}")
+        if ".." in url or url.endswith("/"):
+            raise ValueError(f"{where} has an unsafe or incomplete URL: {url!r}")
+        if url in urls:
+            raise ValueError(f"{where} duplicates URL {url}")
+        urls.add(url)
+        if skill["group"] not in groups_en:
+            raise ValueError(f"{where} uses unknown group {skill['group']!r}; groupsEN lists {sorted(groups_en)}")
+        if skill["group"] not in seen_groups:
+            seen_groups.append(skill["group"])
+        for key in ("declaredLicense", "repoLicense"):
+            if key in skill and (not isinstance(skill[key], str) or not skill[key].strip()):
+                raise ValueError(f"{where} field {key} must be a non-empty string when present")
+    if sorted(int(x) for x in ids) != list(range(1, len(skills) + 1)):
+        raise ValueError("Skill ids must run from 01 to the catalog count without gaps")
+    if set(seen_groups) != set(groups_en):
+        raise ValueError("groupsEN in web/content.js must cover exactly the catalog groups: " + ", ".join(seen_groups))
 
 
 def github(path):
@@ -149,12 +214,9 @@ def main():
     parser.add_argument("--refresh", action="store_true")
     parser.add_argument("--offline", action="store_true", help="Also create ZIP and standalone HTML in dist/")
     args = parser.parse_args()
-    text = (ROOT / "skills.html").read_text(encoding="utf8")
-    skills = json.loads(text.split('id="catalog" type="application/json">')[1].split("</script>")[0])
-    assert sorted(int(s["id"]) for s in skills) == list(range(1, len(skills)+1))
-    assert len(set(s["url"] for s in skills)) == len(skills) == 100
-    assert all(re.fullmatch(r"https://github.com/[\w.-]+/[\w.-]+/blob/[a-f0-9]{40}/[\w./-]+", s["url"]) for s in skills)
-    assert all(isinstance(s.get("titleEN"), str) and s["titleEN"] and isinstance(s.get("noteEN"), str) and s["noteEN"] for s in skills)
+    skills, groups_en = load_catalog()
+    validate_catalog(skills, groups_en)
+    assert len(skills) == 100
     read = lambda p: p.read_text(encoding="utf8")
     roles = {p.stem[7:]: read(p) for p in sorted((ROOT / "skills/undergrad-thesis/references").glob("thesis-*.md"))}
     templates = {p.name: read(p) for p in sorted((ROOT / "templates").glob("*.md"))}

@@ -35,6 +35,7 @@ const icon=key=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[Ob
 const link=(url,text)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)} ↗</a>`;
 const go=(route,text=heading(route),cls='btn')=>`<a class="${cls}" href="#${route}">${text} →</a>`;
 const button=(cmd,text,value='',cls='')=>`<button type="button" class="${cls}" data-act="${cmd}" data-val="${esc(value)}">${text}</button>`;
+const moveButton=(cmd,text,value,label)=>button(cmd,text,value).replace('<button',`<button aria-label="${esc(label)}"`);
 const select=(id,caption,options,current)=>`<label>${caption}<select id="${id}">${options.map(([v,name])=>`<option value="${esc(v)}"${String(current)===String(v)?' selected':''}>${esc(name)}</option>`).join('')}</select></label>`;
 const pick=(k,caption,arr,current=state[k])=>select(k,caption,arr.map((x,i)=>[i,label(x)]),current);
 const panel=(title,body)=>`<section class="panel"><h2>${title}</h2>${body}</section>`;
@@ -44,12 +45,12 @@ const enRole=id=>roleWork[Object.keys(roleEN).indexOf(id)];
 const roleName=(id,en=english)=>en?roleEN[id]:DB.roles[id].split('\n# ')[1].split('\n')[0];
 const roleText=id=>state.roleLang==='en'?englishRole(id):DB.roles[id].split('---\n').at(-1).trim();
 const configLanguage=()=>select('roleLang',t('角色指令语言','Role language'),[['zh','中文'],['en','English']],state.roleLang);
-const client=()=>select('client',t('使用工具','Client'),[['codex','Codex'],['claude-code','Claude Code'],['opencode','OpenCode']],state.client);
+const client=(id='client')=>select(id,t('使用工具','Client'),[['codex','Codex'],['claude-code','Claude Code'],['opencode','OpenCode']],state.client);
 let toastTimer;
 function notice(text){by('toast').textContent=text;by('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>by('toast').hidden=true,3000)}
 function download(name,content){
  const a=document.createElement('a');a.href=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type:'text/plain;charset=utf-8'}));
- a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)
+ a.download=name;a.hidden=true;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)
 }
 async function copy(value){try{await navigator.clipboard.writeText(value);notice(t('已复制','Copied'))}catch{window.prompt(t('请手动复制','Copy text'),value)}}
 const choices=()=>`<div class="fields route-fields">${pick('major',t('专业方向','Discipline'),majors)}${pick('kind',t('论文类型','Thesis type'),kinds)}${pick('stage',t('当前阶段','Stage'),steps)}</div>${state.major===1&&state.kind===1?`<label><input type="checkbox" id="backtest" ${state.backtest?'checked':''}> ${t('包含量化策略回测','Include strategy backtesting')}</label>`:''}`;
@@ -156,7 +157,7 @@ function licenseDetails(s){
 }
 function card(s,reason=''){
  const saved=fav.has(s.id);
- return `<article class="skill"><div class="spread"><small>${reason||t(s.group,groupsEN[groupList.indexOf(s.group)])}</small>${button('favorite',pict('favorites'),s.id,'star'+(saved?' saved':''))}</div>
+ return `<article class="skill"><div class="spread"><small>${reason||t(s.group,groupsEN[s.group])}</small>${button('favorite',pict('favorites'),s.id,'star'+(saved?' saved':''))}</div>
  <h2>${esc(title(s))}</h2><code>${esc(s.name)}</code><p>${esc(english?s.noteEN:s.desc)}</p>
  <div class="meta">${link(s.url.split('/blob/')[0],s.repo)}${licenseDetails(s)}${s.latest?link(s.latest,statusText(s)):statusText(s)}</div>
  <div class="row">${link(s.url,t('原文','Source'))}${button('install',t('安装命令','Install command'),s.id)}</div></article>`
@@ -165,7 +166,7 @@ function market(favoritesOnly){
  return (favoritesOnly?'':`<div class="fields search"><label><span>${t('搜索','Search')}</span>${pict('search')}<input id="query" type="search" enterkeyhint="search" value="${esc(filter.q)}" placeholder="${t('搜索技能','Search skills')}" aria-label="${t('搜索技能或关键词','Search skills')}"></label>
  <button type="button" data-act="filters" aria-expanded="${filtersOpen}" aria-controls="extraFilters">${pict('filter')}<span id="filterName"></span></button>
  <div id="extraFilters" class="${filtersOpen?'expanded':''}">
- ${select('group',t('分类','Category'),[['',t('全部分类','All categories')],...groupList.map((g,i)=>[g,t(g,groupsEN[i])])],filter.group)}
+ ${select('group',t('分类','Category'),[['',t('全部分类','All categories')],...groupList.map(g=>[g,t(g,groupsEN[g])])],filter.group)}
  ${select('source',t('来源','Source'),[['',t('全部仓库','All sources')],...[...new Set(DB.skills.map(x=>x.repo))].sort().map(r=>[r,r])],filter.source)}</div></div>`)+
  `<div class="row actions"><strong id="count" aria-live="polite"></strong>${favoritesOnly?go('skills'):button('resetFilters',t('重置','Reset'))+go('favorites',t('对比收藏','Compare saved'))}
  ${button('exportFav',t('导出清单','Export list'))}${button('bulk',t('收藏项安装命令','Commands for saved'))}</div><div id="results"></div>`
@@ -174,7 +175,7 @@ function styleStars(){
  document.querySelectorAll('.star').forEach(b=>{b.setAttribute('aria-label',t('收藏','Favorite')+' '+title(skillById.get(Number(b.dataset.val))));b.setAttribute('aria-pressed',String(fav.has(skillById.get(Number(b.dataset.val)).id)))})
 }
 function searchFields(s){
- return [s.id,s.name,s.title,s.titleEN,s.desc,s.noteEN,s.group,groupsEN[groupList.indexOf(s.group)],s.repo,s.license,s.repoLicense].join(' ')
+ return [s.id,s.name,s.title,s.titleEN,s.desc,s.noteEN,s.group,groupsEN[s.group],s.repo,s.license,s.repoLicense].join(' ')
 }
 const queryWords=q=>q.trim().toLowerCase().split(/\s+/);
 const matches=(text,words)=>words.every(w=>text.toLowerCase().includes(w));
@@ -230,7 +231,7 @@ function roles(){
 }
 function team(){
  return panel(t('选择团队成员','Select roles'),'<div class="fields">'+client()+configLanguage()+'</div>'+`<div class="row choose">${Object.keys(roleEN).map(id=>button('role',pict(state.team.includes(id)?'check':'plus')+roleName(id),id,state.team.includes(id)?'primary':'')).join('')}</div>
- <div class="row">${button('suggestTeam',t('按我的路线重选','Apply recommendations'))}${go('roles')}</div>`)+panel(t('交接顺序','Handoff order'),state.team.map((id,i)=>`<div class="spread task"><b>${i+1}. ${roleName(id)}</b><div>${i?button('up','↑',i):''}${i<state.team.length-1?button('down','↓',i):''}</div></div>`).join('')+
+ <div class="row">${button('suggestTeam',t('按我的路线重选','Apply recommendations'))}${go('roles')}</div>`)+panel(t('交接顺序','Handoff order'),state.team.map((id,i)=>`<div class="spread task"><b>${i+1}. ${roleName(id)}</b><div>${i?moveButton('up','↑',i,t('上移 ','Move up ')+roleName(id)):''}${i<state.team.length-1?moveButton('down','↓',i,t('下移 ','Move down ')+roleName(id)):''}</div></div>`).join('')+
  `<p>${t('解压到新建的论文目录，保留隐藏文件夹。阅读 TEAM.md 后，在客户端中选择相应角色。顺序用于手动交接，不会自动运行模型。','Extract into a new project, keeping hidden folders. Follow TEAM.md manually. This does not start a model.')}</p>
  <code>${state.client==='codex'?'$undergrad-thesis-team':state.client==='opencode'?'@thesis-'+(state.team[0]||'…'):'Use thesis-'+(state.team[0]||'…')}</code><div class="row">${button('teamZip',t('下载团队配置 ZIP','Download team ZIP'),'','primary')}${go('project')}</div>`)
 }
@@ -345,7 +346,7 @@ function commandText(){
 }
 function installPanel(){
  const flagged=installRows.filter(s=>s.licenseStatus==='review');
- return `<dialog id="installer"><div class="spread"><h2>${t('安装命令','Install commands')}</h2><button type="button" data-act="close" aria-label="${t('关闭','Close')}">${pict('close')}</button></div>${client()}
+ return `<dialog id="installer" aria-labelledby="installTitle"><div class="spread"><h2 id="installTitle">${t('安装命令','Install commands')}</h2><button type="button" data-act="close" aria-label="${t('关闭','Close')}">${pict('close')}</button></div>${client('installClient')}
  <p>${t('在自己的项目目录手动执行。需要 Node.js 22.20.0 或以上版本、Git 和网络。先审核来源、许可和权限，按提示确认。部分技能还依赖上游整套目录或单独服务；若客户端无法识别固定版本，请按上游说明安装。','Run manually in your project with Node.js 22.20.0+, Git and network access. Review permissions and licenses. Some skills require the full upstream suite or services. Follow upstream instructions if the pinned URL is unsupported.')}</p>
  ${flagged.length?`<p class="license-check">${t('请先复核许可变化','Check license changes')} · ${flagged.map(s=>link(s.latest,s.name)).join(' · ')}</p>`:''}
  <p>${t('批量安装前注意同名技能可能互相覆盖，请择一安装。','Choose one source per skill name to prevent conflicts.')}</p>${resolvePanel()}<pre id="commands"></pre>${button('copyCommands',t('复制命令','Copy commands'),'','primary')}</dialog>`
@@ -476,7 +477,8 @@ function render(){
  else styleStars();
  document.querySelectorAll('[data-act=role]').forEach(el=>el.setAttribute('aria-pressed',String(state.team.includes(el.dataset.val))))
 }
-document.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))syncProject()},true);
+let refreshAfterDialog=false;
+document.addEventListener('close',()=>{if(!document.querySelector('dialog[open]')){syncProject();if(refreshAfterDialog){refreshAfterDialog=false;render()}}},true);
 function showBackTop(){
  const top=by('backTop');
  if(top)top.hidden=window.scrollY<window.innerHeight*1.2
@@ -513,10 +515,10 @@ document.addEventListener('change',e=>{
   if(k==='minutes'){deadline=0;remaining=60*state.minutes}
   if(k==='major')question=0
  }else if(k==='backtest'){state.backtest=x.checked}
- else if(['client','date','roleLang'].includes(k)){
+ else if(['client','date','roleLang','installClient'].includes(k)){
   if(k==='date'&&!x.validity.valid)return;
-  state[k]=x.value;
-  if(by('installer')?.open){refreshCommands();save();return}
+  state[k==='installClient'?'client':k]=x.value;
+  if(by('installer')?.open){refreshCommands();if(save())refreshAfterDialog=true;return}
  }else return;
  const focused=document.activeElement===x;
  save();render();

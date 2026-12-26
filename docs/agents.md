@@ -65,4 +65,4 @@ python setup_agents.py opencode --project . --role defense
 
 Claude Code 和 OpenCode 可重复指定 `--role`，省略时复制全部。可选值为 `scope`、`literature`、`citation`、`method`、`data`、`editor`、`review`、`format`、`defense`、`lead`、`bibliography`、`stats`、`visual`、`replicate`、`logic`、`ethics`、`slides`、`blind`、`skeptic`。脚本为 Codex 复制完整技能，网页则可生成仅含所选角色的 `undergrad-thesis-team`。可以通过 `python setup_agents.py --help` 查看参数。
 
-[配置脚本](../setup_agents.py)只复制本仓库的文本文件，不安装外部依赖或更改全局配置。相同内容会跳过，发现不同的同名文件会在写入前停止。停用时只移除此次新增的配置文件，保留已有配置。配置过程无需联网，实际对话是否向模型服务发送材料取决于所用客户端和模型。
+[配置脚本](../setup_agents.py)只复制本仓库的文本文件，不安装外部依赖或更改全局配置。相同内容会跳过，发现不同的同名文件会在写入前停止。脚本不会删除或覆盖文件；停用时请对照上表的写入位置，手动移除由它新增的文件，已有配置和其他内容保持不动。配置过程无需联网，实际对话是否向模型服务发送材料取决于所用客户端和模型。

@@ -1,5 +1,6 @@
 """Exercise init.py and setup_agents.py against temporary directories."""
 import importlib.util
+import os
 import shutil
 import subprocess
 import sys
@@ -35,9 +36,11 @@ with tempfile.TemporaryDirectory() as tmp:
 
 
 def run_agents(*args, cwd=None):
+    # Windows pipes default to the ANSI code page on Python < 3.15; force UTF-8 for Chinese output.
+    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
     return subprocess.run(
         [sys.executable, str(ROOT / "setup_agents.py"), *args],
-        cwd=cwd, capture_output=True, text=True, encoding="utf-8",
+        cwd=cwd, capture_output=True, text=True, encoding="utf-8", env=env,
     )
 
 

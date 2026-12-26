@@ -8,7 +8,7 @@
 
 # Thesis Desk
 
-Thesis Desk is a static, offline-first workspace for Chinese undergraduate thesis projects. It helps students pick a topic, find and compare public AI skills, assign role prompts to coding agents, download thesis templates, track progress, rehearse a defense, and keep every record in their own browser. The interface supports Chinese and English; the original templates and handbooks are written in Chinese.
+Thesis Desk is a static, offline-first workspace for Chinese undergraduate thesis projects. It helps students pick a topic, find and compare public AI skills, assign role prompts to coding agents, download thesis templates, track progress, rehearse a defense, and keep every record in their own browser. The interface supports Chinese and English; the standalone `skills.html` selector, original templates and handbooks are written in Chinese.
 
 - **No account and no backend.** Records live in `localStorage`; the site never calls a model or sends data to a server.
 - **Zero runtime dependencies.** The workspace is plain HTML, CSS and JavaScript, and runs from GitHub Pages or a single offline HTML file.
@@ -44,7 +44,7 @@ python build_site.py --offline # also write the single-file HTML and ZIP into di
 | `templates/` | 11 blank thesis templates (Chinese) |
 | `skills/undergrad-thesis/` | Local skill and 19 role prompts |
 | `examples/` | Fictional practice cases (campus, software design, quantitative) |
-| `tests/`, `scripts/` | Link, license, metadata, script, unit and browser checks |
+| `tests/`, `scripts/` | Link, license, catalog, metadata, script, unit and browser checks |
 
 ## Privacy and data
 
