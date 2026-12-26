@@ -267,10 +267,17 @@ function library(){
  return panel(t('按阶段选提示词','Choose a stage'),choices()+`<p>${t('优先展示当前阶段。替换方括号内的内容，按院系规定记录 AI 使用情况。','Current stage first. Replace placeholders and follow school disclosure rules.')}</p>`)+grid(all.sort((a,b)=>Number(Math.floor(b/2)===state.stage)-Number(Math.floor(a/2)===state.stage)).map(i=>`<article><small>${label(steps[Math.floor(i/2)])}</small><p>${promptText(i)}</p>${button('copyPrompt',t('复制提示词','Copy prompt'),i)}</article>`))
 }
 function planText(){
- return ['# '+projectName(state)+' · '+t('进度','Plan'),state.date,...milestones().map((v,i)=>`- [${state.done.includes(i)?'x':' '}] ${v}`)].join('\n')
+ const lines=['# '+projectName(state)+' · '+t('进度','Plan'),state.date,...milestones().map((v,i)=>`- [${state.done.includes(i)?'x':' '}] ${v}`)];
+ const rows=ganttRows();
+ if(rows.some(r=>r.due)){
+  lines.push('',t('## 阶段计划（区间为估算）','## Stage plan (estimated intervals)'),'');
+  for(const r of rows)lines.push('- '+[r.name,r.start&&r.start+' →',r.due,r.source,r.text,r.conflict&&t('核对日期','Check date')].filter(Boolean).join(' '))
+ }
+ return lines.join('\n')
 }
 function tracker(){
- return studyLink()+panel('<span id="daysLeft">'+left()+'</span>',`<a class="plan-project" href="#project">${pict('project')}<span>${esc(projectName(state))}</span>${pict('north')}</a>`+progress()+`<div class="fields"><label>${t('答辩日期','Defense date')}<input id="date" type="date" min="1000-01-01" max="9998-12-31" value="${esc(state.date)}"></label>${button('exportPlan',t('导出计划','Export plan'))}</div>`)+panel(t('任务清单','Checklist'),undoControl()+milestones().map((x,i)=>`<div class="spread task"><label><input type="checkbox" data-task="${i}" ${state.done.includes(i)?'checked':''}> ${i<10?'<b>'+label(steps[i])+'</b> · ':''}${esc(x)}</label>${i>=10?button('remove',t('移除','Remove'),i).replace('<button','<button aria-label="'+esc(t('移除任务 ','Remove task ')+x)+'"'):''}</div>`).join('')+`<div class="row"><input id="newTask" value="${esc(tabRead(draftKey(active))||'')}" maxlength="160" aria-label="${t('添加自定义任务','Custom task')}" placeholder="${t('添加自定义任务','Custom task')}">${button('add',t('添加','Add'),'','primary')}</div><small id="draftHint" ${tabRead(draftKey(active))?'':'hidden'}>${t('草稿暂存在此标签页，添加后才会写入计划和备份。','Draft saved in this tab only. Add it to include it in plans and backups.')}</small>`)
+ return studyLink()+panel('<span id="daysLeft">'+left()+'</span>',`<a class="plan-project" href="#project">${pict('project')}<span>${esc(projectName(state))}</span>${pict('north')}</a>`+progress()+`<div class="fields"><label>${t('答辩日期','Defense date')}<input id="date" type="date" min="1000-01-01" max="9998-12-31" value="${esc(state.date)}"></label>${button('exportPlan',t('导出计划','Export plan'))}</div>`)+
+ gantt()+panel(t('任务清单','Checklist'),undoControl()+milestones().map((x,i)=>`<div class="spread task"><label><input type="checkbox" data-task="${i}" ${state.done.includes(i)?'checked':''}> ${i<10?'<b>'+label(steps[i])+'</b> · ':''}${esc(x)}</label>${i>=10?button('remove',t('移除','Remove'),i).replace('<button','<button aria-label="'+esc(t('移除任务 ','Remove task ')+x)+'"'):''}</div>`).join('')+`<div class="row"><input id="newTask" value="${esc(tabRead(draftKey(active))||'')}" maxlength="160" aria-label="${t('添加自定义任务','Custom task')}" placeholder="${t('添加自定义任务','Custom task')}">${button('add',t('添加','Add'),'','primary')}</div><small id="draftHint" ${tabRead(draftKey(active))?'':'hidden'}>${t('草稿暂存在此标签页，添加后才会写入计划和备份。','Draft saved in this tab only. Add it to include it in plans and backups.')}</small>`)
 }
 const listText=rows=>rows.map(s=>`- [${title(s)}](${s.url}) · ${s.repo} · ${licenseText(s)}${s.licenseStatus==='review'?t(' · 许可待复核',' · Review license'):''}`).join('\n');
 function project(){
@@ -317,6 +324,7 @@ function refreshDay(){
  if(badge)badge.textContent=risks().length+' '+t('项提醒','alerts')+' →';
  if(date)date.innerHTML=pict('date')+left();
  if(by('daysLeft'))by('daysLeft').textContent=left();
+ if(by('ganttBody'))by('ganttBody').innerHTML=ganttBody();
  if(by('alerts'))by('alerts').innerHTML=alertBody()
 }
 setInterval(refreshDay,15000);
@@ -583,6 +591,10 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const {act,val:v}=b.dataset,n=Number(v),s=skillById.get(n);
  const focused=document.activeElement;
+ if(act==='toTasks'){
+  const task=document.querySelector('[data-task]:not(:checked)')||document.querySelector('[data-task]');
+  task.scrollIntoView({block:'center'});task.focus({preventScroll:true});return
+ }
  if(act==='clearPrefs'){state.preferences=[];save();render();return}
  if(projectAction(act,v)){
   if(act==='openSample'&&isSample(active)){window.scrollTo(0,0);by('sampleBanner').focus({preventScroll:true})}

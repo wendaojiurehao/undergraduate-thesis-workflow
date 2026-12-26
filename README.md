@@ -24,6 +24,7 @@
 - [新版功能图解](docs/guide.md#新版功能图解)：院校要求与倒排日期、导师意见、复盘评分、量化与方法自查、备份恢复、版本历史和应急保护。
 - [论文技能选用指南](docs/github-resources.md)：100 个技能的来源、许可与适用任务。
 - [论文检查](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#study)：填写答辩日与院校要求，查看本周要补的材料。
+- [论文进度甘特图](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#plan)：按答辩日倒排十个阶段，调整院校截止日，查看逾期任务并导出计划。
 
 ## 我的论文路线
 

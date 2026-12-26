@@ -180,6 +180,23 @@ try{
  document.querySelector('[data-study="audit"][data-index="2"]').click()`);
  assert.ok(await c(`schedule()[9]==="2030-06-17"&&schedule()[1]==="2030-03-01"&&schedule()[7]==="2030-06-03"&&state.gates.includes(4)&&state.audit.includes(2)&&risks().some(x=>x.includes('900'))&&risks().some(x=>x.includes('Recheck sources'))&&projectFiles()['STUDY.md'].includes('Figure 1')`));
  await c('location.hash="plan"');await c.ready('!!by("newTask")');
+ assert.ok(await c(`document.querySelectorAll('.gantt-track circle').length===10&&by('ganttBody').innerText.includes("2030-03-01")`));
+ assert.ok(await c(`clickAct("toTasks");document.activeElement.matches("[data-task]:not(:checked)")`));
+ assert.ok(await c(`clickAct("school");by("entry").open&&by("recordForm").elements.namedItem("due1").value==="2030-03-01"`));
+ await c(`by("entry").close()`);
+ assert.ok(await c(`(()=>{
+  const RealDate=window.Date,task=by('newTask');
+  task.value='Unsaved';task.focus();
+  try{
+   let day="2030-06-10";
+   window.Date=class extends RealDate{constructor(...args){super(...(args.length?args:[day+'T12:00:00']))}};
+   lastDay='2030-06-09';refreshDay();
+   const dueToday=!!document.querySelector('.gantt-row:nth-child(9).today');
+   day="2030-06-11";refreshDay();
+   return dueToday&&!!document.querySelector('.gantt-row:nth-child(9).late')&&
+    document.activeElement===task&&by('newTask').value==='Unsaved'
+  }finally{window.Date=RealDate;refreshDay()}
+ })()`),'Midnight updates the chart without replacing the task input');
  await c(`by("newTask").value="Keep me";clickAct("add");document.querySelector('[data-task="10"]').click();window.confirm=()=>false;clickAct("remove")`);
  assert.equal(await c('state.tasks.length'),1);
  await c('window.confirm=()=>true;clickAct("remove")');
@@ -308,6 +325,11 @@ try{
    const problems=await layout(`english=${lang};Object.keys(pages).filter(k=>{
      history.replaceState(null,'','#'+k);render();
      if(k==='home')by('quickStart').open=true;
+     if(k==='plan'){
+      if(!state.date){state.date="2030-06-10";render()}
+      const tracks=[...document.querySelectorAll('.gantt-track')];
+      if(tracks.length!==10||tracks.some(svg=>svg.getBoundingClientRect().width<100))return true
+     }
     return page()!==k||!by('view').innerText.trim()||document.documentElement.scrollWidth>innerWidth+1
    })`);
    assert.deepEqual(problems,[],width+'px, English='+lang+' '+problems);
@@ -377,6 +399,10 @@ try{
   isSample(active)&&document.activeElement===by('sampleBanner')&&document.documentElement.scrollWidth<=innerWidth+1`));
  await tutorial(`document.querySelector('#sampleBanner a[href="#plan"]').click()`);
  await tutorial.ready('document.activeElement.dataset.task==="11"');
+ assert.ok(await tutorial(`document.querySelectorAll('.gantt-row.done').length===3&&
+  document.querySelectorAll('.gantt-track line').length===10&&by('ganttBody').scrollWidth<=by('ganttBody').clientWidth+1`));
+ assert.ok(await tutorial(`document.querySelector('[data-task="3"]').click();
+  document.querySelectorAll('.gantt-row.done').length===4`));
  await tutorial(`document.querySelector('[data-task="11"]').click();window.tutorialReload=true`);
  await tutorial.send('Page.reload',{ignoreCache:true});
  await until(async()=>{try{return await tutorial('!window.tutorialReload&&!!document.getElementById("sampleBanner")')}catch{return false}},'sample reload');
