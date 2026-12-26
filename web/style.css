@@ -16,6 +16,9 @@ button:active,.btn:active{transform:translateY(1px)}
 button.primary,.btn.primary{background:#195443;color:white;border-color:#195443}
 button.primary:hover{background:#103e34}
 :focus-visible{outline:3px solid #c98d3e;outline-offset:2px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip-link{position:fixed;top:8px;left:8px;z-index:100;transform:translateY(-200%);background:#195443;color:#fff;padding:10px 14px;border-radius:9px;font-size:14px}
+.skip-link:focus{transform:none;color:#fff}
 ::selection{background:#fae4b9;color:#173f37}
 svg:not(.meter svg,.mark){width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 h1,h2,h3,p{margin:0 0 14px}

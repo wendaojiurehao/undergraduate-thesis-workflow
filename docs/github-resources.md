@@ -4,9 +4,11 @@
 
 **100 个技能，按 10 类任务选择。** [打开在线选择器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/)，按关键词、分类和来源筛选，收藏后可以比较并导出清单。无需登录。也可以解压项目 ZIP，双击根目录的 `skills.html` 离线筛选。打开上游链接需要联网。
 
+<!-- toc:start -->
 [选题与开题 7](#选题与开题) · [检索与引用 13](#检索与引用) · [专业与方法 17](#专业与方法) · [数据与统计 15](#数据与统计) · [量化与预测 7](#量化与预测)
 
 [章节与修订 6](#章节与修订) · [图表与插图 10](#图表与插图) · [审阅与核查 8](#审阅与核查) · [排版与交付 12](#排版与交付) · [答辩与展示 5](#答辩与展示)
+<!-- toc:end -->
 
 ## 第一项技能怎么选
 
@@ -20,6 +22,7 @@
 
 编号仅用于查找。点击技能名查看固定版本的原文件，再到对应项目阅读安装说明、依赖和许可。带 † 的上游采用非商业许可。第三方服务可能收费或上传材料，先用公开样例试用。本地 `setup_agents.py` 只复制自己的角色或技能，不安装本表中的上游项目。
 
+<!-- catalog:start -->
 ## 选题与开题
 
 | 任务 | 技能与来源 | 什么时候选 |
@@ -169,6 +172,7 @@
 | 60 组织答辩报告 | [scientific-slides](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/scientific-slides/SKILL.md) · K-Dense-AI | 按时间规划科研口头报告的叙述、图表和演示页 |
 | 61 LaTeX 海报 | [latex-posters](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/latex-posters/SKILL.md) · K-Dense-AI | 用 beamerposter 等模板制作学术展示海报 |
 | 62 PowerPoint 海报 | [pptx-posters](https://github.com/K-Dense-AI/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/pptx-posters/SKILL.md) · K-Dense-AI | 从已确认的材料制作可编辑的单页 PPTX 科研海报 |
+<!-- catalog:end -->
 
 ## 新增技能练习
 

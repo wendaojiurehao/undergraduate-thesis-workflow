@@ -154,6 +154,7 @@ def main():
     assert sorted(int(s["id"]) for s in skills) == list(range(1, len(skills)+1))
     assert len(set(s["url"] for s in skills)) == len(skills) == 100
     assert all(re.fullmatch(r"https://github.com/[\w.-]+/[\w.-]+/blob/[a-f0-9]{40}/[\w./-]+", s["url"]) for s in skills)
+    assert all(isinstance(s.get("titleEN"), str) and s["titleEN"] and isinstance(s.get("noteEN"), str) and s["noteEN"] for s in skills)
     read = lambda p: p.read_text(encoding="utf8")
     roles = {p.stem[7:]: read(p) for p in sorted((ROOT / "skills/undergrad-thesis/references").glob("thesis-*.md"))}
     templates = {p.name: read(p) for p in sorted((ROOT / "templates").glob("*.md"))}

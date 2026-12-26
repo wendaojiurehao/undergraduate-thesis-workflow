@@ -1,0 +1,15 @@
+{
+  "name": "thesis-desk",
+  "private": true,
+  "description": "Offline-first undergraduate thesis workspace built as a static site.",
+  "license": "MIT",
+  "scripts": {
+    "build": "python build_site.py",
+    "test": "node tests/site.mjs",
+    "check": "python scripts/check.py",
+    "check:browser": "python scripts/check.py --browser"
+  },
+  "engines": {
+    "node": ">=22.20.0"
+  }
+}

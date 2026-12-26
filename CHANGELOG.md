@@ -2,7 +2,7 @@
 
 ## v1.4.0 · 100 个技能、草稿恢复与版本保护
 
-[在线工作台](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/) · [使用图解](https://github.com/wendaojiurehao/undergraduate-thesis-workflow#新版功能图解)
+[在线工作台](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/) · [使用图解](docs/guide.md#新版功能图解)
 
 - 修复表单写入失败清空输入、跨页删除后找不到草稿、单篇损坏阻断其他备份的问题。支持应急 JSON、原始记录和可恢复内容分开导出。
 - 修正满额删除、异常记录编号错配、中文输入法回车、复盘空日期和备份日期校验。删除前先核对备份。
@@ -13,7 +13,7 @@
 
 ## v1.3.0 · 80 个技能、修改稿和数据恢复
 
-[在线工作台](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/) · [使用图解](https://github.com/wendaojiurehao/undergraduate-thesis-workflow#新版功能图解)
+[在线工作台](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/) · [使用图解](docs/guide.md#新版功能图解)
 
 - 修复计时结束丢失输入、跨标签新增记录冲突、存储异常取消删除时切换论文的问题。新建、院校要求、意见和复盘表单可在同一标签页刷新后恢复。
 - 恢复备份时先检查空间，逐篇回读验证，支持只重试失败项。新增数据健康检查、完整复制修改稿和最近 5 个本地快照。撤销任务、草稿和快照不随 JSON 迁移。

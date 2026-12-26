@@ -1,6 +1,6 @@
 # 项目文件导航
 
-[项目首页](../README.md) · [在线工作台](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/) · [下载完整离线版](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/latest)
+[项目首页](../README.md) · [English](../README.en.md) · [使用教程](guide.md) · [在线工作台](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/) · [下载完整离线版](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/latest)
 
 ## 开始一篇论文
 
@@ -35,11 +35,11 @@
 
 | 要修改的内容 | 源文件 |
 | --- | --- |
-| 论文指南、案例、空白模板 | [docs/](./) · [examples/](../examples/) · [templates/](../templates/) |
+| 论文指南、案例、空白模板 | [docs/](./) · [examples/](../examples/) · [templates/](../templates/) · [使用教程](guide.md) |
 | 论文技能与角色 | [技能入口](../skills/undergrad-thesis/SKILL.md) · [角色定义](../skills/undergrad-thesis/references/) · [配置脚本](../setup_agents.py) |
-| 工作台 | [web/](../web/) 中的页面、样式、插画和脚本。技能目录数据来自根目录的 [skills.html](../skills.html) |
+| 工作台 | [web/](../web/) 中的页面、样式、插画和脚本。技能目录数据来自根目录的 [skills.html](../skills.html)，改动后运行 `python scripts/sync_catalog.py` 更新[技能指南](github-resources.md) |
 | 项目首页 | [封面](../assets/cover.svg) · [入口卡片](../assets/cards/) · [电脑截图](../assets/screenshots/desktop/) · [手机截图](../assets/screenshots/mobile/) |
-| 构建、检查与发布 | [构建脚本](../build_site.py) · [测试](../tests/) · [Pages 工作流](../.github/workflows/pages.yml) · [贡献指南](../CONTRIBUTING.md) |
+| 构建、检查与发布 | [构建脚本](../build_site.py) · [一键检查](../scripts/check.py) · [测试](../tests/) · [Pages 工作流](../.github/workflows/pages.yml) · [贡献指南](../CONTRIBUTING.md) |
 
 另见[安全说明](../SECURITY.md)、[路线图](../ROADMAP.md)及[真机测试清单](mobile-testing.md)。
 

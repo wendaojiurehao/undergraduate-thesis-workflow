@@ -3,6 +3,7 @@ name: Publish Thesis Desk
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   schedule:
     - cron: '27 3 * * 1'
@@ -13,22 +14,28 @@ permissions:
 
 concurrency:
   group: pages-${{ github.event.pull_request.number || 'production' }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   browser:
     runs-on: windows-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.20.0'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.10'
       - name: Test the offline ZIP and standalone HTML in isolated Edge profiles
         run: |
           python build_site.py --offline
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $html = Get-Item dist/Thesis-Desk-*.html
-          $zip = Get-Item dist/Thesis-Desk-*.zip
+          $html = Get-Item dist/Thesis-Desk-*.html | Where-Object { $_.Name -notmatch 'archive' } | Select-Object -First 1
+          $zip = Get-Item dist/Thesis-Desk-*.zip | Select-Object -First 1
           $folder = Join-Path $env:RUNNER_TEMP 'offline-workspace'
           Expand-Archive -LiteralPath $zip.FullName -DestinationPath $folder
           $index = Get-Item (Join-Path $folder 'index.html')
@@ -49,66 +56,87 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - if: matrix.browser == 'safari'
         run: sudo safaridriver --enable
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install Selenium
+        run: python -m pip install --disable-pip-version-check -r tests/requirements.txt
       - name: Exercise project switching and forms in a real browser
         run: |
-          python3 -m venv "$RUNNER_TEMP/webdriver"
-          source "$RUNNER_TEMP/webdriver/bin/activate"
-          python -m pip install --disable-pip-version-check selenium==4.35.0
           python build_site.py
           python tests/cross_browser.py ${{ matrix.browser }}
 
   package:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.10'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.20.0'
       - name: Build static site for review
         if: github.event_name == 'pull_request'
-        run: python3 build_site.py
+        run: python build_site.py
       - name: Build static site and check upstream definitions
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 build_site.py --refresh
+        run: python build_site.py --refresh
       - name: Check roadmap, local links, exports and project data
         run: |
-          python3 tests/links.py
-          python3 tests/licenses.py
+          python tests/links.py
+          python tests/licenses.py
+          python scripts/sync_catalog.py --check
+          python tests/meta.py
+          python tests/scripts.py
           node tests/site.mjs
-          python3 -m zipfile -t /tmp/thesis-desk-test.zip
-      - uses: actions/upload-pages-artifact@v5.0.1
+          python -m zipfile -t /tmp/thesis-desk-test.zip
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.event_name != 'pull_request'
         with:
           path: site
 
   release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release:')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: [package, browser, compatibility]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.10'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.20.0'
       - name: Verify and publish versioned offline downloads
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          version="$(git log -1 --format=%s | cut -d' ' -f2)"
+          version="${GITHUB_REF_NAME}"
           [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          # The tagged commit must already be reachable from main.
+          status="$(gh api "repos/${GITHUB_REPOSITORY}/compare/${GITHUB_SHA}...main" --jq .status)"
+          [[ "$status" == "ahead" || "$status" == "identical" ]]
           grep -Fq "const releaseVersion='$version'" web/app.js
-          python3 build_site.py --offline
+          python tests/meta.py
+          python build_site.py --offline
           cd dist
           sha256sum -c SHA256SUMS.txt
-          python3 -m zipfile -t "Thesis-Desk-$version.zip"
+          python -m zipfile -t "Thesis-Desk-$version.zip"
           node ../tests/browser.mjs "file://$PWD/Thesis-Desk-$version.html"
           unzip -q "Thesis-Desk-$version.zip" -d extracted
           node ../tests/browser.mjs "file://$PWD/extracted/index.html"
@@ -133,4 +161,4 @@ jobs:
       url: ${{ steps.publish.outputs.page_url }}
     steps:
       - id: publish
-        uses: actions/deploy-pages@v5.0.1
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

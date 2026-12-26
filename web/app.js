@@ -29,7 +29,7 @@ const by=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 const page=()=>Object.hasOwn(routes,location.hash.slice(1))?location.hash.slice(1):'home';
 const groupList=[...new Set(DB.skills.map(s=>s.group))];
-const title=s=>english?titlesEN[s.id-1]:s.title;
+const title=s=>english?s.titleEN:s.title;
 const heading=key=>label(routes[key]);
 const icon=key=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[Object.keys(routes).indexOf(key)]}"/></svg>`;
 const link=(url,text)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)} ↗</a>`;
@@ -86,9 +86,11 @@ const pict=(name)=>{
  return drawings[name]?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${drawings[name]}"/></svg>`:icon(name)
 };
 const logo=`<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#194c40"/><path d="M6 14l14 6 14-6-14-6z" fill="#f0d8a4"/><path d="M8 17v10l11 5V22zm24 0v10l-11 5V22z" fill="#fffaf0"/><path d="M20 12l14 5v7" fill="none" stroke="#e0bc77" stroke-width="1.3"/></svg>`;
-const quickNames=[
- ['浏览 100 个论文技能','Browse 100 skills'],['搭配 19 个辅助角色','Combine 19 roles'],['复制分阶段提示词','Copy a writing prompt'],
- ['避开常见研究误区','Avoid common pitfalls'],['计时演练与答辩提纲','Rehearse your talk'],['查看上游版本变化','Check source updates']
+const quickLabels=()=>[
+ t('浏览 '+DB.skills.length+' 个论文技能','Browse '+DB.skills.length+' skills'),
+ t('搭配 '+Object.keys(roleEN).length+' 个辅助角色','Combine '+Object.keys(roleEN).length+' roles'),
+ t('复制分阶段提示词','Copy a writing prompt'),
+ t('避开常见研究误区','Avoid common pitfalls'),t('计时演练与答辩提纲','Rehearse your talk'),t('查看上游版本变化','Check source updates')
 ];
 function offlineDownloads(){
  if(location.protocol==='file:')return '';
@@ -129,7 +131,7 @@ function home(){
  </section></div>
  ${studyLink()}
  <h2 class="tools-title">${t('常用工具','Quick access')}</h2>
- <div class="grid tools">${['skills','team','prompts','cases','defense','community'].map((k,i)=>`<a class="tile ${k}" href="#${k}"><span class="emblem">${pict(k)}</span><div><strong>${heading(k)}</strong><span>${label(quickNames[i])}</span></div>${pict('north')}</a>`).join('')}</div>`
+ <div class="grid tools">${['skills','team','prompts','cases','defense','community'].map((k,i)=>`<a class="tile ${k}" href="#${k}"><span class="emblem">${pict(k)}</span><div><strong>${heading(k)}</strong><span>${quickLabels()[i]}</span></div>${pict('north')}</a>`).join('')}</div>`
 }
 function flow(){
  return panel(t('专业路线','Choose your path'),choices()+intro())+grid(steps.map((s,i)=>`<article><small>STEP ${String(i+1).padStart(2,'0')}</small><h2>${label(s)}</h2><p>${s[2+Number(english)]}</p><div class="row">${button('template',t('下载模板','Template ↓'),s[6])}${button('stage',t('选此阶段','Select'),i,'primary')}</div></article>`))+link(repo+'/blob/main/docs/workflow.md',t('阅读中文操作手册','Chinese handbook'))
@@ -155,7 +157,7 @@ function licenseDetails(s){
 function card(s,reason=''){
  const saved=fav.has(s.id);
  return `<article class="skill"><div class="spread"><small>${reason||t(s.group,groupsEN[groupList.indexOf(s.group)])}</small>${button('favorite',pict('favorites'),s.id,'star'+(saved?' saved':''))}</div>
- <h2>${title(s)}</h2><code>${s.name}</code><p>${english?skillNotes[s.id-1]:s.desc}</p>
+ <h2>${esc(title(s))}</h2><code>${esc(s.name)}</code><p>${esc(english?s.noteEN:s.desc)}</p>
  <div class="meta">${link(s.url.split('/blob/')[0],s.repo)}${licenseDetails(s)}${s.latest?link(s.latest,statusText(s)):statusText(s)}</div>
  <div class="row">${link(s.url,t('原文','Source'))}${button('install',t('安装命令','Install command'),s.id)}</div></article>`
 }
@@ -172,7 +174,7 @@ function styleStars(){
  document.querySelectorAll('.star').forEach(b=>{b.setAttribute('aria-label',t('收藏','Favorite')+' '+title(skillById.get(Number(b.dataset.val))));b.setAttribute('aria-pressed',String(fav.has(skillById.get(Number(b.dataset.val)).id)))})
 }
 function searchFields(s){
- return [s.id,s.name,s.title,titlesEN[s.id-1],s.desc,skillNotes[s.id-1],s.group,groupsEN[groupList.indexOf(s.group)],s.repo,s.license,s.repoLicense].join(' ')
+ return [s.id,s.name,s.title,s.titleEN,s.desc,s.noteEN,s.group,groupsEN[groupList.indexOf(s.group)],s.repo,s.license,s.repoLicense].join(' ')
 }
 const queryWords=q=>q.trim().toLowerCase().split(/\s+/);
 const matches=(text,words)=>words.every(w=>text.toLowerCase().includes(w));
@@ -188,7 +190,7 @@ function results(){
  styleStars();
 }
 function recommend(){
- return methodHelper()+panel(t('根据三个条件匹配','Match by three criteria'),choices()+intro()+skillPreferences()+`<p>${t('标签显示推荐理由。可展开上方偏好查找专用技能，或到技能库查看全部 100 项。','Tags explain each match. Expand preferences for specialist skills or browse all 100 in Skills.')}</p>`+button('suggestTeam',t('用推荐角色组队','Build suggested team'),'','primary'))+grid(suggested().map(([s,r])=>card(s,r)))
+ return methodHelper()+panel(t('根据三个条件匹配','Match by three criteria'),choices()+intro()+skillPreferences()+`<p>${t('标签显示推荐理由。可展开上方偏好查找专用技能，或到技能库查看全部 '+DB.skills.length+' 项。','Tags explain each match. Expand preferences for specialist skills or browse all '+DB.skills.length+' in Skills.')}</p>`+button('suggestTeam',t('用推荐角色组队','Build suggested team'),'','primary'))+grid(suggested().map(([s,r])=>card(s,r)))
 }
 const routeKey=()=>[state.major,state.kind,state.stage,Number(isBacktest())].join('/');
 function teamNeedsReview(){
@@ -247,7 +249,7 @@ function tracker(){
 }
 const listText=rows=>rows.map(s=>`- [${title(s)}](${s.url}) · ${s.repo} · ${licenseText(s)}${s.licenseStatus==='review'?t(' · 许可待复核',' · Review license'):''}`).join('\n');
 function project(){
- return projectManager()+panel(t('生成我的论文目录','Build a project folder'),field('topic',t('当前论文题目（改名会保留记录）','Title (renaming keeps records)'))+choices()+'<div class="fields">'+client()+configLanguage()+'</div>'+intro()+`<p>${t('11 份中文模板、计划、检查与复盘记录、专业建议、技能清单及团队配置。解压到空目录，避免覆盖原稿。','Includes 11 Chinese templates, plan, review notes, recommendations, favorites and selected team configuration. Extract into an empty folder.')}</p>
+ return projectManager()+panel(t('生成我的论文目录','Build a project folder'),field('topic',t('当前论文题目（改名会保留记录）','Title (renaming keeps records)'))+choices()+'<div class="fields">'+client()+configLanguage()+'</div>'+intro()+`<p>${t(Object.keys(DB.templates).length+' 份中文模板、计划、检查与复盘记录、专业建议、技能清单及团队配置。解压到空目录，避免覆盖原稿。','Includes '+Object.keys(DB.templates).length+' Chinese templates, plan, review notes, recommendations, favorites and selected team configuration. Extract into an empty folder.')}</p>
  <p>${t('本次导出','Export preview')} · ${state.done.length} / ${milestones().length} ${t('任务已完成','tasks done')} · ${fav.size} ${t('项收藏','favorites')} · ${state.team.length} ${t('个角色','roles')}</p>
  <p>${state.team.map(id=>roleName(id)).join(' · ')||t('尚未选角色','No roles')}</p><div class="row">${button('projectZip',t('生成并下载 ZIP','Download project ZIP'),'','primary')}${go('team')}</div>`)+panel(t('单独下载中文模板','Individual Chinese templates'),`<div class="row">${Object.keys(DB.templates).map(x=>button('template',x.slice(0,-3)+' ↓',x.slice(0,-3))).join('')}</div>`)
 }
@@ -382,7 +384,7 @@ function morePages(){
 function shell(k){
  const sections=[['论文工作区','Workspace'],['写作与协作','Writing'],['学习与支持','Explore']];
  by('rail').innerHTML=`<a class="brand" href="#home">${logo}<span>Thesis Desk</span></a>
- <nav>${Object.keys(routes).map((x,i)=>(i%5===0?`<small>${label(sections[i/5])}</small>`:'')+
+ <nav aria-label="${t('主导航','Main navigation')}">${Object.keys(routes).map((x,i)=>(i%5===0?`<small>${label(sections[i/5])}</small>`:'')+
  `<a href="#${x}" ${k===x?'aria-current="page"':''}>${pict(x)}${heading(x)}${x==='favorites'?`<span class="badge">${favorites().length}</span>`:''}</a>`).join('')}</nav>
  <a class="rail-foot" href="${repo}/releases" target="_blank" rel="noopener noreferrer"><i></i>Thesis Desk <b>${releaseVersion}</b>${pict('north')}</a>`;
  by('top').innerHTML=`<div class="bread"><button type="button" data-act="menu" aria-controls="rail" aria-label="${t('打开导航','Navigation')}" aria-expanded="false" class="menu">${pict('menu')}</button>
@@ -404,7 +406,7 @@ function drawer(open){
 function openFinder(){
  drawer(false);
  const placeholder=t('搜索页面、技能、角色…','Search pages, skills and roles…');
- by('modal').innerHTML=`<dialog id="find" aria-label="${placeholder}"><div class="findbox">${pict('search')}<input id="term" autofocus autocomplete="off" aria-label="${placeholder}" placeholder="${placeholder}"><button data-act="escape" aria-label="${t('关闭搜索','Close search')}"><span>Esc</span>${pict('close')}</button></div><div id="hits"></div></dialog>`;
+ by('modal').innerHTML=`<dialog id="find" aria-label="${placeholder}"><div class="findbox">${pict('search')}<input id="term" autofocus autocomplete="off" aria-label="${placeholder}" aria-controls="hits" aria-describedby="hitsStatus" placeholder="${placeholder}"><button data-act="escape" aria-label="${t('关闭搜索','Close search')}"><span>Esc</span>${pict('close')}</button></div><div id="hits"></div><p id="hitsStatus" class="sr-only" role="status" aria-live="polite"></p></dialog>`;
  const items=[
  ...Object.entries(routes).map(([key,n])=>[key,label(n),t('页面','Page'),n.join(' ')]),
  ...Object.keys(roleEN).map(id=>['roles',roleName(id),t('角色','Role'),'thesis-'+id+' '+roleName(id,false)+' '+roleEN[id]+' '+DB.roles[id].split('description: ')[1].split('\n')[0]+' '+enRole(id),id]),
@@ -421,6 +423,7 @@ function openFinder(){
    return (i>9?'…':'')+body.slice(Math.max(0,i-9),i+q.length+14)+(body.length>i+q.length+14?'…':'')
   }
   by('hits').innerHTML=hits.map(([k,name,kind,id,v])=>`<button data-act="jump" data-val="${k}:${v||''}">${pict(k)}<strong>${esc(name)}</strong><span>${esc(context(name,kind,id))}</span>${pict('north')}</button>`).join('')||`<p>${t('没有找到，试试更短的关键词。','Try a shorter query.')}</p>`;
+  by('hitsStatus').textContent=t('找到 '+hits.length+' 条结果',hits.length+' '+(hits.length===1?'result':'results'));
  }
  by('term').oninput=search;
  by('find').onclick=e=>{if(e.target===by('find'))by('find').close()};
@@ -463,10 +466,11 @@ document.addEventListener('keydown',e=>{
 function render(){
  const k=page();document.documentElement.lang=t('zh-CN','en');
  document.title=heading(k)+' · Thesis Desk';
+ by('skipLink').textContent=t('跳到主要内容','Skip to main content');
  shell(k);mobileNav(k);
  by('view').dataset.route=k;
  const checkTeam=['project','team','recommend'].includes(k)?teamReview():'';
- by('view').innerHTML='<div id="storageStatus">'+storageWarning()+'</div>'+recoveryPanel()+checkTeam+pages[k]()+'<div id="modal"></div>';
+ by('view').innerHTML=(k==='home'?'':'<h1 class="sr-only">'+esc(heading(k))+'</h1>')+'<div id="storageStatus">'+storageWarning()+'</div>'+recoveryPanel()+checkTeam+pages[k]()+'<div id="modal"></div>';
  by('foot').textContent=t('仅在当前浏览器保存设置和进度。请及时导出，不要填写敏感信息。本站不调用 AI。','Settings and progress stay in this browser. Export regularly. No model calls. Original templates and source material remain in Chinese.');
  if(by('results'))results();
  else styleStars();
@@ -522,6 +526,7 @@ document.addEventListener('change',e=>{
  }
 });
 document.addEventListener('click',e=>{
+ if(e.target.closest('[data-skip]')){e.preventDefault();by('view').focus();return}
  const shortcut=e.target.closest('#dock a,#morePages a,.phone-brand');
  if(shortcut&&shortcut.hash==='#'+page())window.scrollTo(0,0);
  if(e.target.closest('a')&&document.body.classList.contains('open'))drawer(false);

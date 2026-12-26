@@ -85,8 +85,7 @@ for(const s of get('DB.skills')){
  assert.ok(guide.includes('| '+s.id+' '+s.title+' | ['+s.name+']('+s.url+')'),s.id+' catalog entry missing from guide')
 }
 assert.equal(get('Object.keys(DB.templates).length'),11);
-assert.equal(get('titlesEN.length'),100);
-assert.equal(get('skillNotes.length'),100);
+assert.ok(get('DB.skills.every(s=>s.titleEN&&s.noteEN)'));
 for(const client of ['codex','claude-code','opencode']){
  get('state.client="'+client+'";installRows=DB.skills;choicesByName.clear()');
  assert.equal(get('commandText()'),'');

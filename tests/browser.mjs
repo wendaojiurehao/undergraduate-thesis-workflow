@@ -147,6 +147,7 @@ try{
   document.querySelector('.star[data-val="24"]')!==null`));
  assert.ok(await c(`openFinder();by('term').value='sample size scenarios';by('term').dispatchEvent(new Event('input'));
   document.querySelector('#hits [data-val="skills:24"]')!==null`));
+ assert.ok(await c(`by('hitsStatus').textContent.includes('result')&&by('term').getAttribute('aria-controls')==='hits'`));
  await c('by("find").close();filter.q=""');
  // Use the real forms, controls and JSON, including a canceled batch.
  await c(`openFinder();window.clickAct=act=>document.querySelector('[data-act="'+act+'"]').click()`);
@@ -296,6 +297,17 @@ try{
    })`);
    assert.deepEqual(problems,[],width+'px, English='+lang+' '+problems);
   }
+  const a11y=await layout(`(english=${lang},Object.keys(routes).map(k=>{
+   history.replaceState(null,'','#'+k);render();
+   const headings=[...document.querySelectorAll('#view h1')];
+   return [k,headings.length,headings[0]?.textContent.trim(),document.querySelector('#rail nav').getAttribute('aria-label')]
+  }))`);
+  for(const [k,count,text,label] of a11y){
+   assert.equal(count,1,k+' should expose one h1');
+   assert.ok(text,k+' h1 needs text');
+   assert.ok(label,k+' navigation needs an accessible name');
+  }
+  assert.ok(await layout(`(english=${lang},history.replaceState(null,'','#skills'),render(),by('skipLink').click(),document.activeElement===by('view')&&location.hash==='#skills')`),'skip link focuses main content');
  }
  await c('location.hash="home"');
  await c.ready('!!document.querySelector(".hero")');
