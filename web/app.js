@@ -1,7 +1,7 @@
 
 'use strict';
 const repo='https://github.com/wendaojiurehao/undergraduate-thesis-workflow';
-const releaseVersion='v1.4.0';
+const releaseVersion='v1.4.1';
 const routes={
  home:['工作台','Overview'],flow:['论文流程','Roadmap'],recommend:['技能推荐','Recommendations'],
  skills:['技能库','Skills'],favorites:['我的收藏','Favorites'],roles:['角色中心','Agents'],team:['团队生成器','Team builder'],

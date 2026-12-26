@@ -51,7 +51,8 @@ jobs:
         include:
           - os: ubuntu-latest
             browser: firefox
-          - os: macos-latest
+          # Use the standard Intel pool while hosted arm64 runners are capacity constrained.
+          - os: macos-26-intel
             browser: safari
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
