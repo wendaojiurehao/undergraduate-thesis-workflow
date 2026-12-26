@@ -5,7 +5,7 @@
   "license": "MIT",
   "scripts": {
     "build": "python build_site.py",
-    "test": "node tests/site.mjs",
+    "test": "python scripts/check.py",
     "check": "python scripts/check.py",
     "check:browser": "python scripts/check.py --browser"
   },
