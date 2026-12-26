@@ -45,7 +45,7 @@
 | **09 答辩** | [五分钟陈述怎么分配时间？](templates/答辩提纲.md) | [答辩提纲](templates/答辩提纲.md) |
 | **10 归档** | [答辩后如何整理终稿和提交回执？](docs/submission.md) | [归档清单](templates/交付清单.md) |
 
-模板可以直接复制到 Word 或 WPS。学校的时间安排、表格和提交要求以本届院系通知为准。
+在[项目生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project)可单独下载论文计划、开题提纲、导师意见和答辩提纲的 Word（`.docx`）文件。文件在浏览器中生成，无需上传论文。其他模板可以复制到 Word 或 WPS。学校的时间安排、表格和提交要求以本届院系通知为准。
 
 ## 写作工具箱
 

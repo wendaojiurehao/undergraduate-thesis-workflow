@@ -34,6 +34,29 @@ def check(driver, url):
         assert driver.execute_script("return JSON.parse(backup()).project.topic") == title
     driver.refresh()
     assert element("#topic").get_attribute("value") == "Second"
+    # Observe the generated link through the DOM. WebDriver globals can be
+    # isolated from page scripts, particularly in Firefox.
+    for kind in ("plan", "proposal", "feedback", "defense"):
+        button = element(f'[data-act="wordExport"][data-val="{kind}"]')
+        driver.execute_script("""
+            const button = arguments[0];
+            document.addEventListener('click', function capture(event) {
+                if (!event.target.matches('a[download]')) return;
+                event.preventDefault();
+                document.removeEventListener('click', capture, true);
+                button.dataset.filename = event.target.download;
+                button.dataset.protocol = event.target.protocol;
+            }, true);
+        """, button)
+        button.click()
+        assert button.get_attribute("data-filename") == f"thesis-{kind}.docx", kind
+        assert button.get_attribute("data-protocol") == "blob:"
+        mime, size = driver.execute_script("""
+            const blob = wordDocument(wordBlocks(arguments[0]));
+            return [blob.type, blob.size];
+        """, kind)
+        assert mime == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        assert size > 0
     driver.get(url + "#study")
     element('.phase[open] input').click()
     assert driver.execute_script("return JSON.parse(backup()).project.gates.length") == 1

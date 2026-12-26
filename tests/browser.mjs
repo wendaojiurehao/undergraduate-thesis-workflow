@@ -85,6 +85,32 @@ try{
  await a.ready('state.done.length===3');
  const c=await open('project');
  assert.ok(await c('state.done.join()==="0,1,2"&&fav.size===1'));
+ // Exercise the real offline download path in the disposable browser profile.
+ const downloads=fs.mkdtempSync(path.join(profile,'word-'));
+ await c.send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:downloads});
+ for(const kind of ['plan','proposal','feedback','defense']){
+  const file=path.join(downloads,`thesis-${kind}.docx`);
+  assert.ok(await c(`(()=>{
+   const button=document.querySelector('[data-act=wordExport][data-val="${kind}"]');
+   if(!button?.offsetWidth||!button.textContent.trim())return false;
+   button.click();return true
+  })()`),kind+' download button');
+  await until(()=>fs.existsSync(file)&&fs.statSync(file).size>0,kind+' Word download');
+  const data=fs.readFileSync(file);
+  assert.equal(data.readUInt32LE(0),0x04034b50);
+  assert.ok(data.includes(Buffer.from('word/document.xml')));
+ }
+ await c.send('Browser.setDownloadBehavior',{behavior:'default'});
+ assert.ok(await c(`(()=>{
+  const original=DB.templates['开题提纲.md'],save=download;
+  let downloaded=false;
+  try{
+   download=()=>{downloaded=true};
+   DB.templates['开题提纲.md']=original.replace('2. **','1. **');
+   document.querySelector('[data-act=wordExport][data-val=proposal]').click();
+   return !downloaded&&!by('toast').hidden&&by('toast').textContent.includes('模板')
+  }finally{DB.templates['开题提纲.md']=original;download=save}
+ })()`),'Do not download a proposal with mismatched template numbering');
  await c(`window.confirm=()=>true;window.prompt=()=>"First";document.querySelector('[data-act=rename]').click();window.snap=backup();
  document.querySelector('[data-act=create]').click();by('newTitle').value='Second';document.querySelector('[data-act=confirmNew]').click()`);
  assert.ok(await c('!state.done.length&&!fav.size&&state.topic==="Second"'));
@@ -448,7 +474,7 @@ try{
  await tap('[data-act="create"]');
  await c.ready('!!by("createProject")?.open');
  assert.ok(await c('by("createProject").scrollWidth<=by("createProject").clientWidth'));
- console.log('Passed tablet drawer, keyboard focus, short forms, sample navigation, partial recovery, deleted drafts, IME, failed writes, timer, draft recovery, concurrent edits, midnight, quota, retry, snapshots, project switch, batch restore, checks, schedule, feedback, defense, undo, tab-specific reload, drafts, partial backup, team changes, bilingual search, duplicate commands, both languages at 7 widths and mobile touch interactions.');
+ console.log('Passed four DOCX downloads, tablet drawer, keyboard focus, short forms, sample navigation, partial recovery, deleted drafts, IME, failed writes, timer, draft recovery, concurrent edits, midnight, quota, retry, snapshots, project switch, batch restore, checks, schedule, feedback, defense, undo, tab-specific reload, drafts, partial backup, team changes, bilingual search, duplicate commands, both languages at 7 widths and mobile touch interactions.');
 }finally{
  for(const ws of sockets)ws.close();
  proc.kill();

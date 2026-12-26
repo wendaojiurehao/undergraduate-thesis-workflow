@@ -241,7 +241,8 @@ def main():
                         print(f"| [{row['id']} {row['title']}]({row.get('latest', row['url'])}) | {row['status']} | {row['licenseStatus']} |", file=report)
     output = ROOT / "site"
     output.mkdir(exist_ok=True)
-    files = ("index.html", "style.css", "app.js", "content.js", "study.js", "workspace.js", "guidance.js", "zip.js", "campus.svg")
+    files = ("index.html", "style.css", "campus.svg", "content.js", "zip.js", "docx.js",
+             "study.js", "workspace.js", "guidance.js", "word-content.js", "app.js")
     for file in files:
         shutil.copyfile(ROOT / "web" / file, output / file)
     payload = dict(skills=skills, roles=roles, templates=templates, checked=date)
