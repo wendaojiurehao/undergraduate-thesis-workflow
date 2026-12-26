@@ -202,7 +202,8 @@ dialog p{margin-top:14px}
 dialog::backdrop{background:#0f2c2380;backdrop-filter:blur(4px)}
 #find{padding:0;width:min(600px,94vw);margin-top:12vh}
 .findbox{display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line)}
-#term{border:0;outline:none;margin:0;padding:0;font-size:16px}
+#term{border:0;margin:0;padding:0;font-size:16px}
+#term:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
 .findbox button{padding:4px 8px}
 #hits{padding:8px;max-height:60vh;overflow:auto}
 #hits button{width:100%;border:0;justify-content:flex-start;padding:12px;text-align:left;color:#455b50}
@@ -239,12 +240,12 @@ summary{cursor:pointer;color:var(--sea)}
  .brand{font-size:18px;gap:7px;padding-inline:6px}
 }
 @media(max-width:900px){
- :root{--rail:0px}
+ :root{--rail:0px;scroll-padding-top:76px}
  #rail{display:none;top:63px;width:236px;box-shadow:10px 10px 25px #122c3e21}
  body.open #rail{display:flex}
  body.open .veil{display:block;position:fixed;inset:63px 0 0;z-index:5;background:#112e284d;backdrop-filter:blur(3px)}
  body.open{overflow:hidden}
- .menu{display:inline-flex;padding:7px}
+ .menu{display:inline-flex;min-width:44px;min-height:44px;padding:7px}
  #top{min-height:63px;position:sticky;top:0;z-index:7;background:#fbfcfa}
  .bread strong{font-size:16px}
  .hero-text{width:67%}
@@ -267,7 +268,7 @@ button:disabled{cursor:not-allowed;opacity:.5}
 #extraFilters{display:contents}
 #view:focus{outline:none}
 @media(max-width:680px){
- :root{--gutter:clamp(12px,4vw,20px);--bottom:calc(65px + env(safe-area-inset-bottom));scroll-padding:76px 0 calc(var(--bottom) + 16px)}
+ :root{--gutter:clamp(12px,4vw,20px);--bottom:calc(65px + env(safe-area-inset-bottom));scroll-padding:calc(76px + env(safe-area-inset-top)) 0 calc(var(--bottom) + 16px)}
  body{padding-bottom:var(--bottom);-webkit-text-size-adjust:100%}
  body:has(dialog[open]){overflow:hidden}
  button,.btn,select,input:not([type=checkbox]),.skill .row a,.overview .spread a,summary{min-height:44px}
@@ -382,6 +383,7 @@ button:disabled{cursor:not-allowed;opacity:.5}
  dialog .spread h2{margin:0}
  dialog .spread button,.findbox button{min-width:44px;padding:0}
  dialog::backdrop{background:#0d282368;backdrop-filter:blur(3px)}
+ #morePages{scroll-padding-top:76px}
  #morePages .spread{position:sticky;top:-18px;background:white;z-index:1;padding:8px 0;border-bottom:1px solid var(--line)}
  #morePages nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
  #morePages nav small{grid-column:1/-1;margin:14px 4px 3px}

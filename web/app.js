@@ -422,11 +422,16 @@ function shell(k){
  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.05c-3.06.66-3.71-1.3-3.71-1.3-.5-1.27-1.22-1.61-1.22-1.61-1-.68.08-.67.08-.67 1.1.08 1.68 1.13 1.68 1.13.98 1.68 2.58 1.19 3.2.91.1-.71.39-1.19.7-1.46-2.44-.27-5.01-1.22-5.01-5.43 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.92 0 0 .93-.3 3.03 1.13A10.6 10.6 0 0 1 12 6.32c.94 0 1.87.13 2.75.37 2.1-1.43 3.02-1.13 3.02-1.13.61 1.52.23 2.64.12 2.92.7.77 1.13 1.75 1.13 2.95 0 4.22-2.58 5.15-5.03 5.42.4.34.75 1.01.75 2.04v3.02c0 .29.2.64.76.53A11 11 0 0 0 12 1Z"/></svg></a></div>`;
 }
 function drawer(open){
+ const wasOpen=document.body.classList.contains('open');
  document.body.classList.toggle('open',open);
  const button=document.querySelector('.menu');
  if(!button)return;
+ for(const el of document.querySelectorAll('#view,#foot,#skipLink,.toplinks,.page-identity,#backTop'))el.inert=open;
  button.setAttribute('aria-expanded',String(open));
- button.innerHTML=pict(open?'close':'menu')
+ button.setAttribute('aria-label',open?t('关闭导航','Close navigation'):t('打开导航','Open navigation'));
+ button.innerHTML=pict(open?'close':'menu');
+ if(open)by('rail').querySelector('[aria-current]')?.focus();
+ else if(wasOpen)(button.offsetWidth?button:by('view')).focus({preventScroll:true})
 }
 function openFinder(){
  drawer(false);
@@ -491,8 +496,10 @@ document.addEventListener('keydown',e=>{
 function render(){
  const k=page();document.documentElement.lang=t('zh-CN','en');
  document.title=heading(k)+' · Thesis Desk';
+ by('view').setAttribute('aria-label',heading(k));
  by('skipLink').textContent=t('跳到主要内容','Skip to main content');
  shell(k);mobileNav(k);
+ if(document.body.classList.contains('open'))drawer(true);
  by('view').dataset.route=k;
  const checkTeam=['project','team','recommend'].includes(k)?teamReview():'';
  by('view').innerHTML=(k==='home'?'':'<h1 class="sr-only">'+esc(heading(k))+'</h1>')+'<div id="storageStatus">'+storageWarning()+'</div>'+recoveryPanel()+sampleBanner()+checkTeam+pages[k]()+'<div id="modal"></div>';
@@ -513,8 +520,11 @@ window.addEventListener('resize',()=>{
  if(document.body.classList.contains('open')&&(window.innerWidth<=680||window.innerWidth>900))drawer(false);
  showBackTop()
 });
-function changePage(){document.body.classList.remove('open');render();window.scrollTo(0,0)}
-window.addEventListener('hashchange',changePage);
+function changePage(){
+ if(document.body.classList.contains('open'))drawer(false);
+ render();window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',()=>{changePage();by('view').focus({preventScroll:true})});
 document.addEventListener('input',e=>{
  if(e.target.id==='newTask'){
   tabWrite(draftKey(active),e.target.value);by('draftHint').hidden=!e.target.value;return
@@ -572,6 +582,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('a')&&document.body.classList.contains('open'))drawer(false);
  const b=e.target.closest('[data-act]');if(!b)return;
  const {act,val:v}=b.dataset,n=Number(v),s=skillById.get(n);
+ const focused=document.activeElement;
  if(act==='clearPrefs'){state.preferences=[];save();render();return}
  if(projectAction(act,v)){
   if(act==='openSample'&&isSample(active)){window.scrollTo(0,0);by('sampleBanner').focus({preventScroll:true})}
@@ -633,6 +644,12 @@ document.addEventListener('click',e=>{
  if(act==='restart'){deadline=0;remaining=60*state.minutes}
  if(act==='next')question=(question+1)%(questions.length+1);
  if(act==='outline')return download('slides.md',outline().join('\n\n'));
- save();render()
+ save();render();
+ if(act==='lang'&&focused===b)document.querySelector('[data-act=lang]').focus({preventScroll:true});
+ if(act==='add'&&focused?.id==='newTask')by('newTask')?.focus();
+ if(['role','timer','restart','next'].includes(act)&&focused===b){
+  const target=[...document.querySelectorAll(`[data-act="${act}"]`)].find(el=>el.dataset.val===v);
+  target?.focus()
+ }
 });
 changePage();
