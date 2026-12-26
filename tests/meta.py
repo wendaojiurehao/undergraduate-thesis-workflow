@@ -1,30 +1,42 @@
 """Check release version and catalog counts across the app and documentation."""
 import json
 import re
+import sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root / "scripts"))
+from release_notes import release_notes
+
 app = (root / "web" / "app.js").read_text(encoding="utf-8")
 release = re.search(r"const releaseVersion='(v\d+\.\d+\.\d+)'", app)
 assert release, "releaseVersion missing from web/app.js"
 version = release[1]
 
 readme = (root / "README.md").read_text(encoding="utf-8")
-downloads = []
-for path in [root / "README.md", *sorted((root / "docs").glob("*.md"))]:
+guide_formats = set()
+for path in [root / "README.md", root / "README.en.md", *sorted((root / "docs").glob("*.md"))]:
     text = path.read_text(encoding="utf-8")
-    downloads += re.findall(r"releases/download/(v\d+\.\d+\.\d+)/Thesis-Desk-(v\d+\.\d+\.\d+)\.(?:html|zip)", text)
-assert downloads, "README has no offline download links"
-wrong = [(tag, file) for tag, file in downloads if tag != version or file != version]
-assert not wrong, f"README/docs download links point to {wrong}, expected {version}"
-assert len(downloads) >= 2, "Expected offline download links in README/docs"
+    for link in re.findall(r'releases/download/[^/\s)"]+/Thesis-Desk-[^\s)"]+', text):
+        ext = link.rsplit(".", 1)[-1]
+        assert ext in {"html", "zip"} and link == f"releases/download/{version}/Thesis-Desk-{version}.{ext}", \
+            f"Unexpected offline download in {path.name}: {link}"
+        if path.name == "guide.md":
+            guide_formats.add(ext)
+assert guide_formats == {"html", "zip"}, "docs/guide.md must link both HTML and ZIP downloads"
 
 changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
 latest = re.search(r"^## (v\d+\.\d+\.\d+)", changelog, re.M)
 assert latest and latest[1] == version, "CHANGELOG first version does not match releaseVersion"
-# The release job extracts notes with grep "## <version> ", so the heading needs a space and a summary.
-assert re.search(rf"^## {re.escape(version)} \S", changelog, re.M), \
-    "CHANGELOG heading must keep a space after the version, e.g. '## vX.Y.Z · summary'"
+release_notes(changelog, version)
+sample = "## 未发布\n\nNext\n## v1.2.30 · Later\nLater\n## v1.2.3 · Test\n### Details\nFix\n## v1.2.2 · Old\nOld"
+assert release_notes(sample, "v1.2.3") == "## v1.2.3 · Test\n### Details\nFix\n"
+for invalid in [sample + "\n" + sample, "## v1.2.3 · Empty\n", "## v1.2.30 · Other\nOther"]:
+    try:
+        release_notes(invalid, "v1.2.3")
+    except ValueError:
+        continue
+    raise AssertionError("Missing, empty or duplicate release notes must stop publishing")
 
 roadmap = (root / "ROADMAP.md").read_text(encoding="utf-8")
 roadmap_version = re.search(r"^## (v\d+\.\d+\.\d+)", roadmap, re.M)
@@ -55,9 +67,10 @@ tools_doc = (root / "docs" / "tools.md").read_text(encoding="utf-8")
 assert f"{len(catalog)} 个技能" in tools_doc, "docs/tools.md skill count is stale"
 
 workflow = (root / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
-uses = re.findall(r"^\s*uses:\s*([^\s#]+)", workflow, re.M)
+uses = re.findall(r"^[ \t]*(?:-[ \t]+)?uses:[ \t]*([^\s#]+)", workflow, re.M)
+assert len(uses) == workflow.count("uses:"), "Unrecognized action syntax in pages.yml"
 assert uses and all(re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", action) for action in uses), \
     "Pin every GitHub Action in pages.yml to a full commit SHA"
 
-print(f"Release metadata consistent: {version} across app, README, CHANGELOG and ROADMAP; "
+print(f"Checked {len(uses)} pinned actions. Release metadata consistent: {version} across app, README, CHANGELOG and ROADMAP; "
       f"catalog {counts[0]} skills, {counts[1]} roles, {counts[2]} templates, {counts[3]} groups.")

@@ -48,7 +48,7 @@ def main():
     run(python, "tests/scripts.py")
     for script in sorted((ROOT / "web").glob("*.js")):
         run(node, "--check", script)
-    run(node, "tests/site.mjs")
+    run(node, "tests/site.mjs", python)
     if args.browser:
         run(node, "tests/browser.mjs")
     print("All checks passed.")

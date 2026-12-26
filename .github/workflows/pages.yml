@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages-${{ github.event.pull_request.number || 'production' }}
+  group: pages-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -91,18 +91,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python build_site.py --refresh
-      - name: Check roadmap, local links, exports and project data
-        run: |
-          python tests/links.py
-          python tests/licenses.py
-          python tests/catalog.py
-          python scripts/sync_catalog.py --check
-          python tests/meta.py
-          python tests/scripts.py
-          node tests/site.mjs
-          python -m zipfile -t /tmp/thesis-desk-test.zip
+      - name: Run local checks against the prepared site
+        run: python scripts/check.py --no-build
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: site
 
@@ -141,14 +133,13 @@ jobs:
           node ../tests/browser.mjs "file://$PWD/Thesis-Desk-$version.html"
           unzip -q "Thesis-Desk-$version.zip" -d extracted
           node ../tests/browser.mjs "file://$PWD/extracted/index.html"
-          awk '/^## / {if (++num == 2) exit} num == 1 {print}' ../CHANGELOG.md > notes.md
-          grep -Fq "## $version " notes.md
+          python ../scripts/release_notes.py "$version" notes.md
           gh release create "$version" "Thesis-Desk-$version.html" "Thesis-Desk-$version.zip" SHA256SUMS.txt \
             --target "$GITHUB_SHA" --title "Thesis Desk $version" --notes-file notes.md --latest
 
   deploy:
     if: >-
-      always() && !cancelled() && github.event_name != 'pull_request' &&
+      always() && !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
       needs.package.result == 'success' && needs.browser.result == 'success' &&
       needs.compatibility.result == 'success' &&
       (needs.release.result == 'success' || needs.release.result == 'skipped')

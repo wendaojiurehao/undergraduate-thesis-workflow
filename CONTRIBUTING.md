@@ -22,6 +22,10 @@
 
 ## 发布与复测
 
+`npm test` 会重新构建并执行与 `python scripts/check.py` 相同的检查，包括逐项比对项目 ZIP 内的文件名和内容。CI 已构建网站，使用 `--no-build` 保留上游核查结果。
+
+发布前把「未发布」中的相应条目移到 `## vX.Y.Z · 版本摘要` 下，每个版本只保留一个标题。运行 `python scripts/release_notes.py v1.4.0 dist/notes.md` 可在构建离线包后预览指定版本说明，请替换为实际版本号。只有 `main` 的工作流能更新 Pages，标签发布不会覆盖线上站点。
+
 将版本写入 `web/app.js`、`CHANGELOG.md`、`ROADMAP.md` 和 `docs/guide.md` 的下载链接，先运行 `python tests/meta.py` 确认一致。合并到 `main` 后推送版本标签（如 `git tag v1.4.0 && git push origin v1.4.0`）：工作流会核对标签提交已在 `main` 上、检查版本并测试离线包，然后创建 Release。普通提交只更新 Pages。发布失败时请查看 Actions 日志，保留已有版本和标签。
 
 在下载目录用 Linux 的 `sha256sum -c SHA256SUMS.txt` 或 macOS 的 `shasum -a 256 -c SHA256SUMS.txt` 核对两个文件。Windows 可运行 `Get-FileHash -Algorithm SHA256 Thesis-Desk-*` 并与清单逐项比较。
