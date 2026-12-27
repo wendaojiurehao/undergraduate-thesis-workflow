@@ -412,7 +412,9 @@ function deleteCurrent(){
  const cancel=()=>notice(t('存储异常，已取消删除。','Storage unavailable. Deletion cancelled.'));
  // Deletion may be the only way to free space. Only the last thesis needs a replacement.
  if(volatile)return cancel();
- const next=rest[0]||uid();
+ // Deleting the sample returns to the thesis this tab opened it from.
+ const previous=isSample(removed)?tabRead(sampleReturnKey):null;
+ const next=(rest.includes(previous)&&!isSample(previous)?previous:rest[0])||uid();
  if(!rest.length&&!writable(prefix+next,defaults()))return cancel();
  try{
   localStorage.removeItem(key);

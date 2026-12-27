@@ -31,7 +31,8 @@ assert latest and latest[1] == version, "CHANGELOG first version does not match 
 release_notes(changelog, version)
 sample = "## 未发布\n\nNext\n## v1.2.30 · Later\nLater\n## v1.2.3 · Test\n### Details\nFix\n## v1.2.2 · Old\nOld"
 assert release_notes(sample, "v1.2.3") == "## v1.2.3 · Test\n### Details\nFix\n"
-for invalid in [sample + "\n" + sample, "## v1.2.3 · Empty\n", "## v1.2.30 · Other\nOther"]:
+for invalid in [sample + "\n" + sample, "## v1.2.3 · Empty\n", "## v1.2.30 · Other\nOther",
+                sample + "\n## v1.2.3\nDuplicate", sample + "\n##  v1.2.3\tDuplicate\nMore"]:
     try:
         release_notes(invalid, "v1.2.3")
     except ValueError:

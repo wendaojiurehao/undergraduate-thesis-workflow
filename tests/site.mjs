@@ -52,6 +52,14 @@ const sampleQuota=browser();
 assert.ok(sampleQuota(`const beforeSample=backup(),priorId=active;
  localStorage.setItem=()=>{throw Error("quota")};openSample();
  active===priorId&&backup()===beforeSample&&projectIds().length===1&&!volatile`));
+const sampleReturn=browser();
+assert.ok(sampleReturn(`state.topic="Older";save();const older=active;
+ newProject("Recent");const recent=active;openSample();const sampleId=active;
+ deleteCurrent();active===recent&&state.topic==="Recent"&&readMeta(lastKey)===recent&&
+ projectIds().length===2&&projectIds().includes(older)&&!projectIds().includes(sampleId)`));
+assert.ok(sampleReturn(`openSample();localStorage.removeItem(prefix+recent);
+ deleteCurrent();active===older&&state.topic==="Older"&&readMeta(lastKey)===older&&
+ tabRead(tabKey)===older&&projectIds().length===1`),'Fall back when another tab deleted the original thesis');
 const release=get('releaseVersion');
 for(const en of [false,true]){
  const html=get('english='+en+';home()');
