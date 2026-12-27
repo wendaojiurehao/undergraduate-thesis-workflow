@@ -183,6 +183,14 @@ def validate_changes(root, config, base_head=None):
     return {"files": files, "added": added, "deleted": deleted, "diff": review_diff}
 
 
+def require_clean(root):
+    """Never discard local uncommitted work when a developer invokes the runner."""
+    dirty = changed_files(root)
+    if dirty:
+        sample = ", ".join(dirty[:5]) + (" …" if len(dirty) > 5 else "")
+        raise AutomationError(f"工作区有未提交改动，已拒绝运行以免覆盖；请先提交或清理：{sample}")
+
+
 def reset_worktree(root):
     git(root, "reset", "--hard", "-q", "HEAD")
     git(root, "clean", "-fdq")
@@ -204,6 +212,11 @@ def run_agent(root, agent, prompt, model, opencode_command, timeout, env=None):
         return False, str(exc)
     output = ANSI.sub("", (cp.stdout or "") + ("\n" + cp.stderr if cp.returncode and cp.stderr else ""))
     return cp.returncode == 0, output
+
+
+def response_text(text):
+    """The model answer precedes the diagnostic stderr block."""
+    return (text or "").split("\n[stderr]\n", 1)[0].strip()
 
 
 def first_status(text):
@@ -278,7 +291,6 @@ def review_prompt(task, diff_text):
 
 
 def run_audit(root, config, model, opencode_command, output_dir):
-    reset_worktree(root)
     ok, output = run_agent(root, "automation-auditor", audit_prompt(), model, opencode_command,
                            config["agent_timeout_seconds"])
     save_text(output_dir, "audit.md", output)
@@ -299,6 +311,8 @@ def finish_failed(output_dir, result, error):
 
 def run_fix(root, config, task, title, model, opencode_command, output_dir, mode="fix", audit_report=""):
     result = base_result(mode, model, title=title)
+    if changed_files(root):
+        return finish_failed(output_dir, result, "工作区有未提交改动，已拒绝运行以免覆盖；请先提交或清理。")
     base_head = git(root, "rev-parse", "HEAD").stdout.strip()
     result["base_head"] = base_head
     if audit_report:
@@ -339,7 +353,7 @@ def run_fix(root, config, task, title, model, opencode_command, output_dir, mode
         decision = first_status(review_output)
         if decision == "APPROVE":
             result.update(status="ready", files=changes["files"], added=changes["added"], deleted=changes["deleted"],
-                          summary=(_head(output, 1200) + "\n\n独立审查：APPROVE").strip(), error="")
+                          summary=(_head(response_text(output), 1200) + "\n\n独立审查：APPROVE").strip(), error="")
             write_result(output_dir, result)
             print(f"自动修复通过检查与审查：{', '.join(changes['files'])}")
             return 0
@@ -359,11 +373,12 @@ def run_fix(root, config, task, title, model, opencode_command, output_dir, mode
 def do_audit(root, config, model, opencode_command, output_dir):
     result = base_result("audit", model, title="自动巡检")
     try:
+        require_clean(root)
         status, output = run_audit(root, config, model, opencode_command, output_dir)
     except AutomationError as exc:
         return finish_failed(output_dir, result, str(exc))
     result.update(status="no_findings" if status == "NO_FINDINGS" else "audit_finding",
-                  summary=_head(output, 5000), files=[])
+                  summary=_head(response_text(output), 5000), files=[])
     write_result(output_dir, result)
     print("巡检完成：" + ("未发现需修改的问题" if status == "NO_FINDINGS" else "发现候选缺陷，报告已保存"))
     return 0
@@ -371,6 +386,8 @@ def do_audit(root, config, model, opencode_command, output_dir):
 
 def do_auto(root, config, model, opencode_command, output_dir):
     result = base_result("auto", model, title="自动巡检修复")
+    if changed_files(root):
+        return finish_failed(output_dir, result, "工作区有未提交改动，已拒绝运行以免覆盖；请先提交或清理。")
     tests_ok, baseline = run_tests(root, config)
     save_text(output_dir, "baseline-checks.txt", baseline)
     if tests_ok:
@@ -383,9 +400,10 @@ def do_auto(root, config, model, opencode_command, output_dir):
             write_result(output_dir, result)
             print("自动巡检未发现需要修复的问题。")
             return 0
-        title = finding_title(audit_output, "自动巡检修复")
-        return run_fix(root, config, audit_output, title, model, opencode_command, output_dir,
-                       mode="auto", audit_report=audit_output)
+        clean_audit = response_text(audit_output)
+        title = finding_title(clean_audit, "自动巡检修复")
+        return run_fix(root, config, clean_audit, title, model, opencode_command, output_dir,
+                       mode="auto", audit_report=clean_audit)
     task = (
         "当前主分支的项目检查失败。请根据以下失败输出定位并修复一个最小缺陷；不得削弱测试、跳过检查或修改流程文件。"
         "先阅读相关源码和测试，确认根因后再修改。\n\n<check_output>\n" + _tail(baseline, 10000) + "\n</check_output>"
@@ -395,7 +413,6 @@ def do_auto(root, config, model, opencode_command, output_dir):
 
 
 def do_fix(root, config, task, title, model, opencode_command, output_dir, issue=None):
-    reset_worktree(root)
     result_code = run_fix(root, config, task, title or "自动维护任务", model, opencode_command, output_dir)
     if issue is not None:
         path = output_dir / "result.json"

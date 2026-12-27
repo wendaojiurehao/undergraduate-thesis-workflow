@@ -140,6 +140,17 @@ with tempfile.TemporaryDirectory() as tmp:
             raise AssertionError("guard accepted " + name)
         auto.reset_worktree(repo)
 
+    # Dirty local worktrees are refused so a local run never discards uncommitted work.
+    (repo / "README.md").write_text("keep my uncommitted edit\n", encoding="utf8")
+    with fake_control(base, audit=["NO_FINDINGS"]) as cmd:
+        out = output_dir(base, "run-dirty")
+        assert auto.do_audit(repo, config, "test/model", cmd, out) == 1
+        result = json.loads((out / "result.json").read_text("utf8"))
+        assert result["status"] == "failed" and "未提交" in result["error"]
+        assert (repo / "README.md").read_text("utf8") == "keep my uncommitted edit\n"
+        assert not (out / "audit.md").exists()
+    auto.reset_worktree(repo)
+
     # Read-only audit with no findings makes no changes and needs no model fix.
     with fake_control(base, audit=["NO_FINDINGS"], maintain=["fixed"], review=["APPROVE"]) as cmd:
         out = output_dir(base, "run-audit")

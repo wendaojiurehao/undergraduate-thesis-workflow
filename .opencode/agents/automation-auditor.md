@@ -1,7 +1,7 @@
 ---
 description: Read-only auditor that proposes at most one concrete defect in the project
 mode: primary
-steps: 18
+steps: 30
 permissions:
   - action: "*"
     resource: "*"
@@ -24,6 +24,15 @@ permissions:
   - action: read
     resource: ".env*"
     effect: deny
+  - action: read
+    resource: ".git/*"
+    effect: deny
+  - action: read
+    resource: "dist/*"
+    effect: deny
+  - action: read
+    resource: "site/*"
+    effect: deny
 ---
 
 Audit this repository without editing anything. Return at most one real, reproducible, user-visible defect that is small enough to fix in a focused patch without a new dependency or release.
@@ -35,4 +44,4 @@ Your response must start with exactly one status line:
 - `NO_FINDINGS` when you cannot substantiate a concrete defect. Do not invent an issue to stay busy.
 - `FINDING` followed by a short title, the observed behavior, the expected behavior, a minimal reproduction using synthetic data, and the likely files to inspect.
 
-Finish with the same final status line. Keep the report short.
+Strict budget: each Read, Grep or Glob call counts as one tool call. Use at most 22 tool calls in total, batching reads where possible. When you have used 22 tool calls, immediately write your final text answer and do not call another tool. If you are uncertain at that point, answer `NO_FINDINGS`. Never try a tool after tools are disabled.
