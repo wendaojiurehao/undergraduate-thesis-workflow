@@ -156,6 +156,8 @@ def inspect_case(case):
             for node in root.iter():
                 if node.text:
                     values.append(node.text)
+                if node.tail:
+                    values.append(node.tail)
                 values.extend(node.attrib.values())
             visible[entry] = values
         rendered = "\n".join(paragraph["text"] for paragraph in paragraphs)
@@ -228,6 +230,8 @@ def validator_self_test():
          ["SECRET-PART"]),
         ("forbidden term across line break", fixture_paragraph('<w:t>第一行</w:t><w:br/><w:t>第二行</w:t>'), ["第一行\n第二行"]),
         ("forbidden term in attribute", fixture_paragraph('<w:t data-note="SECRET-ATTR">ok</w:t>'), ["SECRET-ATTR"]),
+        ("forbidden term in element tail",
+         fixture_paragraph('<w:t>head</w:t>SECRET-&amp;TAIL<w:t>tail</w:t>'), ["SECRET-&TAIL"]),
     ]
     for label, paragraphs_xml, forbid in probes:
         try:
@@ -282,7 +286,7 @@ run('render=()=>{};notice=()=>{}');
  // CRLF, whitespace-only blank lines and loose list spacing must not break the proposal template.
  run(`var wordTpl=DB.templates['开题提纲.md'];
 const wordReformatted=wordTpl.replace(/\\n/g,'\\r\\n')
- .replace(/\\r\\n\\r\\n/g,'\\r\\n \\t\\r\\n')
+ .replace(/\\r\\n\\r\\n/g,'\\r\\n\\u3000\\u00a0\\t\\r\\n')
  .replace(/\\r\\n(?=\\d+\\. )/g,'\\r\\n\\r\\n');
 DB.templates['开题提纲.md']=wordReformatted;`);
  const headings=run(`wordBlocks('proposal').filter(b=>b.type==='heading').map(b=>b.text)`);
@@ -348,9 +352,9 @@ def self_test():
     checked = validator_self_test()
     root = Path(__file__).resolve().parents[1]
     site = Path(os.environ.get("THESIS_SITE_DIR") or (root / "site"))
-    shared = ("docx.js", "word-content.js", "zip.js")
-    current = all((site / name).is_file() and (root / "web" / name).is_file() and
-                  (site / name).read_bytes() == (root / "web" / name).read_bytes() for name in shared)
+    shared = sorted(path.name for path in (root / "web").glob("*.js"))
+    current = all((site / name).is_file() and (site / name).read_bytes() ==
+                  (root / "web" / name).read_bytes() for name in shared)
     if current:
         js_checked = js_regression(site)
         print("word_export self-test passed: %d validator probes, %d JS regressions" % (checked, js_checked))

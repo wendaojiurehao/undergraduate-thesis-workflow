@@ -118,7 +118,8 @@ function schedule(){
   if(!state.date)return '';
   const d=new Date(state.date+'T12:00:00');
   d.setDate(d.getDate()+days);
-  return localDay(d)
+  const estimated=localDay(d);
+  return validDate(estimated)?estimated:''
  })
 }
 // Only deadlines are stored. Infer a work window from adjacent dates, never

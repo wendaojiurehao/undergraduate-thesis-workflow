@@ -27,10 +27,10 @@ function wordProposalTemplateError(detail){
 function wordProposalTemplate(){
  const template=DB.templates?.['开题提纲.md'];
  if(typeof template!=='string')throw wordProposalTemplateError('missing DB.templates["开题提纲.md"]');
- // Markdown editors commonly leave spaces, tabs or CRLF on blank lines, and
+ // Markdown editors commonly leave whitespace (including U+3000) or CRLF on blank lines, and
  // may separate numbered items with blank lines. Normalise those without
  // relaxing the four-part structure or the eight numbered questions.
- const sections=template.replace(/\r\n?/g,'\n').trim().split(/\n(?:[ \t]*\n)+/);
+ const sections=template.replace(/\r\n?/g,'\n').trim().split(/\n(?:[^\S\r\n]*\n)+/);
  if(sections.length<4)throw wordProposalTemplateError('expected 4 sections, found '+sections.length);
  const heading=sections[0].trim().match(/^#\s+([^\n]+)$/);
  if(!heading||!heading[1].trim())throw wordProposalTemplateError('missing heading');

@@ -174,6 +174,11 @@ assert.throws(()=>c('const broken=JSON.parse(snapshot);broken.project.practice=[
 assert.ok(c('state.date="2028-03-07";schedule()[7]==="2028-02-29"'));
 const timeline=browser();
 assert.ok(timeline('ganttRows().every(r=>!r.due&&r.status==="unset")&&!ganttBody().includes("<svg")'));
+for(const [date,stage] of [['1000-01-01',0],['9998-12-31',9]]){
+ assert.ok(timeline(`state.date="${date}";schedule()[${stage}]===""&&schedule()[8]===state.date&&schedule().every(validDate)`));
+ assert.ok(timeline(`state.school.due[${stage}]=state.date;schedule()[${stage}]===state.date`));
+ timeline(`state.school.due[${stage}]=""`)
+}
 assert.ok(timeline(`state.date="2028-03-07";state.done=[0,10];
  const leap=ganttRows("2028-02-29");
  leap.length===10&&leap[0].status==="done"&&!leap[0].start&&leap[1].status==="late"&&
