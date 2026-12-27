@@ -173,16 +173,28 @@ with tempfile.TemporaryDirectory() as tmp:
         run(["git", "remote", "add", "origin", str(remote)], repo)
         gh = base / "fake_gh.py"
         gh.write_text(
-            "import sys\nfrom pathlib import Path\n"
+            "import json, sys\nfrom pathlib import Path\n"
             "args=sys.argv[1:]\n"
-            "assert args[:2]==['pr','create']\n"
-            "body=Path(args[args.index('--body-file')+1]).read_text('utf8')\n"
-            "assert 'Refs #42' in body and 'Fix the fixture' not in body\n"
-            "print('https://github.com/example/repo/pull/7')\n", encoding="utf8")
+            "if args[:2]==['pr','create']:\n"
+            " body=Path(args[args.index('--body-file')+1]).read_text('utf8')\n"
+            " assert 'Refs #42' in body and 'Fix the fixture' not in body\n"
+            " print('https://github.com/example/repo/pull/7')\n"
+            "elif args[:2]==['workflow','run']:\n"
+            " assert args==['workflow','run','pages.yml','--ref','automation/run-1'], args\n"
+            " path=Path(__file__).with_name('dispatch-args.json')\n"
+            " path.write_text(json.dumps(args), encoding='utf8')\n"
+            " print('dispatched')\n"
+            "else:\n"
+            " raise SystemExit('unexpected gh call: '+repr(args))\n", encoding="utf8")
         assert auto.publish(repo, config, out / "result.json", "run-1", gh_command=[sys.executable, str(gh)]) == 0
         result = json.loads((out / "result.json").read_text("utf8"))
         assert result["branch"] == "automation/run-1" and result["pr_url"].endswith("/pull/7")
         assert result["pr_number"] == 7 and result["head_sha"] == run(["git", "rev-parse", "HEAD"], repo).stdout.strip()
+        assert auto.dispatch_checks(repo, config, out / "result.json", gh_command=[sys.executable, str(gh)]) == 0
+        result = json.loads((out / "result.json").read_text("utf8"))
+        assert result["dispatch_status"] == "dispatched"
+        assert json.loads((base / "dispatch-args.json").read_text("utf8")) == [
+            "workflow", "run", "pages.yml", "--ref", "automation/run-1"]
         branches = run(["git", "branch", "--list", "automation/run-1"], repo).stdout
         assert "automation/run-1" in branches
         assert run(["git", "ls-remote", "--heads", str(remote), "automation/run-1"], repo).stdout
@@ -222,6 +234,13 @@ with tempfile.TemporaryDirectory() as tmp:
                 " counter=root/'view-count'; i=int(counter.read_text()) if counter.exists() else 0\n"
                 " counter.write_text(str(i+1)); views=control['views']\n"
                 " print(json.dumps(views[min(i,len(views)-1)]))\n"
+                "elif args[:1]==['api']:\n"
+                " assert args[1].startswith('repos/example/repo/commits/') and args[1].endswith('/check-runs?per_page=100'), args\n"
+                " counter=root/'view-count'; i=max(0,int(counter.read_text())-1) if counter.exists() else 0\n"
+                " view=control['views'][min(i,len(control['views'])-1)]\n"
+                " runs=[{'id': j+1, 'name': x['name'], 'status': x.get('status'), 'conclusion': x.get('conclusion')}\n"
+                "       for j, x in enumerate(view.get('statusCheckRollup', []))]\n"
+                " print(json.dumps({'check_runs': runs}))\n"
                 "elif args[:2]==['pr','merge']:\n"
                 " (root/'merge-args.json').write_text(json.dumps(args), encoding='utf8')\n"
                 " if control.get('merge_fail'):\n"
@@ -237,7 +256,7 @@ with tempfile.TemporaryDirectory() as tmp:
             sleeps = []
             try:
                 code = auto.merge_if_safe(repo, cfg, path, gh_command=[sys.executable, str(script)],
-                                          sleep=sleeps.append, monotonic=lambda: 0.0)
+                                          sleep=sleeps.append, monotonic=lambda: 0.0, repo_slug="example/repo")
             finally:
                 if old is None:
                     os.environ.pop("MERGE_CONTROL", None)
@@ -251,6 +270,9 @@ with tempfile.TemporaryDirectory() as tmp:
         merge_args = json.loads((control_dir / "merge-args.json").read_text("utf8"))
         assert merge_args == ["pr", "merge", "7", "--squash", "--delete-branch",
                               "--match-head-commit", ready["head_sha"]]
+
+        merged, control_dir, _ = merge_case("merge-unstable", view_mutate=lambda v: v.update(mergeStateStatus="UNSTABLE"))
+        assert merged["merge_status"] == "merged" and (control_dir / "merge-args.json").exists()
 
         # Pending checks are polled until they pass.
         pending = {"state": "OPEN", "headRefOid": ready["head_sha"], "headRefName": ready["branch"],
@@ -287,6 +309,8 @@ with tempfile.TemporaryDirectory() as tmp:
     # A second publish attempt on a no-findings result does nothing.
     assert auto.publish(repo, config, output_dir(base, "run-audit") / "result.json", "run-2",
                         gh_command=[sys.executable, str(base / "fake_gh.py")]) == 0
+    assert auto.dispatch_checks(repo, config, output_dir(base, "run-audit") / "result.json",
+                                gh_command=[sys.executable, str(base / "fake_gh.py")]) == 0
 
     # Failed tests trigger a clean retry; the second patch passes.
     run(["git", "checkout", "-q", "main"], repo)

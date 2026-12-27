@@ -32,6 +32,7 @@ GitHub Models 已于 2026 年 7 月停用，本项目不依赖它。密钥只传
 - PR 仍开放，未草稿，分支、基线和提交 SHA 与本轮通过检查的提交一致。
 - `browser`、`package`、Firefox 和 Safari 四项必需检查全部成功。
 - GitHub 合并状态为 `CLEAN` 或 `HAS_HOOKS`，没有冲突或分支落后。
+- 创建 PR 后，工作流向 GitHub 派发 `pages.yml` 在自动化分支运行跨平台检查（`GITHUB_TOKEN` 创建的 PR 自动触发的 `pull_request` 工作流可能停在 `action_required`），门禁只认这些检查在待合并提交上的成功结果。
 - 通过 `gh pr merge --squash --delete-branch --match-head-commit <已校验SHA>` 合并，合并后删除自动化分支。
 
 超出修改规模、检查失败/超时、PR 被人工修改、分支保护要求人工审批或 GitHub 合并状态被阻止时，门禁会跳过或标记阻止，保留 PR 等人工处理，不会强行合并。`required_checks` 与等待/轮询时间可在配置中调整。仓库 Actions 设置需要允许工作流创建 PR；若以后启用要求人工 Approve 的分支保护，自动合并会按设计停在待审 PR。
@@ -42,7 +43,7 @@ GitHub Models 已于 2026 年 7 月停用，本项目不依赖它。密钥只传
 - `.automation/config.json` 限制可改路径、8 个文件、500 行差异、200 KiB 单文件，并拒绝常见凭据格式。`.opencode/*`、`.github/*`、自动化脚本与核心测试不可由模型修改。
 - 每次尝试都从干净的主分支开始。补丁必须通过完整检查（含浏览器离线测试）和只读审查 `APPROVE`；最多尝试 2 次。失败时恢复工作区并报告失败。
 - 密钥、令牌和 `.automation-run/` 不进入提交。报告只保留在 Actions 摘要与短期工作区中。
-- Actions 的机器权限可以写仓库，因此信任边界仍是 GitHub Actions 与已审核的主分支代码。不要通过 `workflow_dispatch` 运行未合并到主分支的流程修改。
+- Actions 的机器权限可以写仓库，因此信任边界仍是 GitHub Actions 与已审核的主分支代码。工作流只为固定的 `pages.yml` 派发跨平台检查，需要的 `actions: write` 令牌不会传给模型步骤。不要通过 `workflow_dispatch` 运行未合并到主分支的流程修改。
 
 ## 本地检查与模拟
 

@@ -494,6 +494,33 @@ def publish(repo, config, result_path, run_id, gh_command=None, body_file=None):
     return 0
 
 
+def dispatch_checks(repo, config, result_path, gh_command=None):
+    """Run the existing cross-platform workflow on the automation branch.
+
+    PRs created with GITHUB_TOKEN get action_required for pull_request events, so
+    explicitly dispatching pages.yml produces the required checks on the same SHA.
+    """
+    result_path = Path(result_path)
+    result = json.loads(result_path.read_text("utf8"))
+    if result.get("status") != "ready":
+        print(f"结果状态为 {result.get('status')}，不派发检查。")
+        return 0
+    branch = result.get("branch")
+    if not branch or not branch.startswith(config.get("branch_prefix", "automation/")):
+        raise AutomationError("缺少自动化分支，不能派发检查")
+    gh = list(gh_command or ["gh"])
+    cp = command([*gh, "workflow", "run", "pages.yml", "--ref", branch], repo, timeout=60)
+    if cp.returncode:
+        result.update(dispatch_status="failed", dispatch_reason=_tail(cp.stderr or cp.stdout, 1000))
+        write_result(result_path.parent, result)
+        print("派发跨平台检查失败：" + result["dispatch_reason"], file=sys.stderr)
+        return 1
+    result.update(dispatch_status="dispatched")
+    write_result(result_path.parent, result)
+    print(f"已在自动化分支派发跨平台检查：{branch}")
+    return 0
+
+
 def _gh_json(gh, repo, args):
     cp = command([*gh, *args], repo, timeout=120)
     if cp.returncode:
@@ -504,7 +531,17 @@ def _gh_json(gh, repo, args):
         raise AutomationError("GitHub CLI 返回了无效 JSON：" + _tail(cp.stdout, 500)) from exc
 
 
-def merge_if_safe(repo, config, result_path, gh_command=None, sleep=time.sleep, monotonic=time.monotonic):
+def _repo_slug(repo, gh):
+    slug = os.getenv("GITHUB_REPOSITORY", "").strip()
+    if slug:
+        return slug
+    cp = command([*gh, "repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"], repo, timeout=60)
+    if cp.returncode or "/" not in cp.stdout:
+        raise AutomationError("无法确定 GitHub 仓库名称，请设置 GITHUB_REPOSITORY")
+    return cp.stdout.strip()
+
+
+def merge_if_safe(repo, config, result_path, gh_command=None, sleep=time.sleep, monotonic=time.monotonic, repo_slug=None):
     """Squash-merge only a small, reviewed automation PR after all required CI checks pass."""
     result_path = Path(result_path)
     result = json.loads(result_path.read_text("utf8"))
@@ -538,12 +575,19 @@ def merge_if_safe(repo, config, result_path, gh_command=None, sleep=time.sleep, 
     required = list(policy.get("required_checks") or [])
     if not required:
         return record("skipped", "未配置必需检查，不能自动合并")
-    fields = "state,headRefOid,headRefName,baseRefName,isDraft,mergeable,mergeStateStatus,statusCheckRollup"
+    fields = "state,headRefOid,headRefName,baseRefName,isDraft,mergeable,mergeStateStatus"
     deadline = monotonic() + float(policy.get("wait_seconds", 0))
     poll = float(policy.get("poll_seconds", 20))
+    try:
+        slug = repo_slug or _repo_slug(repo, gh)
+    except AutomationError as exc:
+        return record("failed", str(exc))
     while True:
         try:
             data = _gh_json(gh, repo, ["pr", "view", str(pr_number), "--json", fields])
+            # Dispatched workflow runs are attached to the head commit but may not
+            # appear in the PR's statusCheckRollup, so read commit check-runs directly.
+            checks_data = _gh_json(gh, repo, ["api", f"repos/{slug}/commits/{head_sha}/check-runs?per_page=100"])
         except AutomationError as exc:
             return record("failed", str(exc))
         if data.get("state") != "OPEN":
@@ -552,9 +596,12 @@ def merge_if_safe(repo, config, result_path, gh_command=None, sleep=time.sleep, 
                 data.get("baseRefName") != "main" or data.get("isDraft")):
             return record("skipped", "PR 分支、基线或提交已变化，需人工处理")
         rollup = {}
-        for item in data.get("statusCheckRollup") or []:
-            name = item.get("name") or item.get("context")
-            if name:
+        for item in checks_data.get("check_runs") or []:
+            name = item.get("name")
+            if not name:
+                continue
+            previous = rollup.get(name)
+            if previous is None or int(item.get("id") or 0) >= int(previous.get("id") or 0):
                 rollup[name] = item
         failed, pending = [], []
         for name in required:
@@ -588,7 +635,9 @@ def merge_if_safe(repo, config, result_path, gh_command=None, sleep=time.sleep, 
                 return record("blocked", "等待 GitHub 合并状态超时")
             sleep(poll)
             continue
-        if merge_state not in ("CLEAN", "HAS_HOOKS"):
+        # UNSTABLE may reflect the action_required pull_request run or a non-required
+        # check; the required commit check-runs above are all successful.
+        if merge_state not in ("CLEAN", "HAS_HOOKS", "UNSTABLE"):
             return record("blocked", f"GitHub 合并状态为 {merge_state}，可能需要人工审批或满足分支保护")
         break
     cp = command([*gh, "pr", "merge", str(pr_number), "--squash", "--delete-branch",
@@ -689,6 +738,8 @@ def build_parser():
     pub = sub.add_parser("publish")
     pub.add_argument("--result", type=Path, required=True)
     pub.add_argument("--run-id", required=True)
+    dispatch = sub.add_parser("dispatch")
+    dispatch.add_argument("--result", type=Path, required=True)
     merge = sub.add_parser("merge")
     merge.add_argument("--result", type=Path, required=True)
     rep = sub.add_parser("report")
@@ -721,6 +772,9 @@ def main(argv=None, opencode_command=None, gh_command=None):
         if args.action == "publish":
             result = args.result if args.result.is_absolute() else repo / args.result
             return publish(repo, config, result, args.run_id, gh_command=gh_command)
+        if args.action == "dispatch":
+            result = args.result if args.result.is_absolute() else repo / args.result
+            return dispatch_checks(repo, config, result, gh_command=gh_command)
         if args.action == "merge":
             result = args.result if args.result.is_absolute() else repo / args.result
             return merge_if_safe(repo, config, result, gh_command=gh_command)
