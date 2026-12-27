@@ -29,7 +29,7 @@ In [Project kit](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/
 
 Or use it offline: download the latest release from [Releases](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/latest) and open `Thesis-Desk-vX.Y.Z.html` directly, or extract the ZIP and open `index.html`. Offline builds work without a network; opening third-party skill links still needs one.
 
-The v1.4.1 release predates the Gantt chart and Word exports. To use these features offline, run `python build_site.py --offline` from the `main` branch and open the HTML file in `dist/`.
+Both offline packages support the Gantt chart and Word exports starting with v1.5.0. Before upgrading, save open forms, add draft tasks and export a JSON backup of all theses. Export any snapshots you want to keep separately. If your browser treats the new file as a separate workspace, import the backup and verify your records before removing the old copy.
 
 To build from source you need **Python 3.10+** and **Node.js 22.20.0+**:
 
