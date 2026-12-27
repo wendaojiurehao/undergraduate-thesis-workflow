@@ -13,7 +13,6 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 import zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -311,12 +310,9 @@ def js_regression(site_dir):
     site = Path(site_dir)
     if not (site / "word-content.js").is_file():
         fail("Missing site/word-content.js; run python build_site.py")
-    with tempfile.TemporaryDirectory(prefix="word-export-test-") as temp:
-        script = Path(temp) / "regression.cjs"
-        script.write_text(JS_REGRESSION, encoding="utf8")
-        env = dict(os.environ, SITE_DIR=str(site))
-        result = subprocess.run([node, str(script)], cwd=str(Path(__file__).resolve().parents[1]),
-                                env=env, capture_output=True, text=True, encoding="utf8")
+    env = dict(os.environ, SITE_DIR=str(site))
+    result = subprocess.run([node, "--input-type=commonjs", "-"], input=JS_REGRESSION,
+                            env=env, capture_output=True, text=True, encoding="utf8")
     if result.returncode != 0:
         fail("JS regression failed:\n" + (result.stderr or result.stdout))
     cases = json.loads(result.stdout)["cases"]

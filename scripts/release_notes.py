@@ -9,12 +9,13 @@ ROOT = Path(__file__).resolve().parents[1]
 def release_notes(changelog, version):
     if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", version):
         raise ValueError(f"Invalid release tag: {version}")
-    sections = re.split(r"(?m)(?=^## )", changelog)
-    matches = [section for section in sections if section.startswith(f"## {version} ")]
+    sections = re.split(r"(?m)(?=^##[ \t]+)", changelog)
+    tag = re.compile(r"^##[ \t]+" + re.escape(version) + r"(?=\s|$)")
+    matches = [section for section in sections if tag.match(section)]
     if len(matches) != 1:
         raise ValueError(f"Expected one section for {version}, found {len(matches)}")
     heading, _, body = matches[0].partition("\n")
-    if not heading.removeprefix(f"## {version} ").strip() or not body.strip():
+    if not tag.sub("", heading).strip() or not body.strip():
         raise ValueError(f"Missing release summary or body for {version}")
     return matches[0].rstrip() + "\n"
 

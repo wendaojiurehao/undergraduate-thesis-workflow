@@ -23,7 +23,7 @@
 
 ## 发布与复测
 
-`npm test` 会重新构建并执行与 `python scripts/check.py` 相同的检查，包括逐项比对项目 ZIP 内的文件名和内容。CI 已构建网站，使用 `--no-build` 保留上游核查结果。
+`npm test` 会重新构建并执行与 `python scripts/check.py` 相同的检查，包括逐项比对项目 ZIP 内的文件名和内容。CI 已构建网站，使用 `--no-build` 保留上游核查结果。复用构建时仍会比对网页资源、模板、角色和技能目录。若提示 `Stale`，请去掉 `--no-build` 重新构建；需要最新上游信息时先运行 `python build_site.py --refresh`。
 
 运行 `python scripts/check.py --offline --browser` 可构建离线包，核对校验和、ZIP 内容和单文件的脚本顺序及内容安全策略，再分别打开单文件和解压后的首页进行断网测试。加 `--no-build` 可复查现有的 `site/` 和 `dist/`。只需文件校验时可省略 `--browser`。
 

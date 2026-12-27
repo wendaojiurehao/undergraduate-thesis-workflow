@@ -42,6 +42,7 @@ def main():
     check_versions(node)
     if not args.no_build:
         run(python, "build_site.py", *(["--offline"] if args.offline else []))
+    run(python, "tests/build.py")
     run(python, "tests/links.py")
     run(python, "tests/licenses.py")
     run(python, "tests/catalog.py")

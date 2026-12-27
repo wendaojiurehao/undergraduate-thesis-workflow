@@ -15,6 +15,8 @@ from urllib.request import Request, urlopen
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent
+WEB_FILES = ("index.html", "style.css", "campus.svg", "content.js", "zip.js", "docx.js",
+             "study.js", "workspace.js", "guidance.js", "word-content.js", "app.js")
 CATALOG_FIELDS = ("id", "group", "title", "name", "desc", "repo", "url", "license", "titleEN", "noteEN")
 
 
@@ -175,14 +177,6 @@ def package_offline(site, files):
     dist = ROOT / "dist"
     dist.mkdir(exist_ok=True)
     name = f"Thesis-Desk-{version}"
-    with zipfile.ZipFile(dist / f"{name}.zip", "w", zipfile.ZIP_DEFLATED) as archive:
-        for file in (*files, "LICENSE", "CHANGELOG.md"):
-            source = (site if file in files else ROOT) / file
-            info = zipfile.ZipInfo(file)
-            info.create_system = 3
-            info.external_attr = 0o100644 << 16
-            archive.writestr(info, source.read_text("utf8").encode("utf8"), zipfile.ZIP_DEFLATED)
-
     html = (site / "index.html").read_text("utf8")
     art = base64.b64encode((site / "campus.svg").read_text("utf8").encode("utf8")).decode("ascii")
     css = (site / "style.css").read_text("utf8").replace("url(campus.svg)", f"url(data:image/svg+xml;base64,{art})")
@@ -203,6 +197,13 @@ def package_offline(site, files):
     inline = "\n".join(f"<script>{script}</script>" for script in scripts)
     license_text = (ROOT / "LICENSE").read_text("utf8")
     html = html.replace("</body>", f"<!--\n{license_text}\n-->\n{inline}\n</body>")
+    with zipfile.ZipFile(dist / f"{name}.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+        for file in (*files, "LICENSE", "CHANGELOG.md"):
+            source = (site if file in files else ROOT) / file
+            info = zipfile.ZipInfo(file)
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, source.read_text("utf8").encode("utf8"), zipfile.ZIP_DEFLATED)
     (dist / f"{name}.html").write_bytes(html.encode("utf8"))
     checksums = []
     for suffix in ("html", "zip"):
@@ -211,11 +212,14 @@ def package_offline(site, files):
     (dist / "SHA256SUMS.txt").write_bytes("".join(checksums).encode("ascii"))
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--refresh", action="store_true")
-    parser.add_argument("--offline", action="store_true", help="Also create ZIP and standalone HTML in dist/")
-    args = parser.parse_args()
+def data_script(payload):
+    # Markdown may contain literal HTML examples. Keep them out of the HTML parser
+    # when the standalone build inlines this script, preserving their JS values.
+    encoded = json.dumps(payload, ensure_ascii=False).replace("<", r"\u003c")
+    return "const DB = " + encoded + ";\n"
+
+
+def load_sources():
     skills, groups_en = load_catalog()
     validate_catalog(skills, groups_en)
     if len(skills) != 100:
@@ -225,6 +229,15 @@ def main():
     templates = {p.name: read(p) for p in sorted((ROOT / "templates").glob("*.md"))}
     if len(roles) != 19 or len(templates) != 11:
         raise ValueError(f"Expected 19 roles and 11 templates, found {len(roles)} and {len(templates)}")
+    return skills, roles, templates
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--refresh", action="store_true")
+    parser.add_argument("--offline", action="store_true", help="Also create ZIP and standalone HTML in dist/")
+    args = parser.parse_args()
+    skills, roles, templates = load_sources()
     date = ""
     if args.refresh:
         with concurrent.futures.ThreadPoolExecutor(3) as pool:
@@ -245,14 +258,12 @@ def main():
                         print(f"| [{row['id']} {row['title']}]({row.get('latest', row['url'])}) | {row['status']} | {row['licenseStatus']} |", file=report)
     output = ROOT / "site"
     output.mkdir(exist_ok=True)
-    files = ("index.html", "style.css", "campus.svg", "content.js", "zip.js", "docx.js",
-             "study.js", "workspace.js", "guidance.js", "word-content.js", "app.js")
-    for file in files:
+    for file in WEB_FILES:
         shutil.copyfile(ROOT / "web" / file, output / file)
     payload = dict(skills=skills, roles=roles, templates=templates, checked=date)
-    (output / "data.js").write_text("const DB = " + json.dumps(payload, ensure_ascii=False) + ";\n", encoding="utf8")
+    (output / "data.js").write_text(data_script(payload), encoding="utf8")
     if args.offline:
-        package_offline(output, (*files, "data.js"))
+        package_offline(output, (*WEB_FILES, "data.js"))
 
 
 if __name__ == "__main__":
