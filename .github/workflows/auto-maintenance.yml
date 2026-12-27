@@ -26,6 +26,7 @@ on:
     types: [labeled]
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
   issues: read
@@ -166,6 +167,11 @@ jobs:
           set -euo pipefail
           gh auth setup-git
           python scripts/automation.py publish --result .automation-run/result.json --run-id "${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+      - name: Dispatch cross-platform checks on the automation branch
+        if: success() && steps.preflight.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/automation.py dispatch --result .automation-run/result.json
       - name: Merge a low-risk automation pull request after all required checks
         if: success() && steps.preflight.outputs.run == 'true'
         env:
