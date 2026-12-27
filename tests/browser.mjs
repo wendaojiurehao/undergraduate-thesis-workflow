@@ -329,6 +329,15 @@ try{
  await safe.ready('!!document.querySelector("[data-act=copyLost]")');
  assert.ok(await safe('recoveryPanel().includes("unsent")'));
  await safe('location.hash="project"');await safe.ready('!!by("topic")');
+ assert.ok(await safe(`(()=>{
+  const recovery=document.querySelector('[data-act=copyLost]').closest('details'),recoveryId=recovery.id;
+  recovery.open=true;by('health').open=true;
+  document.querySelector('[data-act=checkStorage]').click();
+  const healthOk=by('health').open&&healthResult&&!!recoveryId&&by(recoveryId).open;
+  by('historyPanel').open=true;window.prompt=()=>"Recovery snapshot";
+  document.querySelector('[data-act=snapshot]').click();
+  return healthOk&&by('historyPanel').open&&by(recoveryId).open&&versions().length===1
+ })()`));
  await safe(`projectAction("create");by("newTitle").value="New draft";by("newTitle").dispatchEvent(new Event("input",{bubbles:true}))`);
  await other(`window.prevID=active;window.nativeSet=Storage.prototype.setItem;
  Storage.prototype.setItem=function(k,v){if(this===localStorage&&this.getItem(k)===null)throw Error("full");return nativeSet.call(this,k,v)};
