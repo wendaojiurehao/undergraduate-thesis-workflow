@@ -49,6 +49,7 @@ def main():
     run(python, "scripts/sync_catalog.py", "--check")
     run(python, "tests/meta.py")
     run(python, "tests/scripts.py")
+    run(python, "tests/automation.py")
     for script in sorted((ROOT / "web").glob("*.js")):
         run(node, "--check", script)
     run(node, "tests/site.mjs", python)
