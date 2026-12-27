@@ -18,7 +18,10 @@ const proc=spawn(browser,['--headless=new','--no-first-run','--disable-extension
  '--user-data-dir='+profile,'--remote-debugging-port=0','about:blank'],{stdio:['ignore','ignore','pipe'],windowsHide:true});
 let diagnostics='';
 proc.stderr.on('data',chunk=>{diagnostics=(diagnostics+chunk).slice(-1200)});
-const exited=once(proc,'exit');
+// 'close' also waits for the browser's stderr pipe to close.
+const closed=new Promise(resolve=>proc.once('close',resolve));
+let launchError;
+proc.once('error',error=>{launchError=error});
 const sockets=[];
 async function until(check,description){
  for(let i=0;i<120;i++){if(await check())return;await wait(100)}
@@ -71,6 +74,7 @@ async function open(route){
 try{
  const marker=path.join(profile,'DevToolsActivePort');
  await until(()=>{
+  if(launchError)throw launchError;
   if(proc.exitCode!==null)throw Error('Browser exited with code '+proc.exitCode+' '+diagnostics);
   return fs.existsSync(marker)&&fs.readFileSync(marker,'utf8').includes('\n')
  },'browser');
@@ -535,8 +539,24 @@ try{
  assert.ok(await c('by("createProject").scrollWidth<=by("createProject").clientWidth'));
  console.log('Passed four DOCX downloads, tablet drawer, keyboard focus, short forms, sample navigation, partial recovery, deleted drafts, IME, failed writes, timer, draft recovery, concurrent edits, midnight, quota, retry, snapshots, project switch, batch restore, checks, schedule, feedback, defense, undo, tab-specific reload, drafts, partial backup, team changes, bilingual search, duplicate commands, both languages at 7 widths and mobile touch interactions.');
 }finally{
- for(const ws of sockets)ws.close();
- proc.kill();
- await exited;
- fs.rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:100})
+ // Let Chromium flush its profile before removing it. Browser.close may close
+ // the DevTools connection without a reply, so wait for the process instead.
+ const ws=sockets.find(socket=>socket.readyState===WebSocket.OPEN);
+ if(ws)ws.send(JSON.stringify({id:0,method:'Browser.close'}));
+ else if(proc.pid)proc.kill();
+ const force=setTimeout(()=>proc.kill('SIGKILL'),5000);
+ try{await closed}finally{
+  clearTimeout(force);
+  for(const socket of sockets)socket.close()
+ }
+ // Retry the entire traversal if a late profile write recreates a child directory.
+ for(let attempt=0;;attempt++){
+  try{
+   await fs.promises.rm(profile,{recursive:true,force:true});
+   break
+  }catch(error){
+   if(attempt>=6||!['ENOTEMPTY','EBUSY','EPERM'].includes(error.code))throw error;
+   await wait(100*2**attempt)
+  }
+ }
 }

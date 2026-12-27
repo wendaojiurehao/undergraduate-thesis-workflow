@@ -78,7 +78,7 @@ jobs:
           node-version: '22.20.0'
       - name: Build static site for review
         if: github.event_name == 'pull_request'
-        run: python build_site.py
+        run: python build_site.py --offline
       - name: Build static site and check upstream definitions
         if: github.event_name != 'pull_request'
         env:
@@ -86,6 +86,9 @@ jobs:
         run: python build_site.py --refresh
       - name: Run local checks against the prepared site
         run: python scripts/check.py --no-build
+      - name: Test both offline packages in Linux Chrome before release
+        if: github.event_name == 'pull_request'
+        run: python tests/offline.py --browser
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
