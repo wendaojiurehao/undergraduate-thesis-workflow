@@ -6,9 +6,9 @@ from pathlib import Path
 from threading import Thread
 
 from selenium import webdriver
+from selenium.common.exceptions import StaleElementReferenceException
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.select import Select
 
 
 def check(driver, url):
@@ -26,11 +26,21 @@ def check(driver, url):
     element("#newTitle").send_keys("Second")
     click("confirmNew")
     assert element("#topic").get_attribute("value") == "Second"
-    for title in ["First", "Second"]:
-        menu = Select(element("#projectId"))
-        text = next(o.text for o in menu.options if o.text.endswith(title))
-        menu.select_by_visible_text(text)
-        assert element("#topic").get_attribute("value") == title
+    # Switching projects replaces the menu. Locate options from the document
+    # on each switch, avoiding Safari's second, element-scoped XPath lookup.
+    project_wait = WebDriverWait(driver, 15, ignored_exceptions=(StaleElementReferenceException,))
+    for title in ("First", "Second") * 3:
+        option = project_wait.until(
+            lambda d: next((o for o in d.find_elements(By.CSS_SELECTOR, "#projectId option")
+                            if o.text.endswith(" · " + title)), None),
+            f"Missing project option: {title}",
+        )
+        option.click()
+        project_wait.until(
+            lambda d: d.find_element(By.ID, "topic").get_attribute("value") == title,
+            f"Topic did not switch to {title}",
+        )
+        assert element("#projectId option:checked").text.endswith(" · " + title)
         assert driver.execute_script("return JSON.parse(backup()).project.topic") == title
     driver.refresh()
     assert element("#topic").get_attribute("value") == "Second"
