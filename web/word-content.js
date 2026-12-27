@@ -27,13 +27,18 @@ function wordProposalTemplateError(detail){
 function wordProposalTemplate(){
  const template=DB.templates?.['开题提纲.md'];
  if(typeof template!=='string')throw wordProposalTemplateError('missing DB.templates["开题提纲.md"]');
- const blocks=template.replace(/\r\n?/g,'\n').trim().split(/\n[ \t]*\n+/);
- if(blocks.length!==4)throw wordProposalTemplateError('expected 4 sections, found '+blocks.length);
- const heading=blocks[0].match(/^#\s+([^\n]+)$/);
+ // Markdown editors commonly leave spaces, tabs or CRLF on blank lines, and
+ // may separate numbered items with blank lines. Normalise those without
+ // relaxing the four-part structure or the eight numbered questions.
+ const sections=template.replace(/\r\n?/g,'\n').trim().split(/\n(?:[ \t]*\n)+/);
+ if(sections.length<4)throw wordProposalTemplateError('expected 4 sections, found '+sections.length);
+ const heading=sections[0].trim().match(/^#\s+([^\n]+)$/);
  if(!heading||!heading[1].trim())throw wordProposalTemplateError('missing heading');
- const intro=blocks[1].trim();
+ const intro=sections[1].trim();
  if(!intro)throw wordProposalTemplateError('missing introduction');
- const lines=blocks[2].split('\n');
+ const lines=sections.slice(2,-1)
+  .flatMap(section=>section.trim().split('\n'))
+  .map(line=>line.trim()).filter(Boolean);
  if(lines.length!==8)throw wordProposalTemplateError('expected 8 numbered questions, found '+lines.length);
  const items=lines.map((line,index)=>{
   const match=line.match(/^(\d+)\.\s+\*\*([^*\n]+)\*\*[\u3000 \t]+([^\n]+)$/);
@@ -44,7 +49,7 @@ function wordProposalTemplate(){
   return {number:match[1],title,prompt}
  });
  if(new Set(items.map(item=>item.title)).size!==items.length)throw wordProposalTemplateError('duplicate question titles');
- const footer=blocks[3].trim();
+ const footer=sections[sections.length-1].trim();
  if(!footer)throw wordProposalTemplateError('missing closing note');
  if(wordProposalEnglish.questions.length!==items.length)throw wordProposalTemplateError('English question count mismatch');
  return {heading:heading[1].trim(),intro,items,footer}
@@ -99,10 +104,11 @@ function wordFeedbackBlocks(){
   'Total '+rows.length+' · Done '+done+' · Open '+(rows.length-done))});
  rows.forEach((r,i)=>{
   blocks.push({type:'heading',text:t('意见 ','Feedback ')+(i+1)});
-  blocks.push({type:'text',text:t('意见摘要：','Feedback: ')+(r.note||t('未填写','Not set'))});
-  blocks.push({type:'text',text:t('章节与位置：','Section and location: ')+(r.where||t('未填写','Not set'))});
-  blocks.push({type:'text',text:t('修改内容与依据：','Revision and evidence: ')+(r.action||t('未填写','Not set'))});
-  blocks.push({type:'text',text:t('截止日期：','Due date: ')+(r.due||t('未设置','Not set'))});
+  const shown=(value,empty)=>typeof value==='string'&&value.trim()?value:empty;
+  blocks.push({type:'text',text:t('意见摘要：','Feedback: ')+shown(r.note,t('未填写','Not set'))});
+  blocks.push({type:'text',text:t('章节与位置：','Section and location: ')+shown(r.where,t('未填写','Not set'))});
+  blocks.push({type:'text',text:t('修改内容与依据：','Revision and evidence: ')+shown(r.action,t('未填写','Not set'))});
+  blocks.push({type:'text',text:t('截止日期：','Due date: ')+shown(r.due,t('未设置','Not set'))});
   blocks.push({type:'text',text:t('处理状态：','Status: ')+(r.done?t('已完成','Done'):t('待修改','Open'))});
  });
  return blocks

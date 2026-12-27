@@ -51,6 +51,7 @@ def main():
     for script in sorted((ROOT / "web").glob("*.js")):
         run(node, "--check", script)
     run(node, "tests/site.mjs", python)
+    run(python, "tests/word_export.py", "--self-test")
     if args.offline:
         run(python, "tests/offline.py", *(["--browser"] if args.browser else []))
     elif args.browser:
