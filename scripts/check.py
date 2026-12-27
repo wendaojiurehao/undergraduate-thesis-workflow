@@ -18,6 +18,8 @@ def run(*command):
 
 
 def check_versions(node):
+    if not __debug__:
+        sys.exit("Checks require Python assertions. Remove -O/-OO and unset PYTHONOPTIMIZE.")
     if sys.version_info < MIN_PYTHON:
         sys.exit("Python %d.%d+ is required; found %s." % (*MIN_PYTHON, sys.version.split()[0]))
     try:
@@ -33,7 +35,7 @@ def check_versions(node):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--browser", action="store_true", help="Also run tests/browser.mjs (needs Edge or Chrome)")
-    parser.add_argument("--offline", action="store_true", help="Also package the single-file HTML and ZIP")
+    parser.add_argument("--offline", action="store_true", help="Verify offline HTML and ZIP (build unless --no-build)")
     parser.add_argument("--no-build", action="store_true", help="Reuse the existing site/ build")
     args = parser.parse_args()
     python, node = sys.executable, shutil.which("node") or "node"
@@ -49,7 +51,9 @@ def main():
     for script in sorted((ROOT / "web").glob("*.js")):
         run(node, "--check", script)
     run(node, "tests/site.mjs", python)
-    if args.browser:
+    if args.offline:
+        run(python, "tests/offline.py", *(["--browser"] if args.browser else []))
+    elif args.browser:
         run(node, "tests/browser.mjs")
     print("All checks passed.")
 

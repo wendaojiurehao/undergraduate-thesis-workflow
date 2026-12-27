@@ -34,15 +34,7 @@ jobs:
         run: |
           python build_site.py --offline
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $html = Get-Item dist/Thesis-Desk-*.html | Where-Object { $_.Name -notmatch 'archive' } | Select-Object -First 1
-          $zip = Get-Item dist/Thesis-Desk-*.zip | Select-Object -First 1
-          $folder = Join-Path $env:RUNNER_TEMP 'offline-workspace'
-          Expand-Archive -LiteralPath $zip.FullName -DestinationPath $folder
-          $index = Get-Item (Join-Path $folder 'index.html')
-          foreach ($page in @($html, $index)) {
-            node tests/browser.mjs ([Uri]$page.FullName).AbsoluteUri
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          }
+          python tests/offline.py --browser
 
   compatibility:
     strategy:
@@ -128,12 +120,8 @@ jobs:
           grep -Fq "const releaseVersion='$version'" web/app.js
           python tests/meta.py
           python build_site.py --offline
+          python tests/offline.py --browser
           cd dist
-          sha256sum -c SHA256SUMS.txt
-          python -m zipfile -t "Thesis-Desk-$version.zip"
-          node ../tests/browser.mjs "file://$PWD/Thesis-Desk-$version.html"
-          unzip -q "Thesis-Desk-$version.zip" -d extracted
-          node ../tests/browser.mjs "file://$PWD/extracted/index.html"
           python ../scripts/release_notes.py "$version" notes.md
           gh release create "$version" "Thesis-Desk-$version.html" "Thesis-Desk-$version.zip" SHA256SUMS.txt \
             --target "$GITHUB_SHA" --title "Thesis Desk $version" --notes-file notes.md --latest

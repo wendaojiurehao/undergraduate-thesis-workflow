@@ -27,7 +27,8 @@
 | [skills.html](../skills.html) | 下载源码后用浏览器打开，单独筛选技能 |
 | `site/index.html` | 运行 `python build_site.py` 后打开完整工作台 |
 | `dist/` | 运行 `python build_site.py --offline` 后生成单文件 HTML 和 ZIP。ZIP 解压后打开其中的 `index.html` |
-| `dist/archive/<版本号>/` | 本地保留的往期离线包。需要旧版本时也可从 [Releases](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases) 下载 |
+
+重复构建会覆盖 `dist/` 下的同名文件。需要保留本地修改版时请先另存；往期正式版本可从 [Releases](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases) 下载。
 
 浏览器可能按文件路径保存数据。移动离线版前，先添加未保存的任务，再逐篇导出 JSON。若移动后找不到记录，可将旧文件复制回原路径，在原浏览器中打开并导出备份。
 

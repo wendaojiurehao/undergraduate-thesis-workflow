@@ -75,6 +75,8 @@ def validate_catalog(skills, groups_en):
         for key in ("declaredLicense", "repoLicense"):
             if key in skill and (not isinstance(skill[key], str) or not skill[key].strip()):
                 raise ValueError(f"{where} field {key} must be a non-empty string when present")
+        if "repoLicense" in skill and "declaredLicense" not in skill:
+            raise ValueError(f"{where} needs declaredLicense to distinguish skill and repository licenses")
     if sorted(int(x) for x in ids) != list(range(1, len(skills) + 1)):
         raise ValueError("Skill ids must run from 01 to the catalog count without gaps")
     if set(seen_groups) != set(groups_en):
@@ -216,11 +218,13 @@ def main():
     args = parser.parse_args()
     skills, groups_en = load_catalog()
     validate_catalog(skills, groups_en)
-    assert len(skills) == 100
+    if len(skills) != 100:
+        raise ValueError(f"Expected 100 skills, found {len(skills)}")
     read = lambda p: p.read_text(encoding="utf8")
     roles = {p.stem[7:]: read(p) for p in sorted((ROOT / "skills/undergrad-thesis/references").glob("thesis-*.md"))}
     templates = {p.name: read(p) for p in sorted((ROOT / "templates").glob("*.md"))}
-    assert len(roles) == 19 and len(templates) == 11
+    if len(roles) != 19 or len(templates) != 11:
+        raise ValueError(f"Expected 19 roles and 11 templates, found {len(roles)} and {len(templates)}")
     date = ""
     if args.refresh:
         with concurrent.futures.ThreadPoolExecutor(3) as pool:

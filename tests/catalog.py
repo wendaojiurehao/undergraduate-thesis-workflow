@@ -76,6 +76,11 @@ def bad_declaration(rows, labels):
     rows[0]["declaredLicense"] = ""
 
 
+def missing_declaration(rows, labels):
+    rows[0]["repoLicense"] = "MIT"
+    rows[0].pop("declaredLicense", None)
+
+
 def missing_group(rows, labels):
     labels.pop(next(iter(labels)))
 
@@ -87,6 +92,7 @@ for mutator, label in (
     (script_breakout, "closing script tag in text"), (unknown_group, "unknown group"),
     (unused_label, "unused English group label"), (empty_label, "empty English group label"),
     (empty_license, "empty license"), (bad_declaration, "empty declaredLicense"),
+    (missing_declaration, "separate repository license without a skill declaration"),
     (missing_group, "missing group label"),
 ):
     rejects(mutator, label)
