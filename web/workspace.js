@@ -212,10 +212,10 @@ function strandedDrafts(){
 function recoveryPanel(){
  const lost=strandedDrafts();
  if(!lost.length)return '';
- return panel(t('有草稿的原记录已删除','Drafts with deleted originals'),lost.map(k=>{
+ return panel(t('有草稿的原记录已删除','Drafts with deleted originals'),lost.map((k,i)=>{
   let content=tabRead(k);
   try{content=Object.values(JSON.parse(content).values).filter(v=>typeof v==='string'&&v).join('\n')}catch{}
-  return '<details class="workspace-info"><summary>'+t('查看并复制草稿','View and copy draft')+'</summary><pre>'+esc(content)+'</pre><div class="row">'+
+  return '<details class="workspace-info" id="recovery-'+i+'"><summary>'+t('查看并复制草稿','View and copy draft')+'</summary><pre>'+esc(content)+'</pre><div class="row">'+
    button('copyLost',t('复制文字','Copy text'),k)+button('discardLost',t('丢弃草稿','Discard draft'),k)+'</div></details>'
  }).join(''))
 }
@@ -519,9 +519,12 @@ function projectManager(){
 }
 let creationDraft;
 function refreshManager(section){
- const opened=[...document.querySelectorAll('.workspace-info[open]')].map(x=>x.id);
+ const opened=[...document.querySelectorAll('.workspace-info[open]')].map(x=>x.id).filter(Boolean);
  render();
- for(const id of [...opened,section])by(id).open=true
+ for(const id of [...opened,section]){
+  const el=id?by(id):null;
+  if(el)el.open=true
+ }
 }
 function projectAction(act,v){
  if(act==='openSample'){openSample();return true}
