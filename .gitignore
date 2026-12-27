@@ -1,6 +1,7 @@
 /work/
 /site/
 /dist/
+/.automation-run/
 .env
 .env.*
 *.pem

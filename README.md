@@ -94,6 +94,7 @@
 
 - **只用模板**　[下载项目 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/archive/refs/heads/main.zip) 并解压，在项目根目录运行 `python init.py`。脚本把 11 份模板复制到 `work/`，已有同名目录时会停止。可以先填写 `work/进度.md`。
 - **离线选技能**　双击 `skills.html`。它与在线版的收藏分开保存，打开上游链接时需要联网。
+- **自动维护**　维护者可配置 `OPENCODE_API_KEY` 启用每日巡检和带测试门禁的自动修复 PR；默认不自动合并，详见[自动维护说明](.automation/README.md)。
 - **使用离线工作台**　从 [Releases](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/latest) 下载单文件 HTML 直接打开，或解压 ZIP 后打开 `index.html`。从 v1.5.0 起，两种离线包都支持甘特图和 Word 导出。升级前请先导出 JSON 备份，详见[更新日志](CHANGELOG.md)。也可下载 `main` 源码，在根目录运行 `python build_site.py --offline`，打开 `dist/` 中的 HTML。加上 `--refresh` 可联网查询上游技能定义的版本变化。
 
 </details>

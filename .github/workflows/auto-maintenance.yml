@@ -1,0 +1,183 @@
+name: Automatic maintenance
+
+on:
+  schedule:
+    - cron: '23 9 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'auto audits then fixes; audit is read-only; fix uses an issue or task'
+        type: choice
+        options: [auto, audit, fix]
+        default: auto
+      issue:
+        description: 'Open issue number with the automation label (for fix mode)'
+        type: string
+        required: false
+      task:
+        description: 'Short task text for fix mode when no issue is given'
+        type: string
+        required: false
+      title:
+        description: 'Optional pull request title for task text (max 68 characters)'
+        type: string
+        required: false
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: read
+
+concurrency:
+  group: automatic-maintenance
+  cancel-in-progress: false
+
+jobs:
+  maintain:
+    if: github.repository == 'wendaojiurehao/undergraduate-thesis-workflow' && (github.event_name != 'issues' || github.event.label.name == 'automation')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.10'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.20.0'
+      - name: Check key, open automation pull requests and requested mode
+        id: preflight
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_ISSUE: ${{ inputs.issue }}
+          INPUT_TASK: ${{ inputs.task }}
+          MANUAL_TITLE: ${{ inputs.title }}
+          API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p .automation-run
+          mode="auto"
+          issue=""
+          title=""
+          if [ "$EVENT_NAME" = "issues" ]; then
+            mode="fix"
+            issue="$ISSUE_NUMBER"
+          else
+            mode="${INPUT_MODE:-auto}"
+            issue="${INPUT_ISSUE:-}"
+          fi
+          if [ -n "$INPUT_TASK" ]; then
+            printf '%s' "$INPUT_TASK" > .automation-run/task.md
+            printf '%s' "${MANUAL_TITLE:-手动维护任务}" > .automation-run/title.txt
+          fi
+          if [ -n "$issue" ]; then
+            case "$issue" in
+              *[!0-9]*) echo "Issue number must be numeric." >&2; exit 1 ;;
+            esac
+          fi
+          if [ "$mode" = "fix" ] && [ -z "$issue" ] && [ ! -s .automation-run/task.md ]; then
+            echo "fix mode needs an open automation issue or a task." >&2
+            exit 1
+          fi
+          if [ "$mode" = "fix" ] && [ -n "$issue" ] && [ -s .automation-run/task.md ]; then
+            echo "Give either an issue number or task text, not both." >&2
+            exit 1
+          fi
+          configured="false"
+          [ -n "$API_KEY" ] && configured="true"
+          blocked="false"
+          open_prs="$(gh pr list --state open --limit 100 --json headRefName --jq '[.[] | select(.headRefName | startswith("automation/"))] | length')"
+          [ "$open_prs" -gt 0 ] && blocked="true"
+          run="false"
+          {
+            echo "### 自动维护预检"
+            echo ""
+            echo "- 模式：\`$mode\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$configured" != "true" ]; then
+            printf '%s\n' "未配置仓库 Secret \`OPENCODE_API_KEY\`，本次没有调用模型。配置方法见 \`.automation/README.md\`。" > .automation-run/skip.txt
+          elif [ "$blocked" = "true" ]; then
+            printf '%s\n' "已有未关闭的 \`automation/*\` PR，请先审查；本次跳过以避免任务叠加。" > .automation-run/skip.txt
+          else
+            run="true"
+          fi
+          if [ -f .automation-run/skip.txt ]; then
+            cat .automation-run/skip.txt >> "$GITHUB_STEP_SUMMARY"
+          fi
+          {
+            echo "run=$run"
+            echo "mode=$mode"
+            echo "issue=$issue"
+          } >> "$GITHUB_OUTPUT"
+      - name: Install pinned OpenCode CLI
+        if: steps.preflight.outputs.run == 'true'
+        run: npm install --global @opencode/cli@2.6.7
+      - name: Fetch the labeled issue as an untrusted task
+        id: task
+        if: steps.preflight.outputs.run == 'true' && steps.preflight.outputs.mode == 'fix' && steps.preflight.outputs.issue != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ steps.preflight.outputs.issue }}
+        run: |
+          set -euo pipefail
+          gh issue view "$ISSUE" --json number,title,body,state,labels > .automation-run/issue.json
+          python scripts/automation.py prepare-issue --issue-json .automation-run/issue.json --output-dir .automation-run
+      - name: Run maintenance agent, checks and independent review
+        id: run
+        if: steps.preflight.outputs.run == 'true'
+        env:
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          AUTOMATION_MODEL: ${{ vars.AUTOMATION_MODEL }}
+          MODE: ${{ steps.preflight.outputs.mode }}
+          ISSUE: ${{ steps.preflight.outputs.issue }}
+        run: |
+          set -euo pipefail
+          model_args=()
+          if [ -n "${AUTOMATION_MODEL:-}" ]; then
+            model_args=(--model "$AUTOMATION_MODEL")
+          fi
+          if [ "$MODE" = "audit" ]; then
+            python scripts/automation.py audit "${model_args[@]}" --output-dir .automation-run
+          elif [ "$MODE" = "auto" ]; then
+            python scripts/automation.py auto "${model_args[@]}" --output-dir .automation-run
+          else
+            title="$(cat .automation-run/title.txt)"
+            issue_args=()
+            if [ -n "$ISSUE" ]; then
+              issue_args=(--issue "$ISSUE")
+            fi
+            python scripts/automation.py fix --task-file .automation-run/task.md --title "$title" \
+              "${issue_args[@]}" "${model_args[@]}" --output-dir .automation-run
+          fi
+      - name: Publish a pull request for human review
+        if: success() && steps.preflight.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          python scripts/automation.py publish --result .automation-run/result.json --run-id "${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+      - name: Write maintenance report
+        if: always()
+        run: |
+          set +e
+          skip=""
+          if [ -f .automation-run/skip.txt ]; then
+            skip="$(cat .automation-run/skip.txt)"
+          fi
+          python scripts/automation.py report --result .automation-run/result.json --output "$RUNNER_TEMP/auto-report.md" --skip-reason "$skip"
+          if [ -f "$RUNNER_TEMP/auto-report.md" ]; then
+            cat "$RUNNER_TEMP/auto-report.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "报告生成失败，请查看上方步骤日志。" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit 0
