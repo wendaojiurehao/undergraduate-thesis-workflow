@@ -342,6 +342,49 @@ try{
  assert.ok(await safe(`projectAction("rawData","damaged");const raw=JSON.parse(payload);
  projectAction("salvage","damaged");raw.raw[prefix+"damaged"]==="{bad"&&parseBackup(payload).project.tasks.length===0`));
  await safe('localStorage.removeItem(prefix+"damaged")');
+ // Corrupt snapshots or export stamps beside a healthy thesis must not mark it
+ // damaged, block JSON export, or make the export timestamp write disappear.
+ assert.ok(await safe(`(()=>{
+  newProject('AuditMeta');
+  const id=active,version=prefix+id+'.version.corrupt',exported=prefix+id+'.exported',probe=prefix+id+'.probe';
+  localStorage.setItem(version,'{bad');localStorage.setItem(exported,'{bad');
+  const readable=!damaged.has(id)&&backup().includes('AuditMeta')&&versions().length===0;
+  window.payload=null;exportBackup(false);
+  const ok=readable&&parseBackup(payload).project.topic==='AuditMeta'&&Number.isFinite(JSON.parse(localStorage.getItem(exported)));
+  // A successful strict write clears any stale in-memory overlay, and an
+  // undefined value is rejected instead of storing the text "undefined".
+  memory.set(probe,'stale');
+  const writableOk=writable(probe,{fresh:true})&&!memory.has(probe)&&same(read(probe),{fresh:true});
+  const rejected=writable(probe,undefined)===false&&same(read(probe),{fresh:true});
+  localStorage.removeItem(probe);localStorage.removeItem(version);
+  return ok&&writableOk&&rejected
+ })()`));
+ // Diagnostic raw export includes pending values held in memory after a failed
+ // disk write, and write verifies storage instead of trusting a silent no-op.
+ assert.ok(await safe(`(()=>{
+  const id=active,topicKey=prefix+id+'.topic',nativeSet=Storage.prototype.setItem;
+  try{
+   Storage.prototype.setItem=function(k,v){if(this===localStorage&&k===topicKey)throw new DOMException('Full','QuotaExceededError');return nativeSet.call(this,k,v)};
+   by('topic').value='Pending topic';by('topic').dispatchEvent(new Event('input',{bubbles:true}))
+  }finally{Storage.prototype.setItem=nativeSet}
+  window.payload=null;projectAction('rawData',id);
+  const raw=JSON.parse(payload).raw;
+  const rawOk=memory.get(topicKey)==='Pending topic'&&volatile&&raw[topicKey]==='"Pending topic"'&&JSON.parse(raw[prefix+id]).topic==='AuditMeta';
+  memory.delete(topicKey);volatile=false;adopt(id);render();
+  const silent=prefix+id+'.silent';
+  try{
+   Storage.prototype.setItem=function(){};
+   write(silent,'kept');Storage.prototype.setItem=nativeSet;
+   const silentOk=memory.get(silent)==='kept'&&volatile&&localStorage.getItem(silent)===null;
+   memory.delete(silent);volatile=false;
+   return rawOk&&silentOk&&state.topic==='AuditMeta'&&!readProject(id).tasks.length
+  }finally{Storage.prototype.setItem=nativeSet}
+ })()`));
+ assert.ok(await safe(`(()=>{
+  history.replaceState(null,'','#plan');render();
+  by('newTask').value='x'.repeat(200);document.querySelector('[data-act=add]').click();
+  return state.tasks.length===1&&state.tasks[0].length===160&&readProject(active).tasks[0].length===160&&!damaged.has(active)
+ })()`));
  // Avoid Chromium's history update rate limit. Each language uses a separate
  // page and the touch test keeps its own real navigation history.
  for(const lang of [true,false]){

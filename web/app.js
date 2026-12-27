@@ -543,7 +543,7 @@ document.addEventListener('input',e=>{
   tabWrite(draftKey(active),e.target.value);by('draftHint').hidden=!e.target.value;return
  }
  if(e.target.id==='query'){filter.q=e.target.value;results()}
- if(e.target.id==='topic'){state.topic=e.target.value;save();
+ if(e.target.id==='topic'){state.topic=e.target.value.slice(0,100);save();
   const title=projectName(state),badge=document.querySelector('.current-project');
   badge.title=title;badge.setAttribute('aria-label',t('管理论文','Manage projects')+' · '+title);badge.querySelector('span').textContent=title;
   const menu=by('projectId');if(menu)menu.selectedOptions[0].textContent=(menu.selectedIndex+1)+' · '+title}
@@ -667,7 +667,7 @@ document.addEventListener('click',e=>{
  if(act==='teamZip')return state.team.length?download('thesis-team.zip',archive(teamFiles())):notice(t('请先选择角色','Select roles first'));
  if(act==='projectZip')return download('thesis-project.zip',archive(projectFiles()));
  if(act==='exportPlan')return download('plan.md',planText());
- if(act==='add'){const value=by('newTask').value.trim();if(!value)return;state.tasks.push(value);state.taskIds.push(uid());tabWrite(draftKey(active),null)}
+ if(act==='add'){const value=by('newTask').value.trim().slice(0,160);if(!value)return;state.tasks.push(value);state.taskIds.push(uid());tabWrite(draftKey(active),null)}
  if(act==='remove'){
   if(!window.confirm(t('移除任务「'+state.tasks[n-steps.length]+'」？','Remove “'+state.tasks[n-steps.length]+'”?')))return;
   removedTask.set(active,{text:state.tasks[n-steps.length],id:state.taskIds[n-steps.length],done:state.done.includes(n)});

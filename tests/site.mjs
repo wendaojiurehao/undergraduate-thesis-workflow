@@ -18,6 +18,24 @@ function browser(store=new Map()){
  return run
 }
 const get=browser();
+// The standalone selector has its own filtering code, independent of the site.
+{
+ const html=fs.readFileSync('skills.html','utf8');
+ const catalog=html.split('id="catalog" type="application/json">')[1].split('</script>')[0];
+ const element=()=>({value:'',children:[],dataset:{},add(){},setAttribute(){},
+  append(...items){this.children.push(...items)},replaceChildren(){this.children=[]}});
+ const nodes={catalog:{textContent:catalog}};
+ const document={getElementById:id=>nodes[id]??=element(),createElement:element};
+ vm.runInNewContext(html.split('<script>').at(-1).split('</script>')[0],
+  {document,window:{addEventListener(){}},Option:function(){}},{filename:'skills.html'});
+ const skills=JSON.parse(catalog);
+ assert.equal(nodes.cards.children.length,skills.length);
+ for(const skill of skills){
+  nodes.q.value=skill.titleEN;
+  nodes.q.oninput();
+  assert.ok(nodes.cards.children.some(card=>card.children[1]?.textContent===skill.title),skill.titleEN)
+ }
+}
 for(const en of [false,true]){
  const demo=browser();
  demo(`english=${en};state.topic="Original";save();const original=active,originalData=backup();openSample()`);

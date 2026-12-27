@@ -48,12 +48,15 @@ function normalize(raw){
 const memory=new Map();
 let volatile=false,repaired=false;
 const damaged=new Set();
-function read(k){
+function read(k,projectData=true){
  if(memory.has(k))return memory.get(k);
  let raw;
  try{raw=localStorage.getItem(k)}catch{volatile=true;return null}
- try{return JSON.parse(raw)}catch{repaired=true;return null}
+ try{return JSON.parse(raw)}catch{if(projectData)repaired=true;return null}
 }
+// Non-project metadata (last-used project, language, export stamps, snapshots)
+// must not mark the thesis itself as damaged when its JSON is unreadable.
+const readMeta=k=>read(k,false);
 function keys(){
  let all=[];
  try{for(let i=0;i<localStorage.length;i++)all.push(localStorage.key(i))}catch{volatile=true}
@@ -61,7 +64,15 @@ function keys(){
 }
 function write(k,v){
  try{
-  if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));
+  if(v===null){
+   localStorage.removeItem(k);
+   if(localStorage.getItem(k)!==null)throw Error('delete')
+  }else{
+   const json=JSON.stringify(v);
+   if(typeof json!=='string')throw Error('value');
+   localStorage.setItem(k,json);
+   if(localStorage.getItem(k)!==json)throw Error('write')
+  }
   memory.delete(k)
  }catch{memory.set(k,v);volatile=true}
 }
@@ -113,9 +124,14 @@ function readFields(id,overrides){
  const initialIds=checkIds(p);
  const checked=new Set(p.done.map(i=>initialIds[i])),saved=new Set(p.favorites);
  for(const k of (overrides??keys().filter(k=>k.startsWith(key+'.'))).sort()){
-  const [part,token,extra]=k.slice(key.length+1).split('.'),v=read(k);
-  if(extra!==undefined||token===''||
-    (token!==undefined&&!collections.includes(part)&&!['task','check','star','version'].includes(part))){
+  const [part,token,extra]=k.slice(key.length+1).split('.');
+  // Export stamps and snapshots live beside a project but are not part of it.
+  // Skip them before reading so a corrupt row cannot quarantine the thesis.
+  if((part==='exported'&&token===undefined&&extra===undefined)||
+   (part==='version'&&token&&extra===undefined))continue;
+  const v=read(k);
+  if(extra!==undefined||token===''||part==='version'||part==='exported'||
+    (token!==undefined&&!collections.includes(part)&&!['task','check','star'].includes(part))){
    repaired=true;continue
   }
   if(collections.includes(part)){
@@ -244,7 +260,7 @@ function attachDraft(dialog,key,original){
  return {clear,persist,baseline:()=>baseline,hint}
 }
 function bootstrap(){
- const ids=projectIds(),last=read(lastKey),tab=tabRead(tabKey);
+ const ids=projectIds(),last=readMeta(lastKey),tab=tabRead(tabKey);
  if(ids.includes(tab))return tab;
  if(ids.length)return ids.includes(last)?last:ids[0];
  const raw=read('thesis-desk.v1'),oldFav=read('undergrad-thesis.favorites.v1');
@@ -256,7 +272,7 @@ function bootstrap(){
 }
 let active=bootstrap(),state=readProject(active),fav=new Set(state.favorites);
 tabWrite(tabKey,active);
-let before=structuredClone(state),english=read(languageKey)==='en';
+let before=structuredClone(state),english=readMeta(languageKey)==='en';
 const t=(a,b)=>english?b:a, label=a=>a[+english];
 const projectName=p=>p.topic.trim()||t('未命名论文','Untitled thesis');
 function adopt(id,p=readProject(id)){
@@ -373,8 +389,11 @@ function createProject(p,strict=false){
 function writable(k,v){
  try{
   const json=JSON.stringify(v);
+  if(typeof json!=='string')return false;
   localStorage.setItem(k,json);
-  return localStorage.getItem(k)===json
+  if(localStorage.getItem(k)!==json)return false;
+  memory.delete(k);
+  return true
  }catch{return false}
 }
 function probe(size=1){
@@ -537,7 +556,10 @@ function projectAction(act,v){
    try{
     const key=prefix+v;
     if(act==='rawData'){
-     const raw=Object.fromEntries(keys().filter(k=>k===key||k.startsWith(key+'.')).map(k=>[k,localStorage.getItem(k)]));
+     // A failed disk write keeps the newest value in memory; include it so the
+     // diagnostic export never replaces pending input with null.
+     const raw=Object.fromEntries(keys().filter(k=>k===key||k.startsWith(key+'.')).map(k=>[k,
+      memory.has(k)?JSON.stringify(memory.get(k)):localStorage.getItem(k)]));
      download('thesis-backup-raw-'+v+'.json',JSON.stringify({format:'thesis-desk-raw',raw}))
     }else download('thesis-backup-salvaged-'+v+'.json',singleBackup(readProject(v)))
    }catch{notice(t('原始记录无法读取。','Raw records unavailable.'))}
@@ -679,13 +701,13 @@ function healthPanel(projects=readProjects()){
  return '<details class="workspace-info" id="health" '+(issues.length?'open':'')+'><summary>'+t('数据健康检查','Storage health')+' · ≈ '+Math.ceil(size*2/1024)+' KiB</summary>'+
  '<p>'+status+' · '+t('临时更改 ','Temporary keys ')+memory.size+' · '+t('损坏的 JSON ','Invalid JSON ')+bad+'</p>'+
  '<p>'+t('上次发起备份（请另行确认文件已下载）','Last export requested. Verify the downloaded file separately.')+'</p>'+
- '<p>'+t('当前论文 ','This thesis ')+stamp(read(prefix+active+'.exported'))+' · '+t('全部论文 ','All theses ')+stamp(read('thesis.lastBatch'))+'</p>'+
+ '<p>'+t('当前论文 ','This thesis ')+stamp(readMeta(prefix+active+'.exported'))+' · '+t('全部论文 ','All theses ')+stamp(readMeta('thesis.lastBatch'))+'</p>'+
  (issues.length?'<p>'+t('异常论文 · 原始记录仅供排查，不能直接导入。可恢复 JSON 可能缺项，请逐篇核对并保留原件。','Damaged theses. Raw exports are for diagnosis only. Check recovered JSON for missing data.')+'</p>'+issues.join(''):'')+
  button('checkStorage',t('重新检查写入','Test storage'))+'</details>'
 }
 function versions(){
  return keys().filter(k=>k.startsWith(prefix+active+'.version.')).flatMap(key=>{
-  const row=read(key);
+  const row=readMeta(key);
   if(!row||!Number.isFinite(row.time)||typeof row.name!=='string'||!row.project||typeof row.project!=='object'||Array.isArray(row.project))return [];
   const p=row.project;
   if(!Object.hasOwn(p,'modes'))p.modes=p.extraAudit?[p.kind+':quant']:[];
