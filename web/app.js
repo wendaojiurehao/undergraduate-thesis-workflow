@@ -678,7 +678,7 @@ document.addEventListener('click',e=>{
  if(act==='outline')return download('slides.md',outline().join('\n\n'));
  save();render();
  if(act==='lang'&&focused===b)document.querySelector('[data-act=lang]').focus({preventScroll:true});
- if(act==='add'&&focused?.id==='newTask')by('newTask')?.focus();
+ if(act==='add'&&(focused?.id==='newTask'||(focused===b&&!e.detail)))by('newTask')?.focus();
  if(['role','timer','restart','next'].includes(act)&&focused===b){
   const target=[...document.querySelectorAll(`[data-act="${act}"]`)].find(el=>el.dataset.val===v);
   target?.focus()

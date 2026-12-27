@@ -446,6 +446,22 @@ try{
  await keyboard(`by('newTask').focus();by('newTask').value='Keyboard task'`);
  await keyboard.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
  assert.ok(await keyboard(`document.activeElement===by('newTask')&&state.tasks.includes('Keyboard task')`));
+ // Activating the Add button with the keyboard must keep the task input ready.
+ await keyboard(`by('newTask').focus();by('newTask').value='Button task'`);
+ await keyboard.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+ await keyboard.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+ assert.ok(await keyboard(`document.activeElement.matches('[data-act=add]')`),'Tab reaches the Add button');
+ await keyboard.send('Input.dispatchKeyEvent',{type:'rawKeyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
+ await keyboard.send('Input.dispatchKeyEvent',{type:'char',key:'Enter',code:'Enter',text:'\r',unmodifiedText:'\r',windowsVirtualKeyCode:13});
+ await keyboard.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
+ await keyboard.ready(`state.tasks.includes('Button task')&&by('newTask').value===''`);
+ assert.ok(await keyboard(`document.activeElement===by('newTask')`),'Keyboard activation of Add keeps focus in the task input');
+ await keyboard(`by('newTask').value='Space task';document.querySelector('[data-act=add]').focus()`);
+ for(const type of ['rawKeyDown','keyUp']){
+  await keyboard.send('Input.dispatchKeyEvent',{type,key:' ',code:'Space',windowsVirtualKeyCode:32})
+ }
+ assert.ok(await keyboard(`document.activeElement===by('newTask')&&state.tasks.includes('Space task')`),
+  'Space on Add returns focus to the task input');
  await keyboard(`location.hash='defense'`);
  await keyboard.ready('!!by("clock")');
  assert.ok(await keyboard(`document.activeElement===by('view')&&by('view').getAttribute('aria-label')===heading('defense')`));
