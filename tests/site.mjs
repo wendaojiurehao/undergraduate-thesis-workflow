@@ -169,6 +169,9 @@ assert.ok(timeline(`english=true;state.date="";
  partialRows.every(r=>!r.start)&&partialRows[7].source==="Manual"&&
  !/NaN|Infinity/.test(ganttBody())&&projectFiles()["PLAN.md"].includes("2028-03-08 Manual")`));
 assert.ok(timeline(`state.school.due[6]="";state.school.due[7]="2028-04-01";!ganttRows()[7].start`));
+assert.ok(timeline(`state.school.due[5]="2028-04-10";state.school.due[6]="2028-03-01";
+ ganttRows().filter(r=>r.conflict).length===2&&
+ risks().filter(x=>x.includes("precedes an earlier stage")).length===2`));
 assert.ok(c('state.school.pending=3;risks().some(x=>x.includes("引文"))'));
 c('const reordered=JSON.parse(backup());reordered.project.school=Object.fromEntries(Object.entries(reordered.project.school).reverse())');
 assert.ok(c('same(parseBackup(JSON.stringify(reordered)).project,readProject(active))'));

@@ -219,7 +219,7 @@ function render(){
   const n=chosen().length;
   if(!n)comparing=false;
   const list=comparing?chosen():data.filter(d=>{
-    const text=[d.id,d.group,d.title,d.name,d.desc,d.repo,d.license].join(' ').toLowerCase();
+    const text=[d.id,d.group,d.title,d.titleEN,d.name,d.desc,d.noteEN,d.repo,d.license,d.repoLicense].join(' ').toLowerCase();
     return (!group||d.group===group)&&(!source.value||source.value===d.repo)&&words.every(w=>text.includes(w));
   });
   for(const btn of el('tags').children)btn.setAttribute('aria-pressed',String(!comparing&&btn.dataset.group===group));
@@ -239,7 +239,7 @@ function render(){
     a.append(origin,make('div',licenseInfo(d),'meta'));
     if(d.repoLicense){
       const terms=make('a','核对许可声明 ↗','meta');
-      terms.href=d.declaredLicense.startsWith('https://')?d.declaredLicense:d.url;
+      terms.href=d.declaredLicense?.startsWith('https://')?d.declaredLicense:d.url;
       terms.target='_blank';terms.rel='noopener noreferrer';a.append(terms)
     }
     const row=make('div','','foot'), link=make('a','查看原文 ↗');
