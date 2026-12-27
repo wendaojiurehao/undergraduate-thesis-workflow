@@ -644,7 +644,21 @@ def merge_if_safe(repo, config, result_path, gh_command=None, sleep=time.sleep, 
                   "--match-head-commit", head_sha], repo, timeout=180)
     if cp.returncode:
         return record("failed", "合并命令失败：" + _tail(cp.stderr or cp.stdout, 1500))
-    return record("merged", "必需检查全部通过，已 squash 合并并删除分支")
+    result.update(merge_status="merged", merge_reason="必需检查全部通过，已 squash 合并并删除分支")
+    write_result(result_path.parent, result)
+    print("自动合并：必需检查全部通过，已 squash 合并并删除分支（merged）")
+    # A merge performed with GITHUB_TOKEN does not emit a push event for other
+    # workflows, so dispatch production deployment explicitly on main.
+    deploy = command([*gh, "workflow", "run", "pages.yml", "--ref", "main"], repo, timeout=60)
+    if deploy.returncode:
+        result.update(deploy_dispatch="failed", deploy_reason=_tail(deploy.stderr or deploy.stdout, 1000))
+        write_result(result_path.parent, result)
+        print("已合并，但派发主分支部署失败：" + result["deploy_reason"], file=sys.stderr)
+        return 1
+    result.update(deploy_dispatch="dispatched")
+    write_result(result_path.parent, result)
+    print("已派发 main 分支部署工作流。")
+    return 0
 
 
 def prepare_issue(issue_json, output_dir, label):
@@ -697,6 +711,10 @@ def report(result_path, output_file=None, skip_reason=""):
             lines.append(f"- 分支：`{result['branch']}`")
         if result.get("merge_status"):
             lines.append(f"- 自动合并：`{result['merge_status']}` — {result.get('merge_reason', '')}")
+        if result.get("deploy_dispatch"):
+            lines.append(f"- 主分支部署派发：`{result['deploy_dispatch']}`")
+            if result.get("deploy_reason"):
+                lines.append(f"  - {result['deploy_reason']}")
         if result.get("error"):
             lines += ["", "### 停止原因", "", _head(str(result["error"]), 2500)]
         if result.get("summary"):
