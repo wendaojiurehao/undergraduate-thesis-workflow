@@ -118,7 +118,8 @@ function schedule(){
   if(!state.date)return '';
   const d=new Date(state.date+'T12:00:00');
   d.setDate(d.getDate()+days);
-  return localDay(d)
+  const estimated=localDay(d);
+  return validDate(estimated)?estimated:''
  })
 }
 // Only deadlines are stored. Infer a work window from adjacent dates, never
@@ -181,20 +182,17 @@ function gantt(){
   <div id="ganttBody">${ganttBody()}</div></section>`
 }
 function risks(){
- const rows=[],today=localDay(),s=state.school,dates=schedule();
+ const rows=[],today=localDay(),s=state.school;
  if(!state.date)rows.push(t('请设置答辩日以生成倒排计划','Set a defense date to generate the timeline'));
  const deadlines=[];
  function remind(d,name){
   const days=(Date.parse(d)-Date.parse(today))/86400000;
   if(days<=7)deadlines.push([d,(days<0?t('已逾期','Overdue'):days===0?t('今日到期','Due today'):t('未来 7 天','Next 7 days'))+' · '+d+' · '+name])
  }
- let prev='';
- dates.forEach((d,i)=>{
-  if(!d)return;
-  if(d<prev)rows.push(label(steps[i])+t('日期早于前一节点，请核对',' precedes an earlier stage. Check dates.'));
-  if(!state.done.includes(i))remind(d,label(steps[i]))
-  prev=d
- });
+ for(const {due,name,status,conflict} of ganttRows(today)){
+  if(conflict)rows.push(name+t('的截止日早于先前阶段，请核对',' precedes an earlier stage. Check dates.'));
+  if(due&&status!=='done')remind(due,name)
+ }
  for(const [i,a] of acceptance.entries()){
   if(i!==state.stage&&!state.done.includes(i))continue;
   for(let j=0;j<2;j++)if(!state.gates.includes(i*2+j))

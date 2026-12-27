@@ -94,7 +94,7 @@
 
 - **只用模板**　[下载项目 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/archive/refs/heads/main.zip) 并解压，在项目根目录运行 `python init.py`。脚本把 11 份模板复制到 `work/`，已有同名目录时会停止。可以先填写 `work/进度.md`。
 - **离线选技能**　双击 `skills.html`。它与在线版的收藏分开保存，打开上游链接时需要联网。
-- **使用完整工作台**　从 [Releases](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/latest) 下载 Thesis-Desk 压缩包，解压后打开其中的 `index.html`。也可从源码目录运行 `python build_site.py`，打开 `site/index.html`。界面支持中英文，原始模板和部分资料保留中文。加上 `--refresh` 可查询上游技能定义的版本变化。
+- **使用离线工作台**　从 [Releases](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/latest) 下载单文件 HTML 直接打开，或解压 ZIP 后打开 `index.html`。已发布的 v1.4.1 不含甘特图和 Word 导出。要离线使用[更新日志](CHANGELOG.md)中「未发布」的功能，请下载 `main` 源码，在根目录运行 `python build_site.py --offline`，打开 `dist/` 中的 HTML。加上 `--refresh` 可联网查询上游技能定义的版本变化。
 
 </details>
 

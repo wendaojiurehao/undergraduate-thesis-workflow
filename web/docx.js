@@ -51,7 +51,9 @@ function wordDocument(blocks) {
   const list = Array.isArray(blocks) ? blocks : [];
   const body = list.map(block => {
     const item = block && typeof block === 'object' ? block : {};
-    const style = styles[item.type] || 'Normal';
+    // Only own keys may select a style; inherited names such as "constructor"
+    // must fall back to Normal instead of leaking an object into the XML.
+    const style = typeof item.type === 'string' && Object.hasOwn(styles, item.type) ? styles[item.type] : 'Normal';
     const text = item.text == null ? '' : String(item.text);
     return '<w:p><w:pPr><w:pStyle w:val="' + style + '"/></w:pPr>' + textRun(text) + '</w:p>';
   }).join('');

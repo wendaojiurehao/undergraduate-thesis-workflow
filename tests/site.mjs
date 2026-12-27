@@ -18,6 +18,24 @@ function browser(store=new Map()){
  return run
 }
 const get=browser();
+// The standalone selector has its own filtering code, independent of the site.
+{
+ const html=fs.readFileSync('skills.html','utf8');
+ const catalog=html.split('id="catalog" type="application/json">')[1].split('</script>')[0];
+ const element=()=>({value:'',children:[],dataset:{},add(){},setAttribute(){},
+  append(...items){this.children.push(...items)},replaceChildren(){this.children=[]}});
+ const nodes={catalog:{textContent:catalog}};
+ const document={getElementById:id=>nodes[id]??=element(),createElement:element};
+ vm.runInNewContext(html.split('<script>').at(-1).split('</script>')[0],
+  {document,window:{addEventListener(){}},Option:function(){}},{filename:'skills.html'});
+ const skills=JSON.parse(catalog);
+ assert.equal(nodes.cards.children.length,skills.length);
+ for(const skill of skills){
+  nodes.q.value=skill.titleEN;
+  nodes.q.oninput();
+  assert.ok(nodes.cards.children.some(card=>card.children[1]?.textContent===skill.title),skill.titleEN)
+ }
+}
 for(const en of [false,true]){
  const demo=browser();
  demo(`english=${en};state.topic="Original";save();const original=active,originalData=backup();openSample()`);
@@ -156,6 +174,11 @@ assert.throws(()=>c('const broken=JSON.parse(snapshot);broken.project.practice=[
 assert.ok(c('state.date="2028-03-07";schedule()[7]==="2028-02-29"'));
 const timeline=browser();
 assert.ok(timeline('ganttRows().every(r=>!r.due&&r.status==="unset")&&!ganttBody().includes("<svg")'));
+for(const [date,stage] of [['1000-01-01',0],['9998-12-31',9]]){
+ assert.ok(timeline(`state.date="${date}";schedule()[${stage}]===""&&schedule()[8]===state.date&&schedule().every(validDate)`));
+ assert.ok(timeline(`state.school.due[${stage}]=state.date;schedule()[${stage}]===state.date`));
+ timeline(`state.school.due[${stage}]=""`)
+}
 assert.ok(timeline(`state.date="2028-03-07";state.done=[0,10];
  const leap=ganttRows("2028-02-29");
  leap.length===10&&leap[0].status==="done"&&!leap[0].start&&leap[1].status==="late"&&
@@ -169,6 +192,9 @@ assert.ok(timeline(`english=true;state.date="";
  partialRows.every(r=>!r.start)&&partialRows[7].source==="Manual"&&
  !/NaN|Infinity/.test(ganttBody())&&projectFiles()["PLAN.md"].includes("2028-03-08 Manual")`));
 assert.ok(timeline(`state.school.due[6]="";state.school.due[7]="2028-04-01";!ganttRows()[7].start`));
+assert.ok(timeline(`state.school.due[5]="2028-04-10";state.school.due[6]="2028-03-01";
+ ganttRows().filter(r=>r.conflict).length===2&&
+ risks().filter(x=>x.includes("precedes an earlier stage")).length===2`));
 assert.ok(c('state.school.pending=3;risks().some(x=>x.includes("引文"))'));
 c('const reordered=JSON.parse(backup());reordered.project.school=Object.fromEntries(Object.entries(reordered.project.school).reverse())');
 assert.ok(c('same(parseBackup(JSON.stringify(reordered)).project,readProject(active))'));
