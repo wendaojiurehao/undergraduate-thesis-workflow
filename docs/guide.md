@@ -10,7 +10,7 @@
 
 ![工作台全景。左侧为功能导航，右侧依次为论文路线、进度与常用工具](../assets/screenshots/desktop/home.png)
 
-**先用示例练习（在线版）**　在首页展开「第一次使用？三步入门，试用示例论文」，点「打开示例论文」。虚构的「自习室座位预约系统」已进入研究阶段，答辩日设在创建示例的 8 周后。
+**先用示例练习**　在首页展开「第一次使用？三步入门，试用示例论文」，点「打开示例论文」。虚构的「自习室座位预约系统」已进入研究阶段，答辩日设在创建示例的 8 周后。
 
 1. 点「查看任务」，勾选「设计两人同时预约同一座位的测试」。
 2. 点「导师意见」，查看如何验证只有一人预约成功，试着编辑「修改内容与依据」。
@@ -20,7 +20,7 @@
 
 **管理多篇论文**　进入[项目生成器](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project)，在「我的论文」中切换、新建、重命名或删除论文。编辑题目会保留原有进度。新建论文默认不复制旧记录，可以分别勾选任务与进度、团队配置和技能收藏。
 
-**v1.4.1 离线工作台**　[下载单文件 HTML](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/download/v1.4.1/Thesis-Desk-v1.4.1.html) 后用支持本地 JavaScript 的浏览器打开，或[下载 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/download/v1.4.1/Thesis-Desk-v1.4.1.zip) 完整解压后打开 `index.html`。两种版本都包含新版手机界面。部分手机的文件预览器不运行脚本，请改用浏览器。浏览上游资料、安装第三方技能仍需联网。
+**v1.5.0 离线工作台**　[下载单文件 HTML](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/download/v1.5.0/Thesis-Desk-v1.5.0.html) 后用支持本地 JavaScript 的浏览器打开，或[下载 ZIP](https://github.com/wendaojiurehao/undergraduate-thesis-workflow/releases/download/v1.5.0/Thesis-Desk-v1.5.0.zip) 完整解压后打开 `index.html`。两种版本都支持示例论文、甘特图和 Word 导出。部分手机的文件预览器不运行脚本，请改用浏览器。浏览上游资料、安装第三方技能仍需联网。
 
 **换设备或离线使用**　先看[新版功能图解第 10 节](#新版功能图解)，用 JSON 备份迁移论文记录。新版可导入 v1.1.x、v1.2.0 和 v1.3.0 的 JSON 备份（格式 2–4），新版导出格式 5，旧版无法读取新版备份。v1.2.0 表单把未填数字也记作 0，升级后这类数字按未填写处理。请核对院校要求，确认为零的项目请重新输入 0。
 
@@ -105,7 +105,7 @@
 | `thesis-feedback.docx` | 已保存的导师意见、修改依据和处理情况 |
 | `thesis-defense.docx` | 按当前演练时长分配时间的陈述提纲 |
 
-文档在本机生成。导师意见可能含私人信息，分享前请逐项检查。修改下载的文件不会同步回工作台。换设备请另行导出 JSON 备份。已发布的 v1.4.1 离线包不含 Word 导出功能。
+文档在本机生成。导师意见可能含私人信息，分享前请逐项检查。修改下载的文件不会同步回工作台。换设备请另行导出 JSON 备份。
 
 </details>
 
@@ -114,7 +114,7 @@
 
 在[进度管理](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#plan)勾选已经完成的任务，可以设置答辩日期、添加自定义任务，再点「导出计划」。示例里已完成选题和开题，工作台因此显示 20%。手机和电脑都能查看当前题目，导出的计划也包含题目。未添加的草稿按论文暂存在当前标签页，刷新后可继续输入，关闭标签页前请点「添加」或按回车。**切换写作阶段不会自动勾选任务。**
 
-**读懂甘特图（在线版）**　填写答辩日期后，工作台自动倒排十个阶段。点「调整阶段日期」可填入学院公布的截止日，手动日期优先。暂时不知道答辩日也可以只填已知节点。
+**读懂甘特图**　填写答辩日期后，工作台自动倒排十个阶段。点「调整阶段日期」可填入学院公布的截止日，手动日期优先。暂时不知道答辩日也可以只填已知节点。
 
 - 圆点是截止日，横条是从上一阶段截止日次日到本阶段截止日的估算区间。首个节点或前一阶段日期未知时只画圆点。同日截止不画横条，顺序颠倒时会提示核对。虚线标出计划范围内的今天。
 - 「跳到任务」定位第一条未完成任务。勾选阶段后，该阶段不再计入逾期。甘特图只统计十个阶段，页面上方总进度还包含自定义任务。
@@ -132,7 +132,7 @@
 
 ## 新版功能图解
 
-**第一次用 v1.4.1**　先到[论文检查](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#study)填写答辩日，看看本周要补哪些材料。手机上点底部「更多」→「论文检查」。下面用两篇虚构论文演示，点标题展开步骤。
+**第一次使用**　先到[论文检查](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#study)填写答辩日，看看本周要补哪些材料。手机上点底部「更多」→「论文检查」。下面用两篇虚构论文演示，点标题展开步骤。
 
 <details>
 <summary><strong>06　填入院校要求，倒排十个阶段的日期</strong></summary>
