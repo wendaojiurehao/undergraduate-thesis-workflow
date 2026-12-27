@@ -40,7 +40,7 @@
 | 论文技能与角色 | [技能入口](../skills/undergrad-thesis/SKILL.md) · [角色定义](../skills/undergrad-thesis/references/) · [配置脚本](../setup_agents.py) |
 | 工作台 | [web/](../web/) 中的页面、样式、插画和脚本。技能目录数据来自根目录的 [skills.html](../skills.html)，改动后运行 `python scripts/sync_catalog.py` 更新[技能指南](github-resources.md) |
 | 项目首页 | [封面](../assets/cover.svg) · [入口卡片](../assets/cards/) · [电脑截图](../assets/screenshots/desktop/) · [手机截图](../assets/screenshots/mobile/) |
-| 自动维护与发布 | [自动维护说明](../.automation/README.md) · [工作流](../.github/workflows/) · [贡献指南](../CONTRIBUTING.md)。自动维护只对符合低风险门槛且跨平台检查全部通过的自动化 PR 自动合并，其余保留人工处理。可在 `.automation/config.json` 中将 `auto_merge.enabled` 设为 `false` 关闭自动合并。 |
+| 自动维护与发布 | [自动维护说明](../.automation/README.md) · [工作流](../.github/workflows/) · [贡献指南](../CONTRIBUTING.md)。自动维护只对符合低风险门槛且跨平台检查全部通过的自动化 PR 自动合并，其余保留人工处理。可在 `.automation/config.json` 中将 `auto_merge.enabled` 设为 `false` 关闭自动合并。自动合并后会派发主分支部署以更新线上站点。 |
 | 构建、检查与发布 | [构建脚本](../build_site.py) · [一键检查](../scripts/check.py) · [测试](../tests/) · [Pages 工作流](../.github/workflows/pages.yml) · [贡献指南](../CONTRIBUTING.md) |
 
 另见[安全说明](../SECURITY.md)、[路线图](../ROADMAP.md)及[真机测试清单](mobile-testing.md)。
