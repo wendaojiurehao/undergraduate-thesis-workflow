@@ -166,6 +166,7 @@ with tempfile.TemporaryDirectory() as tmp:
         assert auto.do_fix(repo, config, "Fix the fixture", "Fixture repair", "test/model", cmd, out, issue=42) == 0
         result = json.loads((out / "result.json").read_text("utf8"))
         assert result["status"] == "ready" and result["attempts"] == 1 and result["issue"] == 42
+        assert result["review"] == "APPROVE"
         assert result["files"] == ["web/app.js"] and (repo / "web" / "app.js").read_text("utf8") == "fixed\n"
         remote = base / "remote.git"
         run(["git", "init", "-q", "--bare", str(remote)], base)
@@ -181,12 +182,107 @@ with tempfile.TemporaryDirectory() as tmp:
         assert auto.publish(repo, config, out / "result.json", "run-1", gh_command=[sys.executable, str(gh)]) == 0
         result = json.loads((out / "result.json").read_text("utf8"))
         assert result["branch"] == "automation/run-1" and result["pr_url"].endswith("/pull/7")
+        assert result["pr_number"] == 7 and result["head_sha"] == run(["git", "rev-parse", "HEAD"], repo).stdout.strip()
         branches = run(["git", "branch", "--list", "automation/run-1"], repo).stdout
         assert "automation/run-1" in branches
         assert run(["git", "ls-remote", "--heads", str(remote), "automation/run-1"], repo).stdout
         report_file = base / "report.md"
         auto.report(out / "result.json", report_file)
         assert "ready" in report_file.read_text("utf8") and "/pull/7" in report_file.read_text("utf8")
+
+        # Auto-merge policy: wait for required checks, then squash-merge the exact commit.
+        ready = result
+
+        def merge_case(name, mutate=None, policy=None, view_mutate=None, views=None, merge_fail=False):
+            folder = output_dir(base, name)
+            data = json.loads(json.dumps(ready))
+            if mutate:
+                mutate(data)
+            path = folder / "result.json"
+            path.write_text(json.dumps(data), encoding="utf8")
+            cfg = json.loads(json.dumps(config))
+            if policy is not None:
+                cfg["auto_merge"].update(policy)
+            if views is None:
+                view = {"state": "OPEN", "headRefOid": data.get("head_sha"), "headRefName": data.get("branch"),
+                        "baseRefName": "main", "isDraft": False, "mergeable": "MERGEABLE",
+                        "mergeStateStatus": "CLEAN", "statusCheckRollup": [
+                            {"name": n, "status": "COMPLETED", "conclusion": "SUCCESS"}
+                            for n in cfg["auto_merge"]["required_checks"]]}
+                if view_mutate:
+                    view_mutate(view)
+                views = [view]
+            control_dir = Path(tempfile.mkdtemp(prefix="merge-", dir=base))
+            script = control_dir / "fake_gh_merge.py"
+            script.write_text(
+                "import json, os, sys\nfrom pathlib import Path\n"
+                "control=json.loads(Path(os.environ['MERGE_CONTROL']).read_text('utf8'))\n"
+                "args=sys.argv[1:]; root=Path(control['dir'])\n"
+                "if args[:2]==['pr','view']:\n"
+                " counter=root/'view-count'; i=int(counter.read_text()) if counter.exists() else 0\n"
+                " counter.write_text(str(i+1)); views=control['views']\n"
+                " print(json.dumps(views[min(i,len(views)-1)]))\n"
+                "elif args[:2]==['pr','merge']:\n"
+                " (root/'merge-args.json').write_text(json.dumps(args), encoding='utf8')\n"
+                " if control.get('merge_fail'):\n"
+                "  print('branch protection rejected merge', file=sys.stderr); sys.exit(1)\n"
+                " print('merged')\n"
+                "else:\n"
+                " print('unexpected gh call', args, file=sys.stderr); sys.exit(2)\n", encoding="utf8")
+            control = control_dir / "control.json"
+            control.write_text(json.dumps({"dir": str(control_dir), "views": views, "merge_fail": merge_fail}),
+                               encoding="utf8")
+            old = os.environ.get("MERGE_CONTROL")
+            os.environ["MERGE_CONTROL"] = str(control)
+            sleeps = []
+            try:
+                code = auto.merge_if_safe(repo, cfg, path, gh_command=[sys.executable, str(script)],
+                                          sleep=sleeps.append, monotonic=lambda: 0.0)
+            finally:
+                if old is None:
+                    os.environ.pop("MERGE_CONTROL", None)
+                else:
+                    os.environ["MERGE_CONTROL"] = old
+            assert code == 0
+            return json.loads(path.read_text("utf8")), control_dir, sleeps
+
+        merged, control_dir, sleeps = merge_case("merge-ok")
+        assert merged["merge_status"] == "merged" and sleeps == []
+        merge_args = json.loads((control_dir / "merge-args.json").read_text("utf8"))
+        assert merge_args == ["pr", "merge", "7", "--squash", "--delete-branch",
+                              "--match-head-commit", ready["head_sha"]]
+
+        # Pending checks are polled until they pass.
+        pending = {"state": "OPEN", "headRefOid": ready["head_sha"], "headRefName": ready["branch"],
+                   "baseRefName": "main", "isDraft": False, "mergeable": "MERGEABLE",
+                   "mergeStateStatus": "BLOCKED", "statusCheckRollup": [
+                       {"name": n, "status": "IN_PROGRESS" if n == "browser" else "COMPLETED",
+                        "conclusion": "" if n == "browser" else "SUCCESS"}
+                       for n in config["auto_merge"]["required_checks"]]}
+        passed = json.loads(json.dumps(pending))
+        passed["mergeStateStatus"] = "CLEAN"
+        for item in passed["statusCheckRollup"]:
+            item.update(status="COMPLETED", conclusion="SUCCESS")
+        merged, control_dir, sleeps = merge_case("merge-poll", views=[pending, passed])
+        assert merged["merge_status"] == "merged" and len(sleeps) == 1
+        assert (control_dir / "merge-args.json").exists()
+
+        # Policy refusals never call gh pr merge.
+        for name, kwargs, expected in (
+            ("merge-disabled", {"policy": {"enabled": False}}, "skipped"),
+            ("merge-large", {"mutate": lambda r: r.update(added=500)}, "skipped"),
+            ("merge-no-review", {"mutate": lambda r: r.pop("review", None)}, "skipped"),
+            ("merge-head", {"view_mutate": lambda v: v.update(headRefOid="different")}, "skipped"),
+            ("merge-draft", {"view_mutate": lambda v: v.update(isDraft=True)}, "skipped"),
+            ("merge-failed-check", {"view_mutate": lambda v: v["statusCheckRollup"][0].update(conclusion="FAILURE")},
+             "blocked"),
+            ("merge-protected", {"view_mutate": lambda v: v.update(mergeStateStatus="BLOCKED")}, "blocked"),
+        ):
+            checked, control_dir, _ = merge_case(name, **kwargs)
+            assert checked["merge_status"] == expected, (name, checked.get("merge_reason"))
+            assert not (control_dir / "merge-args.json").exists(), name
+        failed, control_dir, _ = merge_case("merge-error", merge_fail=True)
+        assert failed["merge_status"] == "failed" and "合并命令失败" in failed["merge_reason"]
 
     # A second publish attempt on a no-findings result does nothing.
     assert auto.publish(repo, config, output_dir(base, "run-audit") / "result.json", "run-2",

@@ -12,6 +12,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -353,7 +354,8 @@ def run_fix(root, config, task, title, model, opencode_command, output_dir, mode
         decision = first_status(review_output)
         if decision == "APPROVE":
             result.update(status="ready", files=changes["files"], added=changes["added"], deleted=changes["deleted"],
-                          summary=(_head(response_text(output), 1200) + "\n\n独立审查：APPROVE").strip(), error="")
+                          review="APPROVE", summary=(_head(response_text(output), 1200) + "\n\n独立审查：APPROVE").strip(),
+                          error="")
             write_result(output_dir, result)
             print(f"自动修复通过检查与审查：{', '.join(changes['files'])}")
             return 0
@@ -446,8 +448,8 @@ def pr_body(result, run_url):
     body += [
         "", "## 验证", "",
         "- 已通过配置的完整项目检查与只读独立审查（`APPROVE`）。",
-        "- 创建 PR 后仍需等待 GitHub Actions 跨平台检查；本流程不自动合并。",
-        "", "> 自动生成。请人工核对代码、测试、许可与发布影响后再合并。", "",
+        "- 创建 PR 后等待 GitHub Actions 跨平台检查；符合低风险策略时由自动合并门禁 squash 合并，否则留待人工。",
+        "", "> 自动生成。请人工核对代码、测试、许可与发布影响。", "",
     ]
     return "\n".join(body)
 
@@ -471,6 +473,7 @@ def publish(repo, config, result_path, run_id, gh_command=None, body_file=None):
     title = sanitize_title(result.get("title"))
     git(repo, "-c", "user.name=github-actions[bot]",
         "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com", "commit", "-m", title)
+    head_sha = git(repo, "rev-parse", "HEAD").stdout.strip()
     git(repo, "push", "--set-upstream", "origin", branch)
     run_url = ""
     if os.getenv("GITHUB_SERVER_URL") and os.getenv("GITHUB_REPOSITORY") and os.getenv("GITHUB_RUN_ID"):
@@ -484,10 +487,115 @@ def publish(repo, config, result_path, run_id, gh_command=None, body_file=None):
     if cp.returncode:
         raise AutomationError("创建 PR 失败：" + _tail(cp.stderr or cp.stdout, 2000))
     url = next((part for part in cp.stdout.split() if part.startswith("https://")), cp.stdout.strip())
-    result.update(branch=branch, pr_url=url)
+    number = re.search(r"/pull/(\d+)", url)
+    result.update(branch=branch, pr_url=url, head_sha=head_sha, **({"pr_number": int(number[1])} if number else {}))
     write_result(output_dir, result)
     print(f"已创建待审 PR：{url or branch}")
     return 0
+
+
+def _gh_json(gh, repo, args):
+    cp = command([*gh, *args], repo, timeout=120)
+    if cp.returncode:
+        raise AutomationError("gh " + " ".join(args[:3]) + " 失败：" + _tail(cp.stderr or cp.stdout, 2000))
+    try:
+        return json.loads(cp.stdout)
+    except json.JSONDecodeError as exc:
+        raise AutomationError("GitHub CLI 返回了无效 JSON：" + _tail(cp.stdout, 500)) from exc
+
+
+def merge_if_safe(repo, config, result_path, gh_command=None, sleep=time.sleep, monotonic=time.monotonic):
+    """Squash-merge only a small, reviewed automation PR after all required CI checks pass."""
+    result_path = Path(result_path)
+    result = json.loads(result_path.read_text("utf8"))
+    gh = list(gh_command or ["gh"])
+
+    def record(state, reason):
+        result["merge_status"] = state
+        result["merge_reason"] = reason
+        write_result(result_path.parent, result)
+        print(f"自动合并：{reason}（{state}）")
+        return 0
+
+    policy = config.get("auto_merge") or {}
+    if result.get("status") != "ready":
+        return record("skipped", f"结果状态为 {result.get('status')}，没有可合并的 PR")
+    if not policy.get("enabled"):
+        return record("skipped", "配置中未启用自动合并")
+    if result.get("review") != "APPROVE":
+        return record("skipped", "缺少独立审查通过记录")
+    files = result.get("files") or []
+    changed = len(files)
+    lines = int(result.get("added", 0)) + int(result.get("deleted", 0))
+    if changed > int(policy.get("max_changed_files", 0)) or lines > int(policy.get("max_diff_lines", 0)):
+        return record("skipped", f"补丁超出低风险自动合并范围（{changed} 个文件、{lines} 行）")
+    pr_number = result.get("pr_number")
+    branch, head_sha = result.get("branch"), result.get("head_sha")
+    if not isinstance(pr_number, int) or not branch or not head_sha:
+        return record("skipped", "缺少 PR 编号、分支或提交信息")
+    if git(repo, "rev-parse", "HEAD").stdout.strip() != head_sha:
+        return record("skipped", "工作区提交与待合并 PR 不一致")
+    required = list(policy.get("required_checks") or [])
+    if not required:
+        return record("skipped", "未配置必需检查，不能自动合并")
+    fields = "state,headRefOid,headRefName,baseRefName,isDraft,mergeable,mergeStateStatus,statusCheckRollup"
+    deadline = monotonic() + float(policy.get("wait_seconds", 0))
+    poll = float(policy.get("poll_seconds", 20))
+    while True:
+        try:
+            data = _gh_json(gh, repo, ["pr", "view", str(pr_number), "--json", fields])
+        except AutomationError as exc:
+            return record("failed", str(exc))
+        if data.get("state") != "OPEN":
+            return record("skipped", "PR 已关闭或不再开放")
+        if (data.get("headRefOid") != head_sha or data.get("headRefName") != branch or
+                data.get("baseRefName") != "main" or data.get("isDraft")):
+            return record("skipped", "PR 分支、基线或提交已变化，需人工处理")
+        rollup = {}
+        for item in data.get("statusCheckRollup") or []:
+            name = item.get("name") or item.get("context")
+            if name:
+                rollup[name] = item
+        failed, pending = [], []
+        for name in required:
+            item = rollup.get(name)
+            if not item:
+                pending.append(name)
+                continue
+            status = str(item.get("status") or item.get("state") or "").upper()
+            conclusion = str(item.get("conclusion") or "").upper()
+            if status in ("QUEUED", "IN_PROGRESS", "PENDING", "EXPECTED", "WAITING"):
+                pending.append(name)
+            elif conclusion == "SUCCESS" or status == "SUCCESS":
+                continue
+            elif conclusion or status in ("COMPLETED", "ERROR", "FAILURE"):
+                failed.append(f"{name}={conclusion or status}")
+            else:
+                pending.append(name)
+        if failed:
+            return record("blocked", "必需检查未通过：" + ", ".join(failed))
+        if pending:
+            if monotonic() >= deadline:
+                return record("blocked", "等待必需检查超时：" + ", ".join(pending))
+            sleep(poll)
+            continue
+        mergeable = str(data.get("mergeable") or "").upper()
+        merge_state = str(data.get("mergeStateStatus") or "").upper()
+        if mergeable == "CONFLICTING" or merge_state in ("DIRTY", "BEHIND"):
+            return record("blocked", "PR 存在冲突或分支落后，需人工处理")
+        if merge_state in ("", "UNKNOWN"):
+            if monotonic() >= deadline:
+                return record("blocked", "等待 GitHub 合并状态超时")
+            sleep(poll)
+            continue
+        if merge_state not in ("CLEAN", "HAS_HOOKS"):
+            return record("blocked", f"GitHub 合并状态为 {merge_state}，可能需要人工审批或满足分支保护")
+        break
+    cp = command([*gh, "pr", "merge", str(pr_number), "--squash", "--delete-branch",
+                  "--match-head-commit", head_sha], repo, timeout=180)
+    if cp.returncode:
+        return record("failed", "合并命令失败：" + _tail(cp.stderr or cp.stdout, 1500))
+    return record("merged", "必需检查全部通过，已 squash 合并并删除分支")
 
 
 def prepare_issue(issue_json, output_dir, label):
@@ -538,6 +646,8 @@ def report(result_path, output_file=None, skip_reason=""):
             lines.append(f"- PR：{result['pr_url']}")
         if result.get("branch") and not result.get("pr_url"):
             lines.append(f"- 分支：`{result['branch']}`")
+        if result.get("merge_status"):
+            lines.append(f"- 自动合并：`{result['merge_status']}` — {result.get('merge_reason', '')}")
         if result.get("error"):
             lines += ["", "### 停止原因", "", _head(str(result["error"]), 2500)]
         if result.get("summary"):
@@ -579,6 +689,8 @@ def build_parser():
     pub = sub.add_parser("publish")
     pub.add_argument("--result", type=Path, required=True)
     pub.add_argument("--run-id", required=True)
+    merge = sub.add_parser("merge")
+    merge.add_argument("--result", type=Path, required=True)
     rep = sub.add_parser("report")
     rep.add_argument("--result", type=Path, required=True)
     rep.add_argument("--output", type=Path, default=None)
@@ -609,6 +721,9 @@ def main(argv=None, opencode_command=None, gh_command=None):
         if args.action == "publish":
             result = args.result if args.result.is_absolute() else repo / args.result
             return publish(repo, config, result, args.run_id, gh_command=gh_command)
+        if args.action == "merge":
+            result = args.result if args.result.is_absolute() else repo / args.result
+            return merge_if_safe(repo, config, result, gh_command=gh_command)
         if args.action == "report":
             result = args.result if args.result.is_absolute() else repo / args.result
             output = None if args.output is None else args.output.resolve()

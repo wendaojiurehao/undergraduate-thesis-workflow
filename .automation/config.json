@@ -10,6 +10,19 @@
   "verify_command": ["python", "scripts/check.py", "--offline", "--browser"],
   "branch_prefix": "automation/",
   "labels": {"task": "automation"},
+  "auto_merge": {
+    "enabled": true,
+    "max_changed_files": 4,
+    "max_diff_lines": 150,
+    "wait_seconds": 1500,
+    "poll_seconds": 20,
+    "required_checks": [
+      "browser",
+      "package",
+      "compatibility (ubuntu-latest, firefox)",
+      "compatibility (macos-15-intel, safari)"
+    ]
+  },
   "allowed_paths": [
     "web/*",
     "docs/*",
