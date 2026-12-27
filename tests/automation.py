@@ -205,7 +205,8 @@ with tempfile.TemporaryDirectory() as tmp:
         # Auto-merge policy: wait for required checks, then squash-merge the exact commit.
         ready = result
 
-        def merge_case(name, mutate=None, policy=None, view_mutate=None, views=None, merge_fail=False):
+        def merge_case(name, mutate=None, policy=None, view_mutate=None, views=None, merge_fail=False,
+                       deploy_fail=False, expected_code=0):
             folder = output_dir(base, name)
             data = json.loads(json.dumps(ready))
             if mutate:
@@ -246,11 +247,16 @@ with tempfile.TemporaryDirectory() as tmp:
                 " if control.get('merge_fail'):\n"
                 "  print('branch protection rejected merge', file=sys.stderr); sys.exit(1)\n"
                 " print('merged')\n"
+                "elif args[:2]==['workflow','run']:\n"
+                " (root/'deploy-args.json').write_text(json.dumps(args), encoding='utf8')\n"
+                " if control.get('deploy_fail'):\n"
+                "  print('deploy dispatch failed', file=sys.stderr); sys.exit(1)\n"
+                " print('dispatched')\n"
                 "else:\n"
                 " print('unexpected gh call', args, file=sys.stderr); sys.exit(2)\n", encoding="utf8")
             control = control_dir / "control.json"
-            control.write_text(json.dumps({"dir": str(control_dir), "views": views, "merge_fail": merge_fail}),
-                               encoding="utf8")
+            control.write_text(json.dumps({"dir": str(control_dir), "views": views, "merge_fail": merge_fail,
+                                           "deploy_fail": deploy_fail}), encoding="utf8")
             old = os.environ.get("MERGE_CONTROL")
             os.environ["MERGE_CONTROL"] = str(control)
             sleeps = []
@@ -262,14 +268,17 @@ with tempfile.TemporaryDirectory() as tmp:
                     os.environ.pop("MERGE_CONTROL", None)
                 else:
                     os.environ["MERGE_CONTROL"] = old
-            assert code == 0
+            assert code == expected_code, (name, code, expected_code)
             return json.loads(path.read_text("utf8")), control_dir, sleeps
 
         merged, control_dir, sleeps = merge_case("merge-ok")
         assert merged["merge_status"] == "merged" and sleeps == []
+        assert merged["deploy_dispatch"] == "dispatched"
         merge_args = json.loads((control_dir / "merge-args.json").read_text("utf8"))
         assert merge_args == ["pr", "merge", "7", "--squash", "--delete-branch",
                               "--match-head-commit", ready["head_sha"]]
+        assert json.loads((control_dir / "deploy-args.json").read_text("utf8")) == [
+            "workflow", "run", "pages.yml", "--ref", "main"]
 
         merged, control_dir, _ = merge_case("merge-unstable", view_mutate=lambda v: v.update(mergeStateStatus="UNSTABLE"))
         assert merged["merge_status"] == "merged" and (control_dir / "merge-args.json").exists()
@@ -305,6 +314,10 @@ with tempfile.TemporaryDirectory() as tmp:
             assert not (control_dir / "merge-args.json").exists(), name
         failed, control_dir, _ = merge_case("merge-error", merge_fail=True)
         assert failed["merge_status"] == "failed" and "合并命令失败" in failed["merge_reason"]
+        assert not (control_dir / "deploy-args.json").exists()
+        deploy_failed, control_dir, _ = merge_case("merge-deploy-error", deploy_fail=True, expected_code=1)
+        assert deploy_failed["merge_status"] == "merged" and deploy_failed["deploy_dispatch"] == "failed"
+        assert "deploy dispatch failed" in deploy_failed["deploy_reason"]
 
     # A second publish attempt on a no-findings result does nothing.
     assert auto.publish(repo, config, output_dir(base, "run-audit") / "result.json", "run-2",

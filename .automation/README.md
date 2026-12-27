@@ -34,6 +34,7 @@ GitHub Models 已于 2026 年 7 月停用，本项目不依赖它。密钥只传
 - GitHub 合并状态为 `CLEAN` 或 `HAS_HOOKS`，没有冲突或分支落后。
 - 创建 PR 后，工作流向 GitHub 派发 `pages.yml` 在自动化分支运行跨平台检查（`GITHUB_TOKEN` 创建的 PR 自动触发的 `pull_request` 工作流可能停在 `action_required`），门禁只认这些检查在待合并提交上的成功结果。
 - 通过 `gh pr merge --squash --delete-branch --match-head-commit <已校验SHA>` 合并，合并后删除自动化分支。
+- 合并成功后主动派发 `pages.yml --ref main` 部署线上站点（`GITHUB_TOKEN` 合并不会触发其他工作流的 `push` 事件）；派发失败会让该次运行失败，保留报告供排查。
 
 超出修改规模、检查失败/超时、PR 被人工修改、分支保护要求人工审批或 GitHub 合并状态被阻止时，门禁会跳过或标记阻止，保留 PR 等人工处理，不会强行合并。`required_checks` 与等待/轮询时间可在配置中调整。仓库 Actions 设置需要允许工作流创建 PR；若以后启用要求人工 Approve 的分支保护，自动合并会按设计停在待审 PR。
 
