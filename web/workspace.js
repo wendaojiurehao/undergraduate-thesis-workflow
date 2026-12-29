@@ -415,12 +415,25 @@ function deleteCurrent(){
  // Deleting the sample returns to the thesis this tab opened it from.
  const previous=isSample(removed)?tabRead(sampleReturnKey):null;
  const next=(rest.includes(previous)&&!isSample(previous)?previous:rest[0])||uid();
- if(!rest.length&&!writable(prefix+next,defaults()))return cancel();
+ const last=!rest.length;
+ // Remove the last thesis before writing its replacement so deletion can free space.
+ const records=last?[key,...keys().filter(k=>k.startsWith(key+'.')),
+  ...(key===prefix+'first'?['thesis-desk.v1','undergrad-thesis.favorites.v1']:[])]:[key];
+ let saved=[];
+ const restore=()=>{for(const [k,v] of saved)if(v!==null)try{localStorage.setItem(k,v)}catch{}};
  try{
-  localStorage.removeItem(key);
-  if(localStorage.getItem(key)!==null)throw Error('delete')
+  if(last)saved=records.map(k=>[k,localStorage.getItem(k)]);
+  for(const k of records){
+   localStorage.removeItem(k);
+   if(localStorage.getItem(k)!==null)throw Error('delete')
+  }
  }catch{
-  if(!rest.length)try{localStorage.removeItem(prefix+next)}catch{}
+  restore();
+  return cancel()
+ }
+ if(last&&!writable(prefix+next,defaults())){
+  try{localStorage.removeItem(prefix+next)}catch{}
+  restore();
   return cancel()
  }
  removedTask.delete(removed);clearDrafts(removed);damaged.delete(removed);

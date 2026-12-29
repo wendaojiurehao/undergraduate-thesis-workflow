@@ -52,6 +52,19 @@ const sampleQuota=browser();
 assert.ok(sampleQuota(`const beforeSample=backup(),priorId=active;
  localStorage.setItem=()=>{throw Error("quota")};openSample();
  active===priorId&&backup()===beforeSample&&projectIds().length===1&&!volatile`));
+const deleteQuota=browser();
+assert.ok(deleteQuota(`(()=>{
+ const id=active,key=prefix+id,sub=key+'.topic',native=localStorage.setItem;
+ native.call(localStorage,sub,'"Quota"');
+ localStorage.setItem=(k,v)=>{if(localStorage.getItem(key)!==null&&k!==key)throw new Error('quota');return native.call(localStorage,k,v)};
+ deleteCurrent();
+ const freed=active!==id&&projectIds().length===1&&localStorage.getItem(key)===null&&localStorage.getItem(sub)===null&&localStorage.getItem(prefix+active)!==null;
+ const keep=active,keepKey=prefix+keep,keepData=backup();
+ localStorage.setItem=(k,v)=>{if(localStorage.getItem(keepKey)===null&&k!==keepKey)throw new Error('quota');return native.call(localStorage,k,v)};
+ deleteCurrent();
+ localStorage.setItem=native;
+ return freed&&active===keep&&projectIds().length===1&&backup()===keepData&&localStorage.getItem(keepKey)!==null
+})()`));
 const sampleReturn=browser();
 assert.ok(sampleReturn(`state.topic="Older";save();const older=active;
  newProject("Recent");const recent=active;openSample();const sampleId=active;
