@@ -14,7 +14,8 @@ const offline=url.startsWith('file:');
 const browser=process.env.CHROME_PATH||(process.platform==='win32'?
  (['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync)||'msedge.exe')
  :process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'google-chrome');
-const proc=spawn(browser,['--headless=new','--no-first-run','--disable-extensions','--disable-background-networking',
+const proc=spawn(browser,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu',
+ '--no-first-run','--disable-extensions','--disable-background-networking',
  '--user-data-dir='+profile,'--remote-debugging-port=0','about:blank'],{stdio:['ignore','ignore','pipe'],windowsHide:true});
 let diagnostics='';
 proc.stderr.on('data',chunk=>{diagnostics=(diagnostics+chunk).slice(-1200)});
