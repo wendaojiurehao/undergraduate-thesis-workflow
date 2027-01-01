@@ -65,6 +65,23 @@ assert.ok(deleteQuota(`(()=>{
  localStorage.setItem=native;
  return freed&&active===keep&&projectIds().length===1&&backup()===keepData&&localStorage.getItem(keepKey)!==null
 })()`));
+const importQuota=browser();
+assert.ok(importQuota(`const original=active,native=localStorage.setItem;
+ let available=1;
+ localStorage.setItem=(k,v)=>{
+  if(k===lastKey||(k.startsWith(prefix)&&available--<=0))throw Error('quota');
+  native(k,v)
+ };
+ importRows=['First','Second'].map(topic=>({project:{...defaults(),topic}}));
+ restoreRows(importRows);
+ importRows[0].saved&&!importRows[1].saved&&state.topic==='First'&&!volatile`),
+ 'A failed last-project preference must not block recovery');
+assert.ok(importQuota(`changeProject(original);deleteCurrent();
+ localStorage.setItem=native;
+ restoreRows(importRows.filter(row=>!row.saved));
+ !projectIds().includes(original)&&projectIds().length===2&&importRows.every(row=>row.saved)&&
+ [...readProjects().values()].map(p=>p.topic).sort().join()==='First,Second'`),
+ 'Free space and retry without duplicating the successful import');
 const sampleReturn=browser();
 assert.ok(sampleReturn(`state.topic="Older";save();const older=active;
  newProject("Recent");const recent=active;openSample();const sampleId=active;

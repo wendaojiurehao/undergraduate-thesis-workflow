@@ -289,7 +289,8 @@ try{
  // A partial import must not create a phantom thesis or repeat successful rows.
  await c(`window.savedWrite=Storage.prototype.setItem;window.writes=0;window.initial=projectIds().length;
   Storage.prototype.setItem=function(k,v){
-   if(this===localStorage&&k.startsWith(prefix)&&itemId.test(k.slice(prefix.length))&&++writes===2)throw new DOMException("Quota","QuotaExceededError");
+   if(this===localStorage&&(k===lastKey||(k.startsWith(prefix)&&itemId.test(k.slice(prefix.length))&&++writes===2)))
+    throw new DOMException("Quota","QuotaExceededError");
    return savedWrite.call(this,k,v)
   };doRestore()`);
  assert.ok(await c('projectIds().length===initial+1&&importRows.filter(r=>!r.saved).length===1&&!volatile'));
