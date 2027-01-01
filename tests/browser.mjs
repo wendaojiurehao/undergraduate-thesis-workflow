@@ -447,6 +447,10 @@ try{
  await keyboard(`by('entry').close();location.hash='plan'`);
  await keyboard.ready('!!by("newTask")');
  await viewport(768,720);
+ await keyboard(`by('newTask').focus();openFinder();by('term').value=heading('plan');by('term').dispatchEvent(new Event('input'))`);
+ assert.equal(await keyboard(`by('hits').querySelector('button').dataset.val`),'plan:');
+ await keyboard.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+ assert.ok(await keyboard(`document.activeElement===by('view')`),'Searching for the current page focuses its main content');
  assert.ok(await keyboard(`document.querySelector('.menu').offsetWidth>=44&&document.querySelector('.menu').offsetHeight>=44`));
  await keyboard(`document.querySelector('.menu').focus();document.querySelector('.menu').click()`);
  assert.ok(await keyboard(`by('rail').contains(document.activeElement)&&by('view').inert`),'Drawer takes focus and blocks background controls');

@@ -486,7 +486,7 @@ function jump(value){
  by('find').close();
  if(k==='skills')filter={q:v?skillById.get(Number(v)).name:'',group:'',source:''};
  if(k!==page())location.hash=k;
- else changePage();
+ else navigate();
  if(v){
   const focusCard=()=>{
    const item=document.querySelector(`[data-act="${k==='skills'?'favorite':'role'}"][data-val="${v}"]`);
@@ -537,7 +537,11 @@ function changePage(){
  if(document.body.classList.contains('open'))drawer(false);
  render();window.scrollTo(0,0)
 }
-window.addEventListener('hashchange',()=>{changePage();by('view').focus({preventScroll:true})});
+function navigate(){
+ changePage();
+ by('view').focus({preventScroll:true})
+}
+window.addEventListener('hashchange',navigate);
 document.addEventListener('input',e=>{
  if(e.target.id==='newTask'){
   tabWrite(draftKey(active),e.target.value);by('draftHint').hidden=!e.target.value;return
