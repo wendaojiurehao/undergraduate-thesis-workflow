@@ -41,4 +41,4 @@
 
 ## English
 
-Submit a public, versioned skill definition, license, use case, dependencies and a reproducible example with synthetic data. Do not submit personal material or credentials. Run `python scripts/check.py` (or `npm run check`) before opening a pull request; add `--browser` for the full Chromium pass. CI pins Node 22.20.0, Python 3.10 and every GitHub Action to a commit SHA.
+Submit a public, versioned skill definition, license, use case, dependencies and a reproducible example with synthetic data. Do not submit personal material or credentials. Run `python scripts/check.py` (or `npm run check`) before opening a pull request; add `--browser` for the full Chromium pass. The Pages workflow uses Node.js 22.20.0 and Python 3.10 for the main checks, and Python 3.12 for Firefox and Safari compatibility tests. It pins each GitHub Action to a commit SHA.

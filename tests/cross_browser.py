@@ -7,6 +7,7 @@ from threading import Thread
 
 from selenium import webdriver
 from selenium.common.exceptions import StaleElementReferenceException
+from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.common.by import By
 
@@ -88,6 +89,11 @@ def check(driver, url):
     element("#newTask").send_keys("Check notes")
     click("add")
     assert "Check notes" in element("#view").text
+    page_name = element("#view").get_attribute("aria-label")
+    click("find")
+    element("#term").send_keys(page_name, Keys.ENTER)
+    wait.until(lambda d: d.switch_to.active_element.get_attribute("id") == "view",
+               "Selecting the current page should focus its main content")
     driver.get(url + "#skills")
     element("#query").send_keys("sample size scenarios")
     element('.star[data-val="24"]').click()

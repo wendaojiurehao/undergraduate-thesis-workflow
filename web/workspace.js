@@ -369,7 +369,8 @@ function changeProject(id){
  if(!ids.includes(id))return syncProject();
  if(isSample(id)&&!isSample(active)&&ids.includes(active))tabWrite(sampleReturnKey,active);
  adopt(id);tabWrite(tabKey,id);
- if(!isSample(id))write(lastKey,id);
+ // A failed startup preference must not block deleting a thesis to free space.
+ if(!isSample(id))writable(lastKey,id);
  deadline=0;remaining=state.minutes*60;question=0;render()
 }
 function newProject(topic,inherit={},strict=false){

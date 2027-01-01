@@ -138,6 +138,18 @@ try{
   by('date').value='2027-03-16';by('date').dispatchEvent(new Event('change',{bubbles:true}));
   document.querySelector('[data-act=lang]').click();window.priorPage=true`);
  assert.ok(await a('by("newTask").value==="Pending example"&&!planText().includes("Pending example")'));
+ await a.send('Page.bringToFront');
+ for(const invalid of ['0500-01-01','9999-01-01']){
+  assert.ok(await a(`(()=>{
+   const date=by('date'),plan=planText(),word=JSON.stringify(wordBlocks('plan'));
+   date.focus();date.value='${invalid}';date.dispatchEvent(new Event('change',{bubbles:true}));
+   if(date.value!=='${invalid}')throw Error('Premature date reset');
+   date.blur();
+   return date.value==='2027-03-16'&&state.date===date.value&&planText()===plan&&
+    JSON.stringify(wordBlocks('plan'))===word&&!by('toast').hidden&&by('toast').textContent.includes(date.max)
+  })()`),'Invalid defense date should revert on blur without changing either export');
+ }
+ await c.send('Page.bringToFront');
  await a.send('Page.reload',{ignoreCache:true});
  await until(async()=>{try{return await a('!window.priorPage && !!document.getElementById("newTask")')}catch{return false}},'tab reload');
  assert.ok(await a('state.topic==="First"&&state.done.includes(4)&&by("newTask").value==="Pending example"'));
@@ -289,7 +301,8 @@ try{
  // A partial import must not create a phantom thesis or repeat successful rows.
  await c(`window.savedWrite=Storage.prototype.setItem;window.writes=0;window.initial=projectIds().length;
   Storage.prototype.setItem=function(k,v){
-   if(this===localStorage&&k.startsWith(prefix)&&itemId.test(k.slice(prefix.length))&&++writes===2)throw new DOMException("Quota","QuotaExceededError");
+   if(this===localStorage&&(k===lastKey||(k.startsWith(prefix)&&itemId.test(k.slice(prefix.length))&&++writes===2)))
+    throw new DOMException("Quota","QuotaExceededError");
    return savedWrite.call(this,k,v)
   };doRestore()`);
  assert.ok(await c('projectIds().length===initial+1&&importRows.filter(r=>!r.saved).length===1&&!volatile'));
@@ -447,6 +460,10 @@ try{
  await keyboard(`by('entry').close();location.hash='plan'`);
  await keyboard.ready('!!by("newTask")');
  await viewport(768,720);
+ await keyboard(`by('newTask').focus();openFinder();by('term').value=heading('plan');by('term').dispatchEvent(new Event('input'))`);
+ assert.equal(await keyboard(`by('hits').querySelector('button').dataset.val`),'plan:');
+ await keyboard.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+ assert.ok(await keyboard(`document.activeElement===by('view')`),'Searching for the current page focuses its main content');
  assert.ok(await keyboard(`document.querySelector('.menu').offsetWidth>=44&&document.querySelector('.menu').offsetHeight>=44`));
  await keyboard(`document.querySelector('.menu').focus();document.querySelector('.menu').click()`);
  assert.ok(await keyboard(`by('rail').contains(document.activeElement)&&by('view').inert`),'Drawer takes focus and blocks background controls');

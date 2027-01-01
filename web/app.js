@@ -486,7 +486,7 @@ function jump(value){
  by('find').close();
  if(k==='skills')filter={q:v?skillById.get(Number(v)).name:'',group:'',source:''};
  if(k!==page())location.hash=k;
- else changePage();
+ else navigate();
  if(v){
   const focusCard=()=>{
    const item=document.querySelector(`[data-act="${k==='skills'?'favorite':'role'}"][data-val="${v}"]`);
@@ -537,7 +537,11 @@ function changePage(){
  if(document.body.classList.contains('open'))drawer(false);
  render();window.scrollTo(0,0)
 }
-window.addEventListener('hashchange',()=>{changePage();by('view').focus({preventScroll:true})});
+function navigate(){
+ changePage();
+ by('view').focus({preventScroll:true})
+}
+window.addEventListener('hashchange',navigate);
 document.addEventListener('input',e=>{
  if(e.target.id==='newTask'){
   tabWrite(draftKey(active),e.target.value);by('draftHint').hidden=!e.target.value;return
@@ -548,6 +552,18 @@ document.addEventListener('input',e=>{
   badge.title=title;badge.setAttribute('aria-label',t('管理论文','Manage projects')+' · '+title);badge.querySelector('span').textContent=title;
   const menu=by('projectId');if(menu)menu.selectedOptions[0].textContent=(menu.selectedIndex+1)+' · '+title}
 });
+function invalidDefenseDate(input){
+ return !input.validity.valid||!validDate(input.value)
+}
+function restoreDefenseDate(input){
+ input.value=state.date;
+ notice(t(`答辩日期未保存。请填写 ${input.min} 至 ${input.max} 之间的有效日期。`,
+  `Defense date not saved. Enter a valid date from ${input.min} to ${input.max}.`))
+}
+// Date controls can emit change while the user is still typing the year.
+document.addEventListener('blur',e=>{
+ if(e.target.id==='date'&&invalidDefenseDate(e.target))restoreDefenseDate(e.target)
+},true);
 document.addEventListener('change',e=>{
  const x=e.target,k=x.id;
  if(k==='backupFile'){const file=x.files[0];x.value='';return importBackup(file)}
@@ -563,7 +579,10 @@ document.addEventListener('change',e=>{
   if(k==='major')question=0
  }else if(k==='backtest'){state.backtest=x.checked}
  else if(['client','date','roleLang','installClient'].includes(k)){
-  if(k==='date'&&!x.validity.valid)return;
+  if(k==='date'&&invalidDefenseDate(x)){
+   if(document.activeElement!==x)restoreDefenseDate(x);
+   return
+  }
   state[k==='installClient'?'client':k]=x.value;
   if(by('installer')?.open){refreshCommands();if(save())refreshAfterDialog=true;return}
  }else return;

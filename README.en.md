@@ -23,7 +23,7 @@ Open the hosted workspace: <https://wendaojiurehao.github.io/undergraduate-thesi
 
 Expand **New here?** and choose **Open sample thesis**. Try checking off a task for a fictional study room booking system, then choose **Return to my thesis**. The sample keeps its own progress and is included in full backups.
 
-In the [Tracker](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#plan), enter a defense date or individual deadlines to see a ten-stage Gantt chart. Bars show estimated intervals between deadlines. Check off stages to update overdue counts and export the schedule in `PLAN.md`.
+In the [Tracker](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#plan), enter a defense date or individual deadlines to see a ten-stage Gantt chart. Bars show estimated intervals between deadlines. Check off stages to update overdue counts. The Tracker exports the schedule as `plan.md`. The project ZIP includes it as `PLAN.md`.
 
 In [Project kit](https://wendaojiurehao.github.io/undergraduate-thesis-workflow/#project), download an editable Word document (`.docx`) for the current thesis plan, proposal outline, supervisor feedback or defense outline. Files are generated locally. Save forms first, and keep feedback private. Use JSON for backup and recovery.
 

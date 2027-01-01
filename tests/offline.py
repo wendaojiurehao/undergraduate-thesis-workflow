@@ -31,6 +31,9 @@ def verify(root):
                 raise ValueError(f"Stale offline ZIP entry: {name}")
 
     page = html.read_text("utf8")
+    license_text = (root / "LICENSE").read_text("utf8")
+    if f"<!--\n{license_text}\n-->" not in page:
+        raise ValueError("Missing or stale standalone license")
     blocks = re.findall(r"<script>(.*?)</script>", page, re.S)
     if not scripts or blocks != [(site / name).read_text("utf8") for name in scripts]:
         raise ValueError("Standalone scripts differ from site/ or load out of order")
