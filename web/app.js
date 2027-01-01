@@ -552,6 +552,18 @@ document.addEventListener('input',e=>{
   badge.title=title;badge.setAttribute('aria-label',t('管理论文','Manage projects')+' · '+title);badge.querySelector('span').textContent=title;
   const menu=by('projectId');if(menu)menu.selectedOptions[0].textContent=(menu.selectedIndex+1)+' · '+title}
 });
+function invalidDefenseDate(input){
+ return !input.validity.valid||!validDate(input.value)
+}
+function restoreDefenseDate(input){
+ input.value=state.date;
+ notice(t(`答辩日期未保存。请填写 ${input.min} 至 ${input.max} 之间的有效日期。`,
+  `Defense date not saved. Enter a valid date from ${input.min} to ${input.max}.`))
+}
+// Date controls can emit change while the user is still typing the year.
+document.addEventListener('blur',e=>{
+ if(e.target.id==='date'&&invalidDefenseDate(e.target))restoreDefenseDate(e.target)
+},true);
 document.addEventListener('change',e=>{
  const x=e.target,k=x.id;
  if(k==='backupFile'){const file=x.files[0];x.value='';return importBackup(file)}
@@ -567,7 +579,10 @@ document.addEventListener('change',e=>{
   if(k==='major')question=0
  }else if(k==='backtest'){state.backtest=x.checked}
  else if(['client','date','roleLang','installClient'].includes(k)){
-  if(k==='date'&&!x.validity.valid)return;
+  if(k==='date'&&invalidDefenseDate(x)){
+   if(document.activeElement!==x)restoreDefenseDate(x);
+   return
+  }
   state[k==='installClient'?'client':k]=x.value;
   if(by('installer')?.open){refreshCommands();if(save())refreshAfterDialog=true;return}
  }else return;

@@ -138,6 +138,18 @@ try{
   by('date').value='2027-03-16';by('date').dispatchEvent(new Event('change',{bubbles:true}));
   document.querySelector('[data-act=lang]').click();window.priorPage=true`);
  assert.ok(await a('by("newTask").value==="Pending example"&&!planText().includes("Pending example")'));
+ await a.send('Page.bringToFront');
+ for(const invalid of ['0500-01-01','9999-01-01']){
+  assert.ok(await a(`(()=>{
+   const date=by('date'),plan=planText(),word=JSON.stringify(wordBlocks('plan'));
+   date.focus();date.value='${invalid}';date.dispatchEvent(new Event('change',{bubbles:true}));
+   if(date.value!=='${invalid}')throw Error('Premature date reset');
+   date.blur();
+   return date.value==='2027-03-16'&&state.date===date.value&&planText()===plan&&
+    JSON.stringify(wordBlocks('plan'))===word&&!by('toast').hidden&&by('toast').textContent.includes(date.max)
+  })()`),'Invalid defense date should revert on blur without changing either export');
+ }
+ await c.send('Page.bringToFront');
  await a.send('Page.reload',{ignoreCache:true});
  await until(async()=>{try{return await a('!window.priorPage && !!document.getElementById("newTask")')}catch{return false}},'tab reload');
  assert.ok(await a('state.topic==="First"&&state.done.includes(4)&&by("newTask").value==="Pending example"'));
