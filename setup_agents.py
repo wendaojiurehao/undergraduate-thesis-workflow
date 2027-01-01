@@ -69,9 +69,17 @@ def main():
         print("仅预览。确认后加 --apply 写入。")
         return
     written = []
+    created_dirs = []
     try:
         for dest, data in pending.items():
-            dest.parent.mkdir(parents=True, exist_ok=True)
+            parent = root
+            for part in dest.parent.relative_to(root).parts:
+                parent /= part
+                if parent.is_symlink() or parent.resolve() != parent:
+                    raise OSError(f"父路径已重定向：{parent}")
+                if not parent.is_dir():
+                    parent.mkdir()
+                    created_dirs.append(parent)
             with dest.open("xb") as stream:
                 written.append(dest)
                 stream.write(data)
@@ -79,9 +87,16 @@ def main():
         leftovers = []
         for path in reversed(written):
             try:
-                path.unlink()
+                path.unlink(missing_ok=True)
             except OSError:
                 leftovers.append(str(path))
+        for folder in reversed(created_dirs):
+            try:
+                folder.rmdir()  # Never remove files created by another process.
+            except FileNotFoundError:
+                pass
+            except OSError:
+                leftovers.append(str(folder))
         if leftovers:
             parser.error(f"写入失败 ({exc})，未能清理：{', '.join(leftovers)}")
         if isinstance(exc, KeyboardInterrupt):

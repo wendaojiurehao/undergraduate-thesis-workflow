@@ -185,6 +185,31 @@ with tempfile.TemporaryDirectory() as tmp:
     assert result.stdout.count("准备新增") == 1
     assert len(list((duplicate / ".claude" / "agents").glob("thesis-*.md"))) == 1
 
+for client in ("claude", "codex", "opencode"):
+    with tempfile.TemporaryDirectory() as tmp:
+        agents = load("setup_agents")
+        root = Path(tmp)
+        if client == "opencode":
+            (root / ".opencode").mkdir()
+        before = set(root.rglob("*"))
+        original_open = Path.open
+
+        def failed_write(path, mode="r", *args, **kwargs):
+            if mode == "xb" and path.name == "thesis-data.md":
+                raise OSError("disk full")
+            return original_open(path, mode, *args, **kwargs)
+
+        args = ["setup_agents.py", client, "--project", tmp, "--apply"]
+        with patch.object(sys, "argv", args), patch.object(Path, "open", failed_write), \
+                patch.object(sys, "stderr", io.StringIO()), patch.object(sys, "stdout", io.StringIO()):
+            try:
+                agents.main()
+            except SystemExit as exc:
+                assert exc.code == 2 and "disk full" in sys.stderr.getvalue()
+            else:
+                raise AssertionError("Expected a failed installation")
+        assert set(root.rglob("*")) == before
+
 # Simulate a file appearing after preview but before the second exclusive write.
 with tempfile.TemporaryDirectory() as tmp:
     agents = load("setup_agents")
@@ -203,7 +228,7 @@ with tempfile.TemporaryDirectory() as tmp:
         try:
             agents.main()
         except SystemExit as exc:
-            assert exc.code == 2 and "撤销" in sys.stderr.getvalue()
+            assert exc.code == 2 and "未能清理" in sys.stderr.getvalue()
         else:
             raise AssertionError("setup_agents.py must stop if the second write fails")
     assert not (folder / "thesis-citation.md").exists()
